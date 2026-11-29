@@ -240,6 +240,16 @@ class HttpNimayRepository(
                                 seconds = json.optDouble("sekunder", 0.0),
                                 model = json.optString("modell", ""),
                                 wavBase64 = json.optString("wav_b64").takeIf { it.isNotBlank() },
+                                handling = json.optJSONObject("handling")?.let { h ->
+                                    Handling(
+                                        type = h.optString("type"),
+                                        url = h.optString("url"),
+                                        nummer = h.optString("nummer"),
+                                        tid = h.optString("tid"),
+                                        til = h.optString("til"),
+                                        tekst = h.optString("tekst"),
+                                    )
+                                },
                             )
                         }
                     }

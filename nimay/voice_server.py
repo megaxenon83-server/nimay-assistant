@@ -325,6 +325,9 @@ def create_app(store: VoiceStore, auth: Auth, tts: Optional[TtsService] = None,
             "totalt_ms": int((time.time() - start) * 1000),
             "feil": None,
         })
+        if getattr(brain, "siste_handling", None):
+            ut["handling"] = brain.siste_handling
+            brain.siste_handling = None
         if body.stemme and body.voice_id:
             p = store.get(body.voice_id)
             if p is not None:

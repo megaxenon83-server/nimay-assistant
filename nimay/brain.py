@@ -113,6 +113,28 @@ def direkte_handleliste(tekst: str, family) -> Optional[str]:
     return "De står allerede på handlelisten."
 
 
+_AAPNE = re.compile(
+    r"^(?:kan du\s+)?(?:vær så snill\s+)?(?:åpne|apne|opne|gå til|ga til)\s+(.+)$",
+    re.IGNORECASE,
+)
+
+
+def direkte_aapne(tekst: str):
+    """Returnerer (url, svar) hvis brukeren ber oss apne et nettsted."""
+    t = (tekst or "").strip().rstrip(".!")
+    m = _AAPNE.match(t)
+    if not m:
+        return None
+    raa = m.group(1).strip().strip('"').strip()
+    if not raa or " " in raa.strip() and "." not in raa:
+        return None
+    domene = raa.split()[0] if " " in raa else raa
+    if "." not in domene and not domene.startswith("http"):
+        return None
+    url = domene if domene.startswith("http") else "https://" + domene
+    return url, "Åpner %s." % domene
+
+
 class Brain:
     """Tynn klient mot en OpenAI-kompatibel lokalmodell."""
 
@@ -123,6 +145,7 @@ class Brain:
         self.timeout = timeout
         self.family = family
         self.siste_feil = ""
+        self.siste_handling: Optional[dict] = None
 
     # ---------- status ----------
 
@@ -198,6 +221,62 @@ class Brain:
             {
                 "type": "function",
                 "function": {
+                    "name": "aapne_nettsted",
+                    "description": (
+                        "Apner et nettsted pa brukerens telefon. Bruk denne nar brukeren "
+                        "ber deg apne en side, f.eks. jobbinnlogging, bank eller skoleskjema."
+                    ),
+                    "parameters": {
+                        "type": "object",
+                        "properties": {
+                            "url": {"type": "string", "description": "Full adresse, f.eks. https://jobb.no/login"},
+                        },
+                        "required": ["url"],
+                    },
+                },
+            },
+            {
+                "type": "function",
+                "function": {
+                    "name": "ring",
+                    "description": "Apner telefonappen med et nummer klart (ringer ikke selv).",
+                    "parameters": {
+                        "type": "object",
+                        "properties": {"nummer": {"type": "string"}},
+                        "required": ["nummer"],
+                    },
+                },
+            },
+            {
+                "type": "function",
+                "function": {
+                    "name": "sett_alarm",
+                    "description": "Setter en alarm pa telefonen.",
+                    "parameters": {
+                        "type": "object",
+                        "properties": {"tid": {"type": "string", "description": "HH:MM"}},
+                        "required": ["tid"],
+                    },
+                },
+            },
+            {
+                "type": "function",
+                "function": {
+                    "name": "send_melding",
+                    "description": "Apner meldingsappen med mottaker og tekst klar (sender ikke selv).",
+                    "parameters": {
+                        "type": "object",
+                        "properties": {
+                            "til": {"type": "string", "description": "Navn eller nummer"},
+                            "tekst": {"type": "string"},
+                        },
+                        "required": ["tekst"],
+                    },
+                },
+            },
+            {
+                "type": "function",
+                "function": {
                     "name": "sok_pa_nett",
                     "description": (
                         "Soker pa internett etter fersk informasjon: sport, vaer, nyheter, "
@@ -254,6 +333,31 @@ class Brain:
             if navn == "lag_paaminnelse":
                 p = fam.ny_paaminnelse(args.get("tekst", ""), args.get("naar", ""))
                 return "Lagret paminnelelse: %s %s" % (p["tekst"], p["naar"])
+            if navn == "aapne_nettsted":
+                url = (args.get("url") or "").strip()
+                if not url.startswith("http"):
+                    return "Ugyldig adresse."
+                self.siste_handling = {"type": "aapne_url", "url": url[:500]}
+                return "Apnet %s pa telefonen." % url
+            if navn == "ring":
+                nummer = (args.get("nummer") or "").strip()
+                if not nummer:
+                    return "Jeg trenger et nummer."
+                self.siste_handling = {"type": "ring", "nummer": nummer[:40]}
+                return "Apnet telefonappen med %s." % nummer
+            if navn == "sett_alarm":
+                tid = (args.get("tid") or "").strip()
+                if not tid:
+                    return "Jeg trenger et klokkeslett."
+                self.siste_handling = {"type": "alarm", "tid": tid[:20]}
+                return "Satte alarm pa %s." % tid
+            if navn == "send_melding":
+                self.siste_handling = {
+                    "type": "sms",
+                    "til": (args.get("til") or "").strip()[:60],
+                    "tekst": (args.get("tekst") or "").strip()[:400],
+                }
+                return "Apnet meldingsappen med teksten klar."
             if navn == "sok_pa_nett":
                 r = websearch.sok(args.get("sporsmal", ""))
                 if r.get("feil"):
@@ -297,6 +401,12 @@ class Brain:
     def svar(self, tekst: str, historikk: Optional[List[dict]] = None,
              maks_runder: int = 3) -> Dict[str, Any]:
         """Ett svar, med opptil `maks_runder` verktoykall."""
+        aapne = direkte_aapne(tekst)
+        if aapne is not None:
+            self.siste_handling = {"type": "aapne_url", "url": aapne[0]}
+            return {"svar": aapne[1], "verktoy": ["aapne_nettsted"],
+                    "modell": "regel", "sekunder": 0.0}
+
         direkte = direkte_handleliste(tekst, self.family)
         if direkte is not None:
             return {"svar": direkte, "verktoy": ["legg_til_handleliste"],
@@ -306,6 +416,7 @@ class Brain:
         verktoy = self.verktoydefinisjoner()
         brukt: List[str] = []
         forord: List[str] = []
+        self.siste_handling = None
         start = time.time()
 
         tving_forst = False

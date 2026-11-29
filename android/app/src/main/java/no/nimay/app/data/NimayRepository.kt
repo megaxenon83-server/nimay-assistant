@@ -70,6 +70,7 @@ sealed interface ChatResult {
         val seconds: Double = 0.0,
         val model: String = "",
         val wavBase64: String? = null,
+        val handling: Handling? = null,
     ) : ChatResult
 
     data class Failure(val message: String) : ChatResult
@@ -80,6 +81,16 @@ data class BrainStatus(
     val available: Boolean,
     val models: List<String> = emptyList(),
     val error: String = "",
+)
+
+/** En handling Nimay ber telefonen utfore. */
+data class Handling(
+    val type: String,
+    val url: String = "",
+    val nummer: String = "",
+    val tid: String = "",
+    val til: String = "",
+    val tekst: String = "",
 )
 
 sealed interface SttResult {

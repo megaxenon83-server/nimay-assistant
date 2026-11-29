@@ -413,6 +413,7 @@ class VoiceViewModel(application: Application) : AndroidViewModel(application) {
                             chatBusy = false,
                         )
                     }
+                    result.handling?.let { h -> utforHandling(h) }
                     if (_state.value.autoSpeak) speakText(result.reply)
                 }
 
@@ -429,6 +430,48 @@ class VoiceViewModel(application: Application) : AndroidViewModel(application) {
                     )
                 }
             }
+        }
+    }
+
+    private fun utforHandling(h: no.nimay.app.data.Handling) {
+        val ctx = getApplication<Application>()
+        try {
+            var i: android.content.Intent? = null
+            when (h.type) {
+                "aapne_url" -> i = android.content.Intent(
+                    android.content.Intent.ACTION_VIEW,
+                    android.net.Uri.parse(h.url),
+                )
+                "ring" -> i = android.content.Intent(
+                    android.content.Intent.ACTION_DIAL,
+                    android.net.Uri.parse("tel:" + android.net.Uri.encode(h.nummer)),
+                )
+                "alarm" -> {
+                    val time = android.content.Intent(android.provider.AlarmClock.ACTION_SET_ALARM)
+                    time.putExtra(
+                        android.provider.AlarmClock.EXTRA_HOUR,
+                        h.tid.substringBefore(':').toIntOrNull() ?: 7,
+                    )
+                    time.putExtra(
+                        android.provider.AlarmClock.EXTRA_MINUTES,
+                        h.tid.substringAfter(':', "00").take(2).toIntOrNull() ?: 0,
+                    )
+                    i = time
+                }
+                "sms" -> {
+                    val sms = android.content.Intent(
+                        android.content.Intent.ACTION_SENDTO,
+                        android.net.Uri.parse("smsto:" + android.net.Uri.encode(h.til)),
+                    )
+                    sms.putExtra("sms_body", h.tekst)
+                    i = sms
+                }
+                else -> return
+            }
+            i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+            ctx.startActivity(i)
+        } catch (t: Throwable) {
+            _state.update { it.copy(chatError = "Klarte ikke aapne appen: ${t.message}") }
         }
     }
 
