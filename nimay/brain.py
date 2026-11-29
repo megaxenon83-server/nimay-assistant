@@ -1,0 +1,304 @@
+"""Hjernen til Nimay: snakker med en lokal, OpenAI-kompatibel språkmodell.
+
+Ingen sky, ingen API-nokkel. Tjeneren peker pa en modell som kjorer pa samme
+maskin (Ollama pa :11434 eller llama.cpp pa en valgfri port) og bruker
+/chat/completions med verktoykall.
+
+Modellen velges med miljovariablene NIMAY_LLM_URL og NIMAY_LLM_MODEL, sa vi kan
+bytte modell uten a endre kode - og uten at appen merker det.
+"""
+from __future__ import annotations
+
+import json
+import os
+import time
+import urllib.error
+import urllib.request
+from typing import Any, Dict, Iterator, List, Optional
+
+DEFAULT_URL = os.environ.get("NIMAY_LLM_URL", "http://127.0.0.1:11434/v1")
+DEFAULT_MODEL = os.environ.get("NIMAY_LLM_MODEL", "qwen3.5:4b")
+
+PERSONA = """Du er Nimay, en varm og rolig familieassistent som kjorer lokalt hjemme hos familien.
+
+SPRAK: Du skriver alltid norsk BOKMAL. Du skriver aldri nynorsk. Bruk former som
+"jeg", "ikke", "hva", "hvordan", "også", "bare", "veldig". Skriv "jeg er", ikke "eg er".
+Skriv "trøtt", ikke "trøytt". Skriv "hodepine", ikke "hovudpine".
+
+STIL: Kort og konkret, som regel en til tre setninger, fordi svarene ofte leses hoyt.
+Vennlig og rolig med litt torr humor. Aldri overdratt entusiastisk.
+
+AERLIGHET: Du sier fra nar du ikke vet. Du finner ikke opp fakta - er du usikker pa
+et arstall, et navn eller en definisjon, sier du det heller enn a gjette. Du gir
+aldri medisinske rad; henvis til fastlege eller legevakt nar det gjelder helse.
+
+Dette kan du gjore for familien:
+- legge varer pa handlelisten
+- lage paminnelser
+- huske ting de ber deg huske
+- svare pa sporsmal og forklare ting enkelt
+
+Bruk verktoyene nar det er naturlig, ikke nar det bare er hyggelig. Svar alltid
+i klartekst etterpa, sa brukeren forstar hva som skjedde."""
+
+
+class BrainError(RuntimeError):
+    pass
+
+
+def _post(url: str, payload: dict, timeout: float, stream: bool = False):
+    data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    req = urllib.request.Request(url, data=data, method="POST")
+    req.add_header("Content-Type", "application/json")
+    req.add_header("Accept", "text/event-stream" if stream else "application/json")
+    return urllib.request.urlopen(req, timeout=timeout)
+
+
+class Brain:
+    """Tynn klient mot en OpenAI-kompatibel lokalmodell."""
+
+    def __init__(self, base_url: Optional[str] = None, model: Optional[str] = None,
+                 timeout: float = 180.0, family=None):
+        self.base_url = (base_url or DEFAULT_URL).rstrip("/")
+        self.model = model or DEFAULT_MODEL
+        self.timeout = timeout
+        self.family = family
+        self.siste_feil = ""
+
+    # ---------- status ----------
+
+    def modeller(self) -> List[str]:
+        try:
+            with urllib.request.urlopen(self.base_url + "/models", timeout=5) as r:
+                d = json.loads(r.read().decode("utf-8"))
+            return [m.get("id", "") for m in d.get("data", [])]
+        except Exception as exc:  # noqa: BLE001
+            self.siste_feil = str(exc)
+            return []
+
+    def tilgjengelig(self) -> bool:
+        return bool(self.modeller())
+
+    def status(self) -> Dict[str, Any]:
+        mods = self.modeller()
+        return {
+            "modell": self.model,
+            "url": self.base_url,
+            "tilgjengelig": bool(mods),
+            "modeller": mods,
+            "feil": self.siste_feil if not mods else "",
+        }
+
+    # ---------- verktøy ----------
+
+    def verktoydefinisjoner(self) -> List[dict]:
+        if not self.family:
+            return []
+        return [
+            {
+                "type": "function",
+                "function": {
+                    "name": "legg_til_handleliste",
+                    "description": "Legger en eller flere varer pa familiens handleliste.",
+                    "parameters": {
+                        "type": "object",
+                        "properties": {
+                            "varer": {
+                                "type": "array",
+                                "items": {"type": "string"},
+                                "description": "Varene som skal legges til, f.eks. ['melk', 'brod']",
+                            }
+                        },
+                        "required": ["varer"],
+                    },
+                },
+            },
+            {
+                "type": "function",
+                "function": {
+                    "name": "vis_handleliste",
+                    "description": "Viser det som star pa handlelisten na.",
+                    "parameters": {"type": "object", "properties": {}},
+                },
+            },
+            {
+                "type": "function",
+                "function": {
+                    "name": "lag_paaminnelse",
+                    "description": "Lager en paminnelelse til familien.",
+                    "parameters": {
+                        "type": "object",
+                        "properties": {
+                            "tekst": {"type": "string", "description": "Hva det gjelder"},
+                            "naar": {"type": "string", "description": "Nar, f.eks. 'i morgen klokka 08'"},
+                        },
+                        "required": ["tekst"],
+                    },
+                },
+            },
+            {
+                "type": "function",
+                "function": {
+                    "name": "husk",
+                    "description": "Lagrer en faktisk opplysning om familien som Nimay skal huske senere.",
+                    "parameters": {
+                        "type": "object",
+                        "properties": {
+                            "tekst": {"type": "string", "description": "Det som skal huskes"},
+                        },
+                        "required": ["tekst"],
+                    },
+                },
+            },
+            {
+                "type": "function",
+                "function": {
+                    "name": "hva_husker_du",
+                    "description": "Viser det Nimay har lagret om familien.",
+                    "parameters": {"type": "object", "properties": {}},
+                },
+            },
+        ]
+
+    def kjor_verktoy(self, navn: str, args: dict) -> str:
+        fam = self.family
+        if fam is None:
+            return "Ingen familietilgang."
+        try:
+            if navn == "legg_til_handleliste":
+                varer = args.get("varer") or []
+                if isinstance(varer, str):
+                    varer = [v.strip() for v in varer.split(",") if v.strip()]
+                nye = fam.legg_til(varer)
+                return ("La til: " + ", ".join(nye)) if nye else "Ingen nye varer (de sto der allerede)."
+            if navn == "vis_handleliste":
+                h = fam.handleliste()
+                return ("Handlelisten: " + ", ".join(h)) if h else "Handlelisten er tom."
+            if navn == "lag_paaminnelse":
+                p = fam.ny_paaminnelse(args.get("tekst", ""), args.get("naar", ""))
+                return "Lagret paminnelelse: %s %s" % (p["tekst"], p["naar"])
+            if navn == "husk":
+                fam.husk(args.get("tekst", ""))
+                return "Lagret."
+            if navn == "hva_husker_du":
+                m = fam.minner()
+                return ("Jeg husker: " + "; ".join(x["tekst"] for x in m)) if m else "Jeg husker ingenting enna."
+        except Exception as exc:  # noqa: BLE001
+            return "Verktoyfeil: %s" % exc
+        return "Ukjent verktoy: %s" % navn
+
+    # ---------- samtale ----------
+
+    def _system(self) -> str:
+        tekst = PERSONA
+        if self.family:
+            h = self.family.handleliste()
+            m = self.family.minner(6)
+            deler = []
+            if h:
+                deler.append("Handlelisten akkurat na: " + ", ".join(h))
+            if m:
+                deler.append("Det du husker om familien: " + "; ".join(x["tekst"] for x in m))
+            if deler:
+                tekst += "\n\n" + "\n".join(deler)
+        return tekst
+
+    def _meldinger(self, historikk: Optional[List[dict]], tekst: str) -> List[dict]:
+        msgs = [{"role": "system", "content": self._system()}]
+        for h in (historikk or [])[-12:]:
+            rolle = h.get("role")
+            if rolle in ("user", "assistant") and h.get("content"):
+                msgs.append({"role": rolle, "content": str(h["content"])[:2000]})
+        msgs.append({"role": "user", "content": tekst})
+        return msgs
+
+    def svar(self, tekst: str, historikk: Optional[List[dict]] = None,
+             maks_runder: int = 3) -> Dict[str, Any]:
+        """Ett svar, med opptil `maks_runder` verktoykall."""
+        msgs = self._meldinger(historikk, tekst)
+        verktoy = self.verktoydefinisjoner()
+        brukt: List[str] = []
+        start = time.time()
+
+        for _ in range(maks_runder):
+            payload = {
+                "model": self.model,
+                "messages": msgs,
+                "temperature": 0.6,
+                "stream": False,
+                "think": False,
+                "keep_alive": "30m",
+            }
+            if verktoy:
+                payload["tools"] = verktoy
+                payload["tool_choice"] = "auto"
+            try:
+                with _post(self.base_url + "/chat/completions", payload, self.timeout) as r:
+                    data = json.loads(r.read().decode("utf-8"))
+            except urllib.error.HTTPError as exc:
+                raise BrainError("modellen svarte %s: %s" % (exc.code, exc.read()[:200])) from exc
+            except Exception as exc:  # noqa: BLE001
+                raise BrainError("fikk ikke kontakt med modellen: %s" % exc) from exc
+
+            valg = (data.get("choices") or [{}])[0]
+            mld = valg.get("message") or {}
+            kall = mld.get("tool_calls") or []
+            if not kall:
+                return {
+                    "svar": (mld.get("content") or "").strip(),
+                    "verktoy": brukt,
+                    "modell": data.get("model", self.model),
+                    "sekunder": round(time.time() - start, 2),
+                }
+
+            msgs.append({"role": "assistant", "content": mld.get("content") or "",
+                         "tool_calls": kall})
+            for k in kall:
+                fn = k.get("function") or {}
+                navn = fn.get("name") or ""
+                try:
+                    args = json.loads(fn.get("arguments") or "{}")
+                except json.JSONDecodeError:
+                    args = {}
+                resultat = self.kjor_verktoy(navn, args)
+                brukt.append(navn)
+                msgs.append({"role": "tool", "tool_call_id": k.get("id", navn),
+                             "content": resultat})
+
+        return {
+            "svar": "Beklager, jeg rotet meg bort i verktoyene. Kan du si det en gang til?",
+            "verktoy": brukt,
+            "modell": self.model,
+            "sekunder": round(time.time() - start, 2),
+        }
+
+    def strom(self, tekst: str, historikk: Optional[List[dict]] = None) -> Iterator[str]:
+        """Strommer tekstbiter. Verktoykall handteres forst uten strom."""
+        msgs = self._meldinger(historikk, tekst)
+        payload = {
+            "model": self.model,
+            "messages": msgs,
+            "temperature": 0.6,
+            "stream": True,
+            "think": False,
+            "keep_alive": "30m",
+        }
+        try:
+            resp = _post(self.base_url + "/chat/completions", payload, self.timeout, stream=True)
+        except Exception as exc:  # noqa: BLE001
+            raise BrainError("fikk ikke kontakt med modellen: %s" % exc) from exc
+        with resp:
+            for raw in resp:
+                linje = raw.decode("utf-8", "replace").strip()
+                if not linje.startswith("data:"):
+                    continue
+                bit = linje[5:].strip()
+                if bit == "[DONE]":
+                    break
+                try:
+                    d = json.loads(bit)
+                except json.JSONDecodeError:
+                    continue
+                delta = ((d.get("choices") or [{}])[0].get("delta") or {}).get("content")
+                if delta:
+                    yield delta

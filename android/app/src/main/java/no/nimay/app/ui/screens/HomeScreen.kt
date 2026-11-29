@@ -75,17 +75,28 @@ fun HomeScreen(
     hapticsEnabled: Boolean,
     onTalk: () -> Unit,
     onChat: () -> Unit,
+    demoMode: Boolean = false,
+    handleliste: List<String> = emptyList(),
 ) {
     val colors = NimayTheme.colors
     val scroll = rememberScrollState()
-    val grocery = remember {
-        mutableStateListOf(
-            "Brød" to true,
-            "Melk" to false,
-            "Kjøttdeig" to false,
-            "Epler" to false,
-            "Tacosaus" to false,
-        )
+    val day = remember(demoMode) { if (demoMode) demoDay else emptyList() }
+    val grocery = remember(demoMode, handleliste) {
+        mutableStateListOf<Pair<String, Boolean>>().apply {
+            if (demoMode) {
+                addAll(
+                    listOf(
+                        "Brød" to true,
+                        "Melk" to false,
+                        "Kjøttdeig" to false,
+                        "Epler" to false,
+                        "Tacosaus" to false,
+                    )
+                )
+            } else {
+                handleliste.forEach { add(it to false) }
+            }
+        }
     }
 
     fun haptic(action: () -> Unit) {
@@ -112,28 +123,43 @@ fun HomeScreen(
                 style = NimayType.displayM,
                 color = colors.textPrimary,
             )
-            Spacer(Modifier.height(NimaySpace.x8))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(NimayIcons.CloudRain, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(16.dp))
-                Spacer(Modifier.width(6.dp))
-                Text("3° · Lett regn · Oslo", style = NimayType.labelS, color = colors.textSecondary)
+            if (demoMode) {
+                Spacer(Modifier.height(NimaySpace.x8))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(NimayIcons.CloudRain, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("3° · Lett regn · Oslo", style = NimayType.labelS, color = colors.textSecondary)
+                }
             }
 
-            Spacer(Modifier.height(NimaySpace.x12))
-            SuggestionRow(
-                label = "Forslag · i morgen 07:00",
-                text = "Sette påminnelse om søppelbilen?",
-                onClick = { haptic { haptics.tick() } },
-            )
+            if (demoMode) {
+                Spacer(Modifier.height(NimaySpace.x12))
+                SuggestionRow(
+                    label = "Forslag · i morgen 07:00",
+                    text = "Sette påminnelse om søppelbilen?",
+                    onClick = { haptic { haptics.tick() } },
+                )
+            }
 
             Spacer(Modifier.height(NimaySpace.x16))
-            SectionHeader(title = "I dag", trailing = "4 poster")
+            SectionHeader(
+                title = "I dag",
+                trailing = if (day.isEmpty()) "" else "${day.size} poster",
+            )
+            if (day.isEmpty()) {
+                Text(
+                    "Ingen avtaler i dag.",
+                    style = NimayType.bodyM,
+                    color = colors.textTertiary,
+                    modifier = Modifier.padding(start = 12.dp, top = 6.dp, bottom = 6.dp),
+                )
+            }
             Column {
-                demoDay.forEachIndexed { index, entry ->
+                day.forEachIndexed { index, entry ->
                     TimelineRow(
                         entry = entry,
                         isFirst = index == 0,
-                        isLast = index == demoDay.lastIndex,
+                        isLast = index == day.lastIndex,
                     )
                 }
             }
@@ -373,12 +399,12 @@ private fun norwegianDate(): String {
 
 private fun greeting(): String {
     val hour = LocalTime.now().hour
-    val name = "Ingrid"
+    val name = ""
     return when {
-        hour < 5 -> "God natt, $name"
-        hour < 10 -> "God morgen, $name"
-        hour < 12 -> "God formiddag, $name"
-        hour < 18 -> "God ettermiddag, $name"
-        else -> "God kveld, $name"
+        hour < 5 -> if (name.isBlank()) "God natt" else "God natt, $name"
+        hour < 10 -> if (name.isBlank()) "God morgen" else "God morgen, $name"
+        hour < 12 -> if (name.isBlank()) "God formiddag" else "God formiddag, $name"
+        hour < 18 -> if (name.isBlank()) "God ettermiddag" else "God ettermiddag, $name"
+        else -> if (name.isBlank()) "God kveld" else "God kveld, $name"
     }
 }

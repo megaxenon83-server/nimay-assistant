@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -80,17 +81,25 @@ private fun NimayApp(settings: AppSettings, haptics: NimayHaptics) {
         Box(Modifier.weight(1f)) {
             NavHost(navController = navController, startDestination = "home") {
                 composable("home") {
+                    LaunchedEffect(Unit) { voiceViewModel.refreshBrain() }
                     HomeScreen(
                         haptics = haptics,
                         hapticsEnabled = settings.haptics,
                         onTalk = { navController.navigate("voice") { launchSingleTop = true } },
                         onChat = { navController.navigate("chat") { launchSingleTop = true } },
+                        demoMode = settings.demoMode,
+                        handleliste = voiceState.family.shopping,
                     )
                 }
                 composable("chat") {
+                    LaunchedEffect(Unit) { voiceViewModel.refreshBrain() }
                     ChatScreen(
+                        state = voiceState,
                         onBack = { navController.popBackStack() },
                         onTalk = { navController.navigate("voice") { launchSingleTop = true } },
+                        onSend = { tekst -> voiceViewModel.sendChat(tekst) },
+                        onReadAloud = { tekst -> voiceViewModel.readAloud(tekst) },
+                        onClear = { voiceViewModel.clearChat() },
                     )
                 }
                 composable("settings") {

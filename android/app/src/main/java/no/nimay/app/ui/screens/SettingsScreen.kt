@@ -138,6 +138,12 @@ fun SettingsScreen(
                 onCheckedChange = { settings.updateReducedMotion(it) },
             )
             SwitchRow(
+                title = "Vis demodata",
+                subtitle = "Eksempelfamilie, avtaler og handleliste. Av som standard.",
+                checked = settings.demoMode,
+                onCheckedChange = { settings.updateDemoMode(it) },
+            )
+            SwitchRow(
                 title = "Teksting i talemodus",
                 subtitle = "Nimays svar vises som tekst mens det snakkes",
                 checked = settings.captions,

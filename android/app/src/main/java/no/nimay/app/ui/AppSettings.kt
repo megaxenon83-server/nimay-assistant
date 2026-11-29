@@ -24,6 +24,10 @@ class AppSettings(context: Context) {
     var captions: Boolean by mutableStateOf(prefs.getBoolean("captions", true))
         private set
 
+    /** Demo-data er av som standard. Brukeren kan sla det pa for a se eksempelet. */
+    var demoMode: Boolean by mutableStateOf(prefs.getBoolean("demo_mode", false))
+        private set
+
     fun updateDarkTheme(value: Boolean) {
         darkTheme = value
         prefs.edit().putBoolean("dark_theme", value).apply()
@@ -37,6 +41,11 @@ class AppSettings(context: Context) {
     fun updateHaptics(value: Boolean) {
         haptics = value
         prefs.edit().putBoolean("haptics", value).apply()
+    }
+
+    fun updateDemoMode(value: Boolean) {
+        demoMode = value
+        prefs.edit().putBoolean("demo_mode", value).apply()
     }
 
     fun updateCaptions(value: Boolean) {

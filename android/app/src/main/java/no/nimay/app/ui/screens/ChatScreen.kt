@@ -17,15 +17,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -33,38 +34,58 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import no.nimay.app.ui.NimayIcons
-import no.nimay.app.ui.components.Hairline
 import no.nimay.app.ui.components.NimayIconButton
 import no.nimay.app.ui.theme.NimayRadius
 import no.nimay.app.ui.theme.NimaySpace
 import no.nimay.app.ui.theme.NimayTheme
 import no.nimay.app.ui.theme.NimayType
 import no.nimay.app.ui.theme.SchibstedGrotesk
+import no.nimay.app.voice.ChatMessage
+import no.nimay.app.voice.VoiceUiState
 
-private data class ChatEntry(val fromUser: Boolean, val text: String)
+private val FORSLAG = listOf(
+    "Hva er på handlelisten?",
+    "Legg melk og brød på handlelisten",
+    "Foreslå middag til fire",
+)
 
 /**
- * Tekstchat (mockup 03). Historikken under er demodata. Composer er ekte:
- * den legger meldingen i listen og sier ærlig at språkmodellen ikke er koblet
- * til i fase 2 — Voice Studio leverer tale, ikke svar.
+ * Tekstchat mot den lokale språkmodellen.
+ *
+ * All tilstand kommer fra [VoiceUiState]: meldinger, ventetilstand og feil.
+ * Skjermen finner ikke på svar – er modellen utilgjengelig, vises det som en
+ * feil, ikke som en animasjon (DESIGN.md §8.4).
  */
 @Composable
 fun ChatScreen(
+    state: VoiceUiState,
     onBack: () -> Unit,
     onTalk: () -> Unit,
+    onSend: (String) -> Unit,
+    onReadAloud: (String) -> Unit,
+    onClear: () -> Unit,
 ) {
     val colors = NimayTheme.colors
-    val scroll = rememberScrollState()
+    val listState = rememberLazyListState()
     var draft by remember { mutableStateOf("") }
     var focused by remember { mutableStateOf(false) }
-    val appended = remember { mutableStateListOf<ChatEntry>() }
+
+    val brainText = when {
+        state.brain == null -> "sjekker modellen …"
+        state.brain.available -> state.brain.model.ifBlank { "lokal modell" }
+        else -> "modellen svarer ikke"
+    }
+    val brainOk = state.brain?.available == true
+
+    LaunchedEffect(state.messages.size, state.chatBusy) {
+        val n = state.messages.size + if (state.chatBusy) 1 else 0
+        if (n > 0) listState.animateScrollToItem(n - 1)
+    }
 
     Column(
         Modifier
@@ -73,349 +94,260 @@ fun ChatScreen(
             .statusBarsPadding()
             .imePadding()
     ) {
+        // ---- topplinje ----
         Row(
             Modifier
                 .fillMaxWidth()
-                .height(48.dp)
+                .height(52.dp)
                 .padding(start = 4.dp, end = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             NimayIconButton(NimayIcons.ChevronLeft, "Tilbake", onClick = onBack)
             Column(Modifier.weight(1f)) {
-                Text("Samtale", style = NimayType.bodyM.copy(fontWeight = FontWeight(600)), color = colors.textPrimary)
                 Text(
-                    "Hytta i helgen",
-                    style = NimayType.labelS.copy(fontSize = 11.sp, lineHeight = 14.sp),
-                    color = colors.textTertiary,
+                    "Samtale",
+                    style = NimayType.bodyM.copy(fontWeight = FontWeight(600)),
+                    color = colors.textPrimary,
                 )
-            }
-            NimayIconButton(NimayIcons.Dots, "Flere valg", onClick = {})
-        }
-        Hairline()
-
-        Column(
-            Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .verticalScroll(scroll)
-                .padding(horizontal = NimaySpace.gutter, vertical = 8.dp)
-        ) {
-            UserBubble("Blir det fint på hytta i helgen?")
-
-            Spacer(Modifier.height(14.dp))
-            ToolCallRow(name = "vær.hent", argument = "Hemsedal · fre–søn")
-            Spacer(Modifier.height(10.dp))
-            Text(
-                "Fredag blir fin. Lørdag blir våt.",
-                style = NimayType.bodyL.copy(fontWeight = FontWeight(600)),
-                color = colors.textPrimary,
-            )
-            Spacer(Modifier.height(8.dp))
-            BulletLine("Fredag: sol, −2 °C, lett bris")
-            BulletLine("Lørdag: snø fra kl. 12, 8–12 mm")
-            Spacer(Modifier.height(8.dp))
-            Text(
-                "Kjør hjemmefra før kl. 14 på fredag. Fjellovergangen er meldt åpen.",
-                style = NimayType.bodyL,
-                color = colors.textPrimary,
-            )
-            Spacer(Modifier.height(10.dp))
-            SourceRow(listOf("yr.no", "Vegvesenet"))
-
-            Spacer(Modifier.height(20.dp))
-            UserBubble("Kan du lage en automasjon for handleliste hver søndag?")
-            Spacer(Modifier.height(14.dp))
-            Text(
-                "Her er regelen. Du kan endre den selv:",
-                style = NimayType.bodyL,
-                color = colors.textPrimary,
-            )
-            Spacer(Modifier.height(8.dp))
-            CodeBlock(
-                """
-                {
-                  "når":  "hver søndag 18:00",
-                  "gjør": "lag handleliste fra ukemenyen",
-                  "del":  ["Ingrid", "Jonas"]
-                }
-                """.trimIndent()
-            )
-            Spacer(Modifier.height(8.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(NimayIcons.Check, contentDescription = null, tint = colors.fjord, modifier = Modifier.size(15.dp))
-                Spacer(Modifier.width(7.dp))
-                Text(
-                    "Lagt til. Første kjøring er søndag 29. november.",
-                    style = NimayType.labelS.copy(fontSize = 12.5.sp, lineHeight = 17.sp),
-                    color = colors.textTertiary,
-                )
-            }
-
-            appended.forEach { entry ->
-                Spacer(Modifier.height(14.dp))
-                if (entry.fromUser) {
-                    UserBubble(entry.text)
-                } else {
-                    SkeletonNotice(entry.text)
-                }
-            }
-            Spacer(Modifier.height(NimaySpace.x24))
-        }
-
-        Text(
-            "Nimay kan ta feil. Sjekk viktige opplysninger.",
-            style = NimayType.micro.copy(
-                fontFamily = SchibstedGrotesk,
-                fontSize = 11.sp,
-                lineHeight = 15.sp,
-                letterSpacing = 0.sp,
-                fontWeight = FontWeight(400),
-            ),
-            color = colors.textDisabled,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = NimaySpace.gutter, vertical = 6.dp),
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-        )
-
-        Composer(
-            draft = draft,
-            onDraftChange = { draft = it },
-            focused = focused,
-            onFocusChange = { focused = it },
-            enabled = draft.isNotBlank(),
-            onSend = {
-                val text = draft.trim()
-                if (text.isNotEmpty()) {
-                    appended.add(ChatEntry(true, text))
-                    appended.add(
-                        ChatEntry(
-                            false,
-                            "Språkmodellen er ikke koblet til i fase 2. Voice Studio leverer " +
-                                "bare tale (TTS), ikke svar. Meldingen din er ikke sendt noe sted.",
-                        )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        Modifier
+                            .size(6.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(if (brainOk) colors.rav else colors.textDisabled)
                     )
-                    draft = ""
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        brainText,
+                        style = NimayType.labelS.copy(fontSize = 11.sp, lineHeight = 14.sp),
+                        color = colors.textTertiary,
+                    )
                 }
-            },
-            onTalk = onTalk,
-        )
-        Spacer(Modifier.height(6.dp))
-    }
-}
-
-@Composable
-private fun UserBubble(text: String) {
-    val colors = NimayTheme.colors
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-        Box(
-            Modifier
-                .width(280.dp)
-                .clip(RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp, bottomEnd = 5.dp, bottomStart = 14.dp))
-                .background(colors.surface2)
-                .padding(horizontal = 13.dp, vertical = 9.dp)
-        ) {
-            Text(text, style = NimayType.bodyM, color = colors.textPrimary)
-        }
-    }
-}
-
-@Composable
-private fun ToolCallRow(name: String, argument: String) {
-    val colors = NimayTheme.colors
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .height(40.dp)
-            .clip(NimayRadius.xsShape)
-            .background(colors.surface2)
-            .padding(horizontal = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(NimayIcons.Globe, contentDescription = null, tint = colors.fjord, modifier = Modifier.size(16.dp))
-        Spacer(Modifier.width(8.dp))
-        Text(name, style = NimayType.mono.copy(fontSize = 12.sp, lineHeight = 16.sp), color = colors.textSecondary)
-        Spacer(Modifier.width(8.dp))
-        Text(
-            argument,
-            style = NimayType.labelS.copy(fontSize = 12.sp, lineHeight = 16.sp),
-            color = colors.textTertiary,
-            maxLines = 1,
-            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        Icon(NimayIcons.Check, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(15.dp))
-        Spacer(Modifier.width(4.dp))
-        Icon(NimayIcons.ChevronDown, contentDescription = null, tint = colors.textDisabled, modifier = Modifier.size(14.dp))
-    }
-}
-
-@Composable
-private fun BulletLine(text: String) {
-    val colors = NimayTheme.colors
-    Row(Modifier.padding(start = 2.dp, bottom = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            Modifier
-                .size(4.dp)
-                .clip(RoundedCornerShape(50))
-                .background(colors.fieldBorder)
-        )
-        Spacer(Modifier.width(11.dp))
-        Text(text, style = NimayType.bodyL, color = colors.textPrimary)
-    }
-}
-
-@Composable
-private fun SourceRow(sources: List<String>) {
-    val colors = NimayTheme.colors
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            "KILDER",
-            style = NimayType.micro.copy(fontSize = 11.sp, letterSpacing = 0.9.sp),
-            color = colors.textTertiary,
-        )
-        Spacer(Modifier.width(8.dp))
-        sources.forEach { source ->
-            Row(
-                Modifier
-                    .padding(end = 6.dp)
-                    .height(26.dp)
-                    .clip(NimayRadius.xsShape)
-                    .background(colors.surface2)
-                    .padding(horizontal = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+            }
+            if (state.messages.isNotEmpty()) {
                 Text(
-                    source,
-                    style = NimayType.labelS.copy(fontSize = 11.5.sp, lineHeight = 15.sp),
-                    color = colors.textSecondary,
+                    "Tøm",
+                    style = NimayType.labelS.copy(fontSize = 12.sp),
+                    color = colors.textTertiary,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .clickable(onClick = onClear)
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
                 )
             }
+            NimayIconButton(NimayIcons.Mic, "Snakk", onClick = onTalk)
         }
-    }
-}
 
-@Composable
-private fun CodeBlock(code: String) {
-    val colors = NimayTheme.colors
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clip(NimayRadius.sShape)
-            .background(colors.surface2)
-    ) {
+        // ---- meldinger ----
+        if (state.messages.isEmpty()) {
+            TomTilstand(Modifier.weight(1f), brainOk = brainOk, onSend = onSend)
+        } else {
+            LazyColumn(
+                state = listState,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                    start = NimaySpace.gutter,
+                    end = NimaySpace.gutter,
+                    top = 8.dp,
+                    bottom = 12.dp,
+                ),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                items(state.messages) { m ->
+                    Boble(m, onReadAloud = onReadAloud)
+                }
+                if (state.chatBusy) {
+                    item { TenkerBoble() }
+                }
+            }
+        }
+
+        if (state.chatError != null && state.messages.isNotEmpty()) {
+            Text(
+                state.chatError,
+                style = NimayType.labelS.copy(fontSize = 12.sp, lineHeight = 16.sp),
+                color = colors.leire,
+                modifier = Modifier.padding(horizontal = NimaySpace.gutter, vertical = 4.dp),
+            )
+        }
+
+        // ---- skrivefelt ----
+        val canSend = draft.trim().isNotEmpty() && !state.chatBusy
         Row(
             Modifier
                 .fillMaxWidth()
-                .padding(start = 11.dp, end = 10.dp, top = 6.dp, bottom = 6.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+                .padding(start = NimaySpace.gutter, end = NimaySpace.gutter, bottom = 12.dp),
+            verticalAlignment = Alignment.Bottom,
         ) {
-            Text(
-                "sondag.handleliste.json",
-                style = NimayType.mono.copy(fontSize = 11.sp, lineHeight = 15.sp),
-                color = colors.textTertiary,
-            )
-            Text(
-                "Kopier",
-                style = NimayType.labelS.copy(fontSize = 11.5.sp, lineHeight = 15.sp),
-                color = colors.textSecondary,
-            )
+            Box(
+                Modifier
+                    .weight(1f)
+                    .heightIn(min = 46.dp)
+                    .clip(NimayRadius.lShape)
+                    .background(colors.surface1)
+                    .border(1.dp, if (focused) colors.rav else colors.fieldBorder, NimayRadius.lShape)
+                    .padding(horizontal = 16.dp, vertical = 13.dp),
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                if (draft.isEmpty()) {
+                    Text(
+                        if (state.chatBusy) "Nimay tenker …" else "Skriv til Nimay",
+                        style = NimayType.bodyM,
+                        color = colors.textTertiary,
+                    )
+                }
+                BasicTextField(
+                    value = draft,
+                    onValueChange = { draft = it },
+                    textStyle = NimayType.bodyM.copy(color = colors.textPrimary),
+                    cursorBrush = SolidColor(colors.rav),
+                    maxLines = 4,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .onFocusChanged { focused = it.isFocused },
+                )
+            }
+            Spacer(Modifier.width(8.dp))
+            Box(
+                Modifier
+                    .size(46.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(if (canSend) colors.rav else colors.surface3)
+                    .clickable(enabled = canSend) {
+                        val t = draft.trim()
+                        draft = ""
+                        onSend(t)
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    NimayIcons.Send,
+                    contentDescription = "Send",
+                    tint = if (canSend) colors.ravOn else colors.textDisabled,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
         }
-        Hairline()
-        Text(
-            code,
-            style = NimayType.mono.copy(fontSize = 12.sp, lineHeight = 18.sp),
-            color = colors.textSecondary,
-            modifier = Modifier.padding(horizontal = 11.dp, vertical = 8.dp),
-        )
     }
 }
 
 @Composable
-private fun SkeletonNotice(text: String) {
+private fun TomTilstand(modifier: Modifier, brainOk: Boolean, onSend: (String) -> Unit) {
     val colors = NimayTheme.colors
     Column(
-        Modifier
+        modifier
             .fillMaxWidth()
-            .clip(NimayRadius.sShape)
-            .background(colors.surface1)
-            .padding(12.dp)
+            .padding(horizontal = NimaySpace.gutter),
+        verticalArrangement = Arrangement.Center,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(NimayIcons.Warning, contentDescription = null, tint = colors.neutral, modifier = Modifier.size(16.dp))
-            Spacer(Modifier.width(7.dp))
-            Text("Ikke koblet til", style = NimayType.labelL, color = colors.neutral)
+        Text(
+            "Hei.",
+            style = NimayType.displayM.copy(fontFamily = SchibstedGrotesk),
+            color = colors.textPrimary,
+        )
+        Spacer(Modifier.height(6.dp))
+        Text(
+            if (brainOk) {
+                "Jeg er her. Spør om hva som helst, eller be meg huske noe."
+            } else {
+                "Jeg får ikke kontakt med språkmodellen akkurat nå. Sjekk at Nimay kjører på PC-en."
+            },
+            style = NimayType.bodyM,
+            color = colors.textSecondary,
+        )
+        Spacer(Modifier.height(NimaySpace.x16))
+        FORSLAG.forEach { f ->
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(NimayRadius.mShape)
+                    .background(colors.surface1)
+                    .border(1.dp, colors.hairline, NimayRadius.mShape)
+                    .clickable(enabled = brainOk) { onSend(f) }
+                    .padding(horizontal = 14.dp, vertical = 12.dp)
+            ) {
+                Text(
+                    f,
+                    style = NimayType.labelL,
+                    color = if (brainOk) colors.textSecondary else colors.textDisabled,
+                )
+            }
+            Spacer(Modifier.height(8.dp))
         }
-        Spacer(Modifier.height(4.dp))
-        Text(text, style = NimayType.bodyM, color = colors.textSecondary)
     }
 }
 
 @Composable
-private fun Composer(
-    draft: String,
-    onDraftChange: (String) -> Unit,
-    focused: Boolean,
-    onFocusChange: (Boolean) -> Unit,
-    enabled: Boolean,
-    onSend: () -> Unit,
-    onTalk: () -> Unit,
-) {
+private fun Boble(m: ChatMessage, onReadAloud: (String) -> Unit) {
     val colors = NimayTheme.colors
+    val fraMeg = m.role == "user"
     Row(
-        Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 14.dp)
-            .padding(bottom = 6.dp),
-        verticalAlignment = Alignment.Bottom,
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = if (fraMeg) Arrangement.End else Arrangement.Start,
     ) {
-        Box(
+        Column(
             Modifier
-                .weight(1f)
-                .heightIn(min = 44.dp)
-                .clip(NimayRadius.sShape)
-                .background(colors.surface2)
-                .border(
-                    width = 1.dp,
-                    color = if (focused) colors.rav else colors.fieldBorder,
-                    shape = NimayRadius.sShape,
+                .fillMaxWidth(0.86f)
+                .clip(
+                    if (fraMeg) {
+                        RoundedCornerShape(18.dp, 18.dp, 4.dp, 18.dp)
+                    } else {
+                        RoundedCornerShape(18.dp, 18.dp, 18.dp, 4.dp)
+                    }
                 )
-                .padding(horizontal = 14.dp, vertical = 11.dp),
-            contentAlignment = Alignment.CenterStart,
+                .background(if (fraMeg) colors.rav else colors.surface2)
+                .padding(horizontal = 14.dp, vertical = 11.dp)
         ) {
-            if (draft.isEmpty()) {
-                Text("Skriv til Nimay …", style = NimayType.bodyM, color = colors.textTertiary)
-            }
-            BasicTextField(
-                value = draft,
-                onValueChange = onDraftChange,
-                textStyle = NimayType.bodyM.merge(
-                    TextStyle(color = colors.textPrimary, fontFamily = SchibstedGrotesk)
-                ),
-                cursorBrush = SolidColor(colors.rav),
-                maxLines = 5,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .onFocusChanged { onFocusChange(it.isFocused) },
+            Text(
+                m.text,
+                style = NimayType.bodyM,
+                color = if (fraMeg) colors.ravOn else if (m.feil) colors.leire else colors.textPrimary,
             )
+            if (!fraMeg && !m.feil) {
+                Spacer(Modifier.height(6.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (m.tools.isNotEmpty()) {
+                        Text(
+                            m.tools.joinToString(", ") { it.replace('_', ' ') },
+                            style = NimayType.labelS.copy(fontSize = 10.5.sp),
+                            color = colors.textTertiary,
+                        )
+                        Spacer(Modifier.width(8.dp))
+                    }
+                    Text(
+                        m.klokke,
+                        style = NimayType.labelS.copy(fontSize = 10.5.sp),
+                        color = colors.textDisabled,
+                    )
+                    Spacer(Modifier.weight(1f))
+                    Text(
+                        "Les opp",
+                        style = NimayType.labelS.copy(fontSize = 11.sp),
+                        color = colors.textTertiary,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .clickable { onReadAloud(m.text) }
+                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                    )
+                }
+            }
         }
-        Spacer(Modifier.width(6.dp))
-        NimayIconButton(NimayIcons.Mic, "Snakk i stedet for å skrive", onClick = onTalk, tint = colors.textSecondary)
+    }
+}
+
+@Composable
+private fun TenkerBoble() {
+    val colors = NimayTheme.colors
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
         Box(
             Modifier
-                .size(44.dp)
-                .clip(RoundedCornerShape(50))
-                .background(if (enabled) colors.rav else colors.surface3)
-                .clickable(enabled = enabled, onClick = onSend),
-            contentAlignment = Alignment.Center,
+                .clip(RoundedCornerShape(18.dp, 18.dp, 18.dp, 4.dp))
+                .background(colors.surface2)
+                .padding(horizontal = 16.dp, vertical = 12.dp)
         ) {
-            Icon(
-                NimayIcons.Send,
-                contentDescription = "Send",
-                tint = if (enabled) colors.ravOn else colors.textDisabled,
-                modifier = Modifier.size(21.dp),
-            )
+            Text("…", style = NimayType.bodyM, color = colors.textTertiary)
         }
     }
 }

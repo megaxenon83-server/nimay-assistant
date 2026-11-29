@@ -38,6 +38,17 @@ class PairClaimIn(BaseModel):
 
 class VoiceIn(BaseModel):
     navn: str
+
+
+class ChatIn(BaseModel):
+    tekst: str
+    historikk: Optional[list[dict]] = None
+    stemme: bool = False
+    voice_id: Optional[str] = None
+
+
+class HandlelisteIn(BaseModel):
+    varer: list[str] = []
     beskrivelse: str
     norsk: str = ""
     eier: str = ""

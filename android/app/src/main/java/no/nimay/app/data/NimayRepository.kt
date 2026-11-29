@@ -35,7 +35,43 @@ interface NimayRepository {
      * ekte feilfase, aldri skjules bak en animasjon (DESIGN.md §8.4).
      */
     suspend fun speak(text: String, voiceId: String): SpeakResult
+
+    /** POST /api/chat — sender en melding til assistenten og far et svar. */
+    suspend fun chat(text: String, history: List<ChatTurn>): ChatResult
+
+    /** GET /api/brain — hvilken sprakmodell svarer, og er den tilgjengelig? */
+    suspend fun brainStatus(): BrainStatus
+
+    /** GET /api/family/state — handleliste, paminnelser og minner. */
+    suspend fun familyState(): FamilyState
 }
+
+data class ChatTurn(val role: String, val content: String)
+
+sealed interface ChatResult {
+    data class Success(
+        val reply: String,
+        val tools: List<String> = emptyList(),
+        val seconds: Double = 0.0,
+        val model: String = "",
+        val wavBase64: String? = null,
+    ) : ChatResult
+
+    data class Failure(val message: String) : ChatResult
+}
+
+data class BrainStatus(
+    val model: String,
+    val available: Boolean,
+    val models: List<String> = emptyList(),
+    val error: String = "",
+)
+
+data class FamilyState(
+    val shopping: List<String> = emptyList(),
+    val reminders: List<String> = emptyList(),
+    val memories: List<String> = emptyList(),
+)
 
 data class HealthStatus(
     val reachable: Boolean,

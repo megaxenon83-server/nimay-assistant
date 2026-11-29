@@ -31,8 +31,10 @@ from .auth import Auth  # noqa: E402
 from base64 import b64encode  # noqa: E402
 
 from .auth import Session, _hash  # noqa: E402
+from .brain import Brain, BrainError  # noqa: E402
+from .family import Family  # noqa: E402
 from .pairing import Pairing, local_addresses, pairing_uri, qr_png  # noqa: E402
-from .schemas import AccountIn, LoginIn, PairClaimIn, PreviewIn, SpeakIn, VoiceIn  # noqa: E402
+from .schemas import AccountIn, ChatIn, HandlelisteIn, LoginIn, PairClaimIn, PreviewIn, SpeakIn, VoiceIn  # noqa: E402
 from .tts import VoxCPMEngine, split_sentences, token_budget  # noqa: E402
 from .voices import VoiceProfile, VoiceStore  # noqa: E402
 
@@ -120,6 +122,8 @@ def create_app(store: VoiceStore, auth: Auth, tts: Optional[TtsService] = None,
     app = FastAPI(title="Nimay Voice Studio", version="0.5.0")
     service = tts
     pair = pairing or Pairing()
+    fam = Family()
+    brain = Brain(family=fam)
 
     def svc() -> TtsService:
         nonlocal service
@@ -254,6 +258,70 @@ def create_app(store: VoiceStore, auth: Auth, tts: Optional[TtsService] = None,
             raise HTTPException(403, "ikke din profil")
         store.delete(vid)
         return {"deleted": vid}
+
+    # ---------- hjernen ----------
+    @app.get("/api/brain")
+    def brain_status(s=Depends(session)):
+        st = brain.status()
+        st["familie"] = {
+            "handleliste": fam.handleliste(),
+            "paaminnelser": fam.paaminnelser()[-10:],
+            "minner": [m["tekst"] for m in fam.minner(10)],
+        }
+        return st
+
+    @app.post("/api/chat")
+    def chat(body: ChatIn, s=Depends(session)):
+        tekst = (body.tekst or "").strip()
+        if not tekst:
+            raise HTTPException(400, "tom melding")
+        try:
+            ut = brain.svar(tekst, body.historikk)
+        except BrainError as exc:
+            raise HTTPException(503, str(exc)) from exc
+        if body.stemme and body.voice_id:
+            p = store.get(body.voice_id)
+            if p is not None:
+                try:
+                    audio, _meta = svc().speak(ut["svar"], p)
+                    ut["wav_b64"] = b64encode(_wav_bytes(audio, svc().sr)).decode("ascii")
+                except Exception as exc:  # noqa: BLE001
+                    ut["stemmefeil"] = str(exc)
+        return ut
+
+    @app.post("/api/chat/stream")
+    def chat_stream(body: ChatIn, s=Depends(session)):
+        tekst = (body.tekst or "").strip()
+        if not tekst:
+            raise HTTPException(400, "tom melding")
+
+        def gen():
+            try:
+                for bit in brain.strom(tekst, body.historikk):
+                    yield bit
+            except BrainError as exc:
+                yield "\n[feil] %s" % exc
+
+        return StreamingResponse(gen(), media_type="text/plain; charset=utf-8",
+                                 headers={"X-Nimay-Brain": brain.model})
+
+    @app.get("/api/family/state")
+    def family_status(s=Depends(session)):
+        return {
+            "handleliste": fam.handleliste(),
+            "paaminnelser": fam.paaminnelser(),
+            "minner": [m["tekst"] for m in fam.minner(50)],
+        }
+
+    @app.post("/api/family/handleliste")
+    def handleliste_add(body: HandlelisteIn, s=Depends(session)):
+        nye = fam.legg_til(body.varer)
+        return {"lagt_til": nye, "handleliste": fam.handleliste()}
+
+    @app.delete("/api/family/handleliste")
+    def handleliste_clear(s=Depends(session)):
+        fam.tom_handleliste()
+        return {"handleliste": []}
 
     @app.post("/api/preview")
     def preview(body: PreviewIn, s=Depends(session)):

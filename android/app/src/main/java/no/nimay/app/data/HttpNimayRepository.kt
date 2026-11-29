@@ -199,6 +199,110 @@ class HttpNimayRepository(
             }
         }
 
+    override suspend fun chat(text: String, history: List<ChatTurn>): ChatResult =
+        withContext(Dispatchers.IO) {
+            try {
+                val hist = JSONArray()
+                history.forEach { t ->
+                    hist.put(JSONObject().put("role", t.role).put("content", t.content))
+                }
+                val payload = JSONObject()
+                    .put("tekst", text)
+                    .put("historikk", hist)
+                    .toString()
+                val request = authed(
+                    Request.Builder()
+                        .url("$baseUrl/api/chat")
+                        .post(payload.toRequestBody("application/json".toMediaType()))
+                ).build()
+                client.newCall(request).execute().use { response ->
+                    val body = response.body?.string().orEmpty()
+                    if (!response.isSuccessful) {
+                        ChatResult.Failure(
+                            when (response.code) {
+                                401 -> "Ikke innlogget. Par eller logg inn i Innstillinger."
+                                503 -> "Spr\u00e5kmodellen svarer ikke. Er Ollama i gang p\u00e5 PC-en?"
+                                else -> "Tjeneren svarte HTTP ${response.code}."
+                            }
+                        )
+                    } else {
+                        val json = JSONObject(body)
+                        val svar = json.optString("svar").trim()
+                        if (svar.isBlank()) {
+                            ChatResult.Failure("Modellen svarte tomt. Pr\u00f8v igjen.")
+                        } else {
+                            val tools = json.optJSONArray("verktoy")?.let { arr ->
+                                (0 until arr.length()).map { arr.optString(it) }
+                            } ?: emptyList()
+                            ChatResult.Success(
+                                reply = svar,
+                                tools = tools,
+                                seconds = json.optDouble("sekunder", 0.0),
+                                model = json.optString("modell", ""),
+                                wavBase64 = json.optString("wav_b64").takeIf { it.isNotBlank() },
+                            )
+                        }
+                    }
+                }
+            } catch (t: Throwable) {
+                ChatResult.Failure(t.message ?: t::class.java.simpleName)
+            }
+        }
+
+    override suspend fun brainStatus(): BrainStatus = withContext(Dispatchers.IO) {
+        try {
+            val request = authed(Request.Builder().url("$baseUrl/api/brain").get()).build()
+            client.newCall(request).execute().use { response ->
+                val body = response.body?.string().orEmpty()
+                if (!response.isSuccessful) {
+                    BrainStatus("", false, emptyList(), "HTTP ${response.code}")
+                } else {
+                    val json = JSONObject(body)
+                    val mods = json.optJSONArray("modeller")?.let { arr ->
+                        (0 until arr.length()).map { arr.optString(it) }
+                    } ?: emptyList()
+                    BrainStatus(
+                        model = json.optString("modell"),
+                        available = json.optBoolean("tilgjengelig", false),
+                        models = mods,
+                        error = json.optString("feil"),
+                    )
+                }
+            }
+        } catch (t: Throwable) {
+            BrainStatus("", false, emptyList(), t.message ?: "ukjent feil")
+        }
+    }
+
+    override suspend fun familyState(): FamilyState = withContext(Dispatchers.IO) {
+        try {
+            val request = authed(Request.Builder().url("$baseUrl/api/family/state").get()).build()
+            client.newCall(request).execute().use { response ->
+                val body = response.body?.string().orEmpty()
+                if (!response.isSuccessful) return@use FamilyState()
+                val json = JSONObject(body)
+                fun list(key: String): List<String> {
+                    val arr = json.optJSONArray(key) ?: return emptyList()
+                    return (0 until arr.length()).mapNotNull { i ->
+                        val item = arr.opt(i)
+                        when (item) {
+                            is String -> item
+                            is JSONObject -> item.optString("tekst")
+                            else -> null
+                        }
+                    }.filter { it.isNotBlank() }
+                }
+                FamilyState(
+                    shopping = list("handleliste"),
+                    reminders = list("paaminnelser"),
+                    memories = list("minner"),
+                )
+            }
+        } catch (t: Throwable) {
+            FamilyState()
+        }
+    }
+
     private fun authed(builder: Request.Builder): Request.Builder =
         token?.let { builder.header("Authorization", "Bearer $it") } ?: builder
 }

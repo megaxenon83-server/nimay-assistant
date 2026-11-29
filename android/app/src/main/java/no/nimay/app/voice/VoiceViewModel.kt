@@ -21,6 +21,10 @@ import no.nimay.app.audio.MicEngine
 import no.nimay.app.audio.Pcm
 import no.nimay.app.audio.TtsPlayer
 import no.nimay.app.audio.WavDecoder
+import no.nimay.app.data.BrainStatus
+import no.nimay.app.data.ChatResult
+import no.nimay.app.data.ChatTurn
+import no.nimay.app.data.FamilyState
 import no.nimay.app.data.HttpNimayRepository
 import no.nimay.app.data.NimayRepository
 import no.nimay.app.data.SpeakResult
@@ -73,11 +77,26 @@ data class VoiceUiState(
     val loginBusy: Boolean = false,
     val loginError: String? = null,
     val serverUrl: String = "",
+    val messages: List<ChatMessage> = emptyList(),
+    val chatBusy: Boolean = false,
+    val chatError: String? = null,
+    val brain: BrainStatus? = null,
+    val family: FamilyState = FamilyState(),
 ) {
     companion object {
         const val BAR_COUNT = 5
     }
 }
+
+/** En melding i samtalen. [feil] er satt nar det er en feil, ikke et svar. */
+data class ChatMessage(
+    val role: String,
+    val text: String,
+    val tools: List<String> = emptyList(),
+    val seconds: Double = 0.0,
+    val feil: Boolean = false,
+    val klokke: String = "",
+)
 
 class VoiceViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -325,6 +344,97 @@ class VoiceViewModel(application: Application) : AndroidViewModel(application) {
         session++
         smoothedLevel = 0f
         if (_state.value.phase !is VoicePhase.Idle) reset()
+    }
+
+    // ---------- samtale ----------
+
+    private fun klokke(): String =
+        java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date())
+
+    /** Sender en melding til assistenten og legger svaret i samtalelisten. */
+    fun sendChat(tekst: String) {
+        val t = tekst.trim()
+        if (t.isEmpty() || _state.value.chatBusy) return
+        val historikk = _state.value.messages
+            .filter { !it.feil && it.text.isNotBlank() }
+            .map { ChatTurn(it.role, it.text) }
+        _state.update {
+            it.copy(
+                messages = it.messages + ChatMessage("user", t, klokke = klokke()),
+                chatBusy = true,
+                chatError = null,
+            )
+        }
+        viewModelScope.launch {
+            when (val result = repository.chat(t, historikk)) {
+                is ChatResult.Success -> _state.update {
+                    it.copy(
+                        messages = it.messages + ChatMessage(
+                            role = "assistant",
+                            text = result.reply,
+                            tools = result.tools,
+                            seconds = result.seconds,
+                            klokke = klokke(),
+                        ),
+                        chatBusy = false,
+                    )
+                }
+
+                is ChatResult.Failure -> _state.update {
+                    it.copy(
+                        messages = it.messages + ChatMessage(
+                            role = "assistant",
+                            text = result.message,
+                            feil = true,
+                            klokke = klokke(),
+                        ),
+                        chatBusy = false,
+                        chatError = result.message,
+                    )
+                }
+            }
+        }
+    }
+
+    fun clearChat() {
+        _state.update { it.copy(messages = emptyList(), chatError = null) }
+    }
+
+    fun dismissChatError() {
+        _state.update { it.copy(chatError = null) }
+    }
+
+    /** Henter modellstatus og familiens data (handleliste, minner). */
+    fun refreshBrain() {
+        viewModelScope.launch {
+            val b = repository.brainStatus()
+            val f = if (b.available) repository.familyState() else FamilyState()
+            _state.update { it.copy(brain = b, family = f) }
+        }
+    }
+
+    /** Leser en tekst hoyt med valgt stemme. */
+    fun readAloud(text: String) {
+        val voiceId = _state.value.selectedVoiceId
+            ?: _state.value.voices.firstOrNull()?.id
+            ?: return
+        if (text.isBlank()) return
+        viewModelScope.launch {
+            when (val result = repository.speak(text, voiceId)) {
+                is SpeakResult.Audio -> {
+                    val pcm = WavDecoder.parse(result.wav)
+                    if (pcm == null) {
+                        _state.update { it.copy(chatError = "Fikk ikke lyd fra tjeneren.") }
+                        return@launch
+                    }
+                    withContext(Dispatchers.IO) {
+                        player.play(pcm = pcm, onFirstBuffer = {}, onLevel = {})
+                    }
+                }
+
+                is SpeakResult.Failure -> _state.update { it.copy(chatError = result.message) }
+            }
+        }
     }
 
     private fun startListening() {
