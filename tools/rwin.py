@@ -56,7 +56,17 @@ def main():
     h = load_host(alias)
     client = connect(h)
     try:
-        if args and args[0] == "--put":
+        if args and args[0] == "--run":
+            # Kjor en skriptfil som allerede ligger pa fjernmaskinen. Unngar
+            # Windows-grensen for hvor lang kommandolinjen kan vaere.
+            remote = args[1]
+            ps = "& '%s'" % remote.replace("'", "''")
+            o, e, rc = run_ps(client, ps, timeout=1800)
+            sys.stdout.write(o)
+            if e.strip():
+                sys.stderr.write(e)
+            print("[exit %d]" % rc)
+        elif args and args[0] == "--put":
             sftp = client.open_sftp()
             sftp.put(args[1], args[2])
             sftp.close()

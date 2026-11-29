@@ -181,7 +181,7 @@ Voice Studio kjorer na pa `DESKTOP-O016JMG` – **192.168.50.3:8088** – med Vo
 | Tailscale | `http://100.105.157.25:8088` (node `desktop-o016jmg`) |
 | Kaldstart | **90–96 s** (XPU laster 6,5 GB modell + oppvarming) |
 | Varm responstid | ~1,4 s per setning |
-| Oppstart | Planlagt oppgave «Nimay Server», kjorer ved innlogging og ved maskinstart |
+| Oppstart | **Ekte Windows-tjeneste** `NimayServer` (NSSM), autostart ved boot, automatisk gjenoppstart ved krasj |
 | Kode | `F:\nimay\app` (oppdateres automatisk fra GitHub hvert 30. min) |
 
 ### To fallgruver som kostet tid
@@ -203,3 +203,23 @@ schtasks /End /TN "Nimay Server"; schtasks /Run /TN "Nimay Server"
 # ny paringskode mot B580
 tools\pair-now.ps1 -Pin <eier-PIN> -Base http://192.168.50.3:8088
 ```
+
+### Windows-tjenesten (v0.4.0)
+
+Tjeneren kjorer som ekte tjeneste, ikke oppstartsoppgave:
+
+| | |
+|---|---|
+| Navn | `NimayServer` |
+| Installert med | NSSM 2.24 (`F:\nimay\tools\nssm.exe`) |
+| Oppstart | `SERVICE_AUTO_START` – starter for innlogging |
+| Krasj | `AppExit Default Restart` + 5 s forsinkelse |
+| Logger | `F:\nimay\app\server.out.log` (roteres ved 10 MB) |
+
+```powershell
+sc.exe query NimayServer      # status
+sc.exe stop NimayServer
+sc.exe start NimayServer
+```
+
+**Merk:** pywin32-tjenesten ble forsokt forst og feilet med feil 1053 (venv-ens `pythonservice.exe` far ikke kontakt med SCM). NSSM loser samme oppgave uten Python-spesifikke avhengigheter.

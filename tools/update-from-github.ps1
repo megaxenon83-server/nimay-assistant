@@ -60,15 +60,27 @@ Expand-Archive -Path $tmp -DestinationPath $staging -Force
 Remove-Item $tmp -Force
 
 # Tjeneren kjorer fra samme mappe. Den ma stoppes for vi overskriver filene.
+# Fra v0.4.0 er den en ekte Windows-tjeneste (NSSM); eldre installasjoner har
+# en oppstartsoppgave. Vi handterer begge.
 $wasRunning = $false
-$running = Get-CimInstance Win32_Process -Filter "Name='python.exe'" |
-    Where-Object { $_.CommandLine -like '*voice_server*' }
-if ($running) {
-    $wasRunning = $true
-    Log "stopper kjorende tjener for a bytte filer"
-    schtasks /End /TN "Nimay Server" 2>&1 | Out-Null
-    $running | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
-    Start-Sleep -Seconds 3
+$svc = Get-Service -Name 'NimayServer' -ErrorAction SilentlyContinue
+if ($svc) {
+    if ($svc.Status -eq 'Running') {
+        $wasRunning = $true
+        Log "stopper tjenesten NimayServer"
+        & sc.exe stop NimayServer | Out-Null
+        for ($i = 0; $i -lt 20 -and (Get-Service NimayServer).Status -ne 'Stopped'; $i++) { Start-Sleep -Seconds 1 }
+    }
+} else {
+    $running = Get-CimInstance Win32_Process -Filter "Name='python.exe'" |
+        Where-Object { $_.CommandLine -like '*voice_server*' }
+    if ($running) {
+        $wasRunning = $true
+        Log "stopper kjorende tjener for a bytte filer"
+        schtasks /End /TN "Nimay Server" 2>&1 | Out-Null
+        $running | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+        Start-Sleep -Seconds 3
+    }
 }
 
 # Overskriv filene i stedet for a flytte hele mappen. Da beholdes voices/
@@ -88,7 +100,11 @@ Log "oppdatert til $latest (beholdt voices/)"
 
 if ($Restart -or $wasRunning) {
     Log "starter tjeneren igjen"
-    schtasks /Run /TN "Nimay Server" 2>&1 | Out-Null
+    if (Get-Service -Name 'NimayServer' -ErrorAction SilentlyContinue) {
+        & sc.exe start NimayServer | Out-Null
+    } else {
+        schtasks /Run /TN "Nimay Server" 2>&1 | Out-Null
+    }
     Log "tjeneren er startet (modellen bruker ca. 90 s pa a laste)"
 }
 
