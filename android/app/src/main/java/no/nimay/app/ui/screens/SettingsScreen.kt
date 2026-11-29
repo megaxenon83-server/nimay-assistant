@@ -67,10 +67,14 @@ fun SettingsScreen(
     onLogin: (String, String) -> Unit,
     onDismissLoginError: () -> Unit,
     onPair: (String) -> Unit = {},
+    onPairManual: (String, String, String) -> Unit = { _, _, _ -> },
+    onSetServerUrl: (String) -> Unit = {},
 ) {
     val colors = NimayTheme.colors
     val scroll = rememberScrollState()
     var showLogin by remember { mutableStateOf(false) }
+    var showPair by remember { mutableStateOf(false) }
+    var showServer by remember { mutableStateOf(false) }
 
     // QR-paring: ZXing-embedded apner sitt eget kameravindu. Biblioteket er
     // Apache-2.0 og krever ikke Google Play-tjenester.
@@ -210,6 +214,24 @@ fun SettingsScreen(
                 },
             )
             SettingRow(
+                title = "Skriv inn paringskode",
+                subtitle = "Har du ikke kamera, eller virker ikke skanningen?",
+                value = "Tast inn",
+                onClick = {
+                    onDismissLoginError()
+                    showPair = true
+                },
+            )
+            SettingRow(
+                title = "Tjeneradresse",
+                subtitle = voiceState.serverUrl.ifBlank { "ikke satt" },
+                value = "Endre",
+                onClick = {
+                    onDismissLoginError()
+                    showServer = true
+                },
+            )
+            SettingRow(
                 title = "Voice Studio-konto",
                 subtitle = if (voiceState.sessionName == null) {
                     "Ikke innlogget · trykk for å logge inn med navn og PIN"
@@ -276,6 +298,161 @@ fun SettingsScreen(
             },
             onSubmit = onLogin,
         )
+    }
+
+    if (showPair) {
+        PairDialog(
+            busy = voiceState.loginBusy,
+            error = voiceState.loginError,
+            onDismiss = {
+                showPair = false
+                onDismissLoginError()
+            },
+            onSubmit = { host, port, code ->
+                onPairManual(host, port, code)
+            },
+        )
+    }
+
+    if (showServer) {
+        ServerDialog(
+            current = voiceState.serverUrl,
+            onDismiss = { showServer = false },
+            onSubmit = { url ->
+                onSetServerUrl(url)
+                showServer = false
+            },
+        )
+    }
+
+    // Lukk pare-dialogen nar paringen lyktes (samme monster som LoginDialog).
+    androidx.compose.runtime.LaunchedEffect(voiceState.sessionName) {
+        if (voiceState.sessionName != null && showPair) showPair = false
+    }
+}
+
+@Composable
+private fun PairDialog(
+    busy: Boolean,
+    error: String?,
+    onDismiss: () -> Unit,
+    onSubmit: (String, String, String) -> Unit,
+) {
+    val colors = NimayTheme.colors
+    var host by remember { mutableStateOf("") }
+    var port by remember { mutableStateOf("8088") }
+    var code by remember { mutableStateOf("") }
+
+    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(NimayRadius.lShape)
+                .background(colors.surface2)
+                .padding(NimaySpace.gutter)
+        ) {
+            Text("Pare med kode", style = NimayType.titleM, color = colors.textPrimary)
+            Spacer(Modifier.height(4.dp))
+            Text(
+                "Skriv adressen til PC-en og koden Nimay Server viser. Koden er gyldig i fem minutter og kan brukes én gang.",
+                style = NimayType.labelS.copy(fontSize = 12.5.sp, lineHeight = 17.sp),
+                color = colors.textTertiary,
+            )
+            Spacer(Modifier.height(NimaySpace.x16))
+            LoginField(value = host, onValueChange = { host = it }, placeholder = "Adresse, f.eks. 192.168.50.3")
+            Spacer(Modifier.height(NimaySpace.x8))
+            LoginField(value = port, onValueChange = { port = it }, placeholder = "Port (8088)")
+            Spacer(Modifier.height(NimaySpace.x8))
+            LoginField(
+                value = code,
+                onValueChange = { code = it.uppercase().take(16) },
+                placeholder = "Paringskode",
+            )
+            if (error != null) {
+                Spacer(Modifier.height(NimaySpace.x8))
+                Text(
+                    error,
+                    style = NimayType.labelS.copy(fontSize = 12.5.sp, lineHeight = 17.sp),
+                    color = colors.leire,
+                )
+            }
+            Spacer(Modifier.height(NimaySpace.x16))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                Row(
+                    Modifier
+                        .clip(RoundedCornerShape(50))
+                        .clickable(onClick = onDismiss)
+                        .padding(horizontal = 14.dp, vertical = 10.dp)
+                ) {
+                    Text("Avbryt", style = NimayType.labelL, color = colors.textTertiary)
+                }
+                Spacer(Modifier.width(4.dp))
+                Row(
+                    Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(if (busy) colors.surface3 else colors.rav)
+                        .clickable(enabled = !busy) { onSubmit(host, port, code) }
+                        .padding(horizontal = 16.dp, vertical = 10.dp)
+                ) {
+                    Text(
+                        if (busy) "Parr …" else "Pare",
+                        style = NimayType.labelL,
+                        color = if (busy) colors.textDisabled else colors.ravOn,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ServerDialog(
+    current: String,
+    onDismiss: () -> Unit,
+    onSubmit: (String) -> Unit,
+) {
+    val colors = NimayTheme.colors
+    var url by remember { mutableStateOf(current) }
+
+    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(NimayRadius.lShape)
+                .background(colors.surface2)
+                .padding(NimaySpace.gutter)
+        ) {
+            Text("Tjeneradresse", style = NimayType.titleM, color = colors.textPrimary)
+            Spacer(Modifier.height(4.dp))
+            Text(
+                "Brukes når du logger inn med navn og PIN i stedet for QR. Eksempel: 192.168.50.3:8088",
+                style = NimayType.labelS.copy(fontSize = 12.5.sp, lineHeight = 17.sp),
+                color = colors.textTertiary,
+            )
+            Spacer(Modifier.height(NimaySpace.x16))
+            LoginField(value = url, onValueChange = { url = it }, placeholder = "192.168.50.3:8088")
+            Spacer(Modifier.height(NimaySpace.x16))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                Row(
+                    Modifier
+                        .clip(RoundedCornerShape(50))
+                        .clickable(onClick = onDismiss)
+                        .padding(horizontal = 14.dp, vertical = 10.dp)
+                ) {
+                    Text("Avbryt", style = NimayType.labelL, color = colors.textTertiary)
+                }
+                Spacer(Modifier.width(4.dp))
+                Row(
+                    Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(colors.rav)
+                        .clickable { onSubmit(url) }
+                        .padding(horizontal = 16.dp, vertical = 10.dp)
+                ) {
+                    Text("Lagre", style = NimayType.labelL, color = colors.ravOn)
+                }
+            }
+        }
     }
 }
 

@@ -72,6 +72,7 @@ data class VoiceUiState(
     val sessionRole: String? = null,
     val loginBusy: Boolean = false,
     val loginError: String? = null,
+    val serverUrl: String = "",
 ) {
     companion object {
         const val BAR_COUNT = 5
@@ -106,6 +107,7 @@ class VoiceViewModel(application: Application) : AndroidViewModel(application) {
         repository.token = sessionPrefs.getString("token", null)
         // Adressen kan være LAN eller Tailscale, avhengig av hvor man sist var.
         sessionPrefs.getString("base_url", null)?.let { repository.setBaseUrl(it) }
+        _state.update { it.copy(serverUrl = sessionPrefs.getString("base_url", BuildConfig.NIMAY_API_BASE) ?: BuildConfig.NIMAY_API_BASE) }
         _state.update {
             it.copy(
                 sessionName = sessionPrefs.getString("navn", null),
@@ -234,12 +236,42 @@ class VoiceViewModel(application: Application) : AndroidViewModel(application) {
                             loginError = null,
                             sessionName = result.name,
                             sessionRole = result.role,
+                            serverUrl = result.baseUrl,
                         )
                     }
                     refreshBackend()
                 }
             }
         }
+    }
+
+    /**
+     * Parer med kode og adresse skrevet for hand - for telefoner uten kamera,
+     * eller nar QR-bildet ikke kan skannes.
+     */
+    fun pairManual(host: String, port: String, code: String) {
+        val h = host.trim().removePrefix("http://").removePrefix("https://").trimEnd('/')
+        if (h.isEmpty()) {
+            _state.update { it.copy(loginError = "Skriv inn adressen til tjeneren, f.eks. 192.168.50.3") }
+            return
+        }
+        if (code.trim().length < 6) {
+            _state.update { it.copy(loginError = "Paringskoden ser for kort ut.") }
+            return
+        }
+        val p = port.trim().ifEmpty { "8088" }
+        pairFromQr("nimay://pair?host=$h&port=$p&code=${code.trim().uppercase()}")
+    }
+
+    /** Bytter tjeneradresse uten a pare (for innlogging med navn og PIN). */
+    fun setServerUrl(url: String) {
+        val clean = url.trim().trimEnd('/')
+        if (clean.isEmpty()) return
+        val withScheme = if (clean.startsWith("http")) clean else "http://$clean"
+        repository.setBaseUrl(withScheme)
+        sessionPrefs.edit().putString("base_url", withScheme).apply()
+        _state.update { it.copy(serverUrl = withScheme, loginError = null) }
+        viewModelScope.launch { refreshBackend() }
     }
 
     fun selectVoice(id: String) {

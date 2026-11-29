@@ -53,11 +53,13 @@ if (-not $asset) {
 }
 
 $tmp = Join-Path $env:TEMP ("nimay-" + [guid]::NewGuid().ToString('N').Substring(0, 8) + ".zip")
+$staging = Join-Path $env:TEMP ("nimay-new-" + [guid]::NewGuid().ToString('N').Substring(0, 8))
 Log "laster ned $($asset.name) ($([math]::Round($asset.size / 1MB, 1)) MB)"
 Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $tmp -Headers $headers -TimeoutSec 600
+Expand-Archive -Path $tmp -DestinationPath $staging -Force
+Remove-Item $tmp -Force
 
-# Tjeneren kjorer fra samme mappe. Den ma stoppes for vi bytter ut filene,
-# ellers er filene last og Move-Item feiler.
+# Tjeneren kjorer fra samme mappe. Den ma stoppes for vi overskriver filene.
 $wasRunning = $false
 $running = Get-CimInstance Win32_Process -Filter "Name='python.exe'" |
     Where-Object { $_.CommandLine -like '*voice_server*' }
@@ -69,15 +71,20 @@ if ($running) {
     Start-Sleep -Seconds 3
 }
 
-$backup = "$InstallDir.bak"
-if (Test-Path $backup) { Remove-Item $backup -Recurse -Force -ErrorAction SilentlyContinue }
-if (Test-Path $InstallDir) { Move-Item $InstallDir $backup }
-
+# Overskriv filene i stedet for a flytte hele mappen. Da beholdes voices/
+# (kontoer, PIN-koder, stemmeprofiler) uten at vi ma kopiere noe tilbake, og
+# vi unngar fil-las fra en kjorende prosess.
 New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
-Expand-Archive -Path $tmp -DestinationPath $InstallDir -Force
-Remove-Item $tmp -Force
+robocopy $staging $InstallDir /E /NFL /NDL /NJH /NJS /NP | Out-Null
+$rc = $LASTEXITCODE
+if ($rc -ge 8) {
+    Log "robocopy feilet (kode $rc) - beholder gammel versjon"
+    exit 1
+}
+Remove-Item $staging -Recurse -Force -ErrorAction SilentlyContinue
+
 Set-Content -Path $VersionFile -Value $latest -Encoding ascii
-Log "oppdatert til $latest"
+Log "oppdatert til $latest (beholdt voices/)"
 
 if ($Restart -or $wasRunning) {
     Log "starter tjeneren igjen"
