@@ -9,7 +9,7 @@ BASE = "http://127.0.0.1:8088"
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def main(pin_admin: str, pin_barn: str = "2468", pin_partner: str = "1357"):
+def main(pin_admin: str, pin_barn: str = "", pin_partner: str = ""):
     s = requests.Session()
 
     # admin logger inn
@@ -74,4 +74,6 @@ def main(pin_admin: str, pin_barn: str = "2468", pin_partner: str = "1357"):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "7038")
+    if len(sys.argv) < 2:
+        raise SystemExit("Bruk: python tools/test_isolation.py <admin-PIN> [barn-PIN] [partner-PIN]")
+    main(*sys.argv[1:])

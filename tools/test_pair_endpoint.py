@@ -74,4 +74,6 @@ def main(pin: str):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "7038")
+    if len(sys.argv) < 2:
+        raise SystemExit("Bruk: python tools/test_pair_endpoint.py <admin-PIN>")
+    main(sys.argv[1])
