@@ -37,7 +37,16 @@ class PairClaimIn(BaseModel):
 
 
 class VoiceIn(BaseModel):
+    """En stemmeprofil: navn pluss de personlighetstrekkene som styrer stemmen."""
+
     navn: str
+    beskrivelse: str = ""
+    norsk: str = ""
+    eier: str = ""
+    kjonn: str = ""
+    alder: str = ""
+    personlighet: str = ""
+    seed: int = 2000
 
 
 class ChatIn(BaseModel):
@@ -49,10 +58,3 @@ class ChatIn(BaseModel):
 
 class HandlelisteIn(BaseModel):
     varer: list[str] = []
-    beskrivelse: str
-    norsk: str = ""
-    eier: str = ""
-    kjonn: str = ""
-    alder: str = ""
-    personlighet: str = ""
-    seed: int = 2000

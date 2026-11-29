@@ -89,6 +89,9 @@ private fun NimayApp(settings: AppSettings, haptics: NimayHaptics) {
                         onChat = { navController.navigate("chat") { launchSingleTop = true } },
                         demoMode = settings.demoMode,
                         handleliste = voiceState.family.shopping,
+                        ferdige = voiceState.family.done,
+                        onAddItem = { varer -> voiceViewModel.addShoppingItem(varer) },
+                        onToggleDone = { vare, ferdig -> voiceViewModel.toggleShoppingItem(vare, ferdig) },
                     )
                 }
                 composable("chat") {

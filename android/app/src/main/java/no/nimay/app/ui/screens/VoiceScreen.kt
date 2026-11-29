@@ -63,6 +63,15 @@ fun VoiceScreen(
     onClose: () -> Unit,
     onChat: () -> Unit,
 ) {
+    // Skjermen skal ikke slukne midt i en samtale.
+    val activity = androidx.compose.ui.platform.LocalContext.current as? android.app.Activity
+    androidx.compose.runtime.DisposableEffect(activity) {
+        activity?.window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        onDispose {
+            activity?.window?.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+    }
+
     val colors = NimayTheme.colors
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current

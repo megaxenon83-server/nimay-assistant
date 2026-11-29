@@ -114,6 +114,24 @@ def _mfcc_vector(path: Path) -> np.ndarray:
     return v / (np.linalg.norm(v) + 1e-9)
 
 
+def _logg_tur(rad: dict) -> None:
+    """Skriver en linje per samtale til data/turns.jsonl (roteres ved 2 MB)."""
+    try:
+        import datetime
+        mappe = ROOT / "data"
+        mappe.mkdir(parents=True, exist_ok=True)
+        sti = mappe / "turns.jsonl"
+        if sti.exists() and sti.stat().st_size > 2 * 1024 * 1024:
+            (mappe / "turns.1.jsonl").write_bytes(sti.read_bytes())
+            sti.unlink()
+        rad = dict(rad)
+        rad["tid"] = datetime.datetime.now().isoformat(timespec="seconds")
+        with open(sti, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps(rad, ensure_ascii=False) + "\n")
+    except Exception:
+        pass
+
+
 def create_app(store: VoiceStore, auth: Auth, tts: Optional[TtsService] = None,
                device: Optional[str] = None, pairing: Optional[Pairing] = None,
                port: int = 8088):
@@ -267,6 +285,7 @@ def create_app(store: VoiceStore, auth: Auth, tts: Optional[TtsService] = None,
         st = brain.status()
         st["familie"] = {
             "handleliste": fam.handleliste(),
+            "ferdige": fam.ferdige(),
             "paaminnelser": fam.paaminnelser()[-10:],
             "minner": [m["tekst"] for m in fam.minner(10)],
         }
@@ -292,10 +311,20 @@ def create_app(store: VoiceStore, auth: Auth, tts: Optional[TtsService] = None,
         tekst = (body.tekst or "").strip()
         if not tekst:
             raise HTTPException(400, "tom melding")
+        start = time.time()
         try:
             ut = brain.svar(tekst, body.historikk)
         except BrainError as exc:
+            _logg_tur({"bruker": tekst, "svar": None, "verktoy": [], "feil": str(exc)})
             raise HTTPException(503, str(exc)) from exc
+        _logg_tur({
+            "bruker": tekst,
+            "svar": ut.get("svar"),
+            "verktoy": ut.get("verktoy") or [],
+            "llm_ms": int((ut.get("sekunder") or 0) * 1000),
+            "totalt_ms": int((time.time() - start) * 1000),
+            "feil": None,
+        })
         if body.stemme and body.voice_id:
             p = store.get(body.voice_id)
             if p is not None:
@@ -326,6 +355,7 @@ def create_app(store: VoiceStore, auth: Auth, tts: Optional[TtsService] = None,
     def family_status(s=Depends(session)):
         return {
             "handleliste": fam.handleliste(),
+            "ferdige": fam.ferdige(),
             "paaminnelser": fam.paaminnelser(),
             "minner": [m["tekst"] for m in fam.minner(50)],
         }
@@ -335,10 +365,45 @@ def create_app(store: VoiceStore, auth: Auth, tts: Optional[TtsService] = None,
         nye = fam.legg_til(body.varer)
         return {"lagt_til": nye, "handleliste": fam.handleliste()}
 
+    @app.post("/api/family/handleliste/ferdig")
+    def handleliste_ferdig(body: dict, s=Depends(session)):
+        vare = str(body.get("vare", ""))
+        ferdig = bool(body.get("ferdig", True))
+        ok = fam.sett_ferdig(vare, ferdig)
+        return {"ok": ok, "handleliste": fam.handleliste(), "ferdige": fam.ferdige()}
+
+    @app.delete("/api/family/handleliste/{vare}")
+    def handleliste_fjern(vare: str, s=Depends(session)):
+        ok = fam.fjern(vare)
+        return {"ok": ok, "handleliste": fam.handleliste(), "ferdige": fam.ferdige()}
+
     @app.delete("/api/family/handleliste")
     def handleliste_clear(s=Depends(session)):
         fam.tom_handleliste()
         return {"handleliste": []}
+
+    _FILLERS = ['Hmm', 'Ja', 'Ja, la meg se', 'La meg tenke', 'Ja, det kan være', 'Mm, akkurat', 'Et øyeblikk', 'Ja, det var lurt']
+
+    @app.post("/api/filler")
+    def filler(s=Depends(session)):
+        """Returnerer ett kort tenkelyd-klipp i Nimays stemme (cachet paa disk)."""
+        import random
+        mappe = VOICE_DIR / "fillers"
+        mappe.mkdir(parents=True, exist_ok=True)
+        profile = store.get("kvinne_varm") or (store.list()[0] if store.list() else None)
+        if profile is None:
+            raise HTTPException(503, "ingen stemmeprofil")
+        tekst = random.choice(_FILLERS)
+        slug = "".join(c if c.isalnum() else "_" for c in tekst.lower())[:40]
+        sti = mappe / (slug + ".wav")
+        if not sti.exists():
+            try:
+                audio, _meta = svc().speak(tekst, profile)
+            except Exception as exc:  # noqa: BLE001
+                raise HTTPException(503, "kunne ikke lage tenkelyd: %s" % exc) from exc
+            sti.write_bytes(_wav_bytes(audio, svc().sr))
+        return Response(content=sti.read_bytes(), media_type="audio/wav",
+                        headers={"X-Nimay-Filler": tekst.encode("ascii", "ignore").decode()})
 
     @app.post("/api/preview")
     def preview(body: PreviewIn, s=Depends(session)):

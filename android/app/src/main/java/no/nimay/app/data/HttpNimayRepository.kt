@@ -294,6 +294,7 @@ class HttpNimayRepository(
                 }
                 FamilyState(
                     shopping = list("handleliste"),
+                    done = list("ferdige"),
                     reminders = list("paaminnelser"),
                     memories = list("minner"),
                 )
@@ -330,6 +331,66 @@ class HttpNimayRepository(
             }
         } catch (t: Throwable) {
             SttResult.Failure(t.message ?: t::class.java.simpleName)
+        }
+    }
+
+    override suspend fun setItemDone(vare: String, ferdig: Boolean): FamilyState =
+        withContext(Dispatchers.IO) {
+            try {
+                val payload = JSONObject().put("vare", vare).put("ferdig", ferdig).toString()
+                val request = authed(
+                    Request.Builder()
+                        .url("$baseUrl/api/family/handleliste/ferdig")
+                        .post(payload.toRequestBody("application/json".toMediaType()))
+                ).build()
+                client.newCall(request).execute().use { familyState() }
+            } catch (t: Throwable) {
+                FamilyState()
+            }
+        }
+
+    override suspend fun removeItem(vare: String): FamilyState = withContext(Dispatchers.IO) {
+        try {
+            val encoded = java.net.URLEncoder.encode(vare, "UTF-8")
+            val request = authed(
+                Request.Builder()
+                    .url("$baseUrl/api/family/handleliste/$encoded")
+                    .delete()
+            ).build()
+            client.newCall(request).execute().use { familyState() }
+        } catch (t: Throwable) {
+            FamilyState()
+        }
+    }
+
+    override suspend fun addItems(varer: List<String>): FamilyState = withContext(Dispatchers.IO) {
+        try {
+            val arr = JSONArray()
+            varer.forEach { arr.put(it) }
+            val payload = JSONObject().put("varer", arr).toString()
+            val request = authed(
+                Request.Builder()
+                    .url("$baseUrl/api/family/handleliste")
+                    .post(payload.toRequestBody("application/json".toMediaType()))
+            ).build()
+            client.newCall(request).execute().use { familyState() }
+        } catch (t: Throwable) {
+            FamilyState()
+        }
+    }
+
+    override suspend fun filler(): ByteArray? = withContext(Dispatchers.IO) {
+        try {
+            val request = authed(
+                Request.Builder()
+                    .url("$baseUrl/api/filler")
+                    .post("{}".toRequestBody("application/json".toMediaType()))
+            ).build()
+            client.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) null else response.body?.bytes()
+            }
+        } catch (t: Throwable) {
+            null
         }
     }
 

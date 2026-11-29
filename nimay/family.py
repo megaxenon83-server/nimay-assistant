@@ -30,13 +30,14 @@ class Family:
                 d = json.loads(self.path.read_text(encoding="utf-8"))
                 if isinstance(d, dict):
                     return {
-                        "handleliste": list(d.get("handleliste", [])),
+                        "handleliste": [x for x in d.get("handleliste", []) if isinstance(x, str)],
+                        "ferdige": [x for x in d.get("ferdige", []) if isinstance(x, str)],
                         "paaminnelser": list(d.get("paaminnelser", [])),
                         "minner": list(d.get("minner", [])),
                     }
             except Exception:
                 pass
-        return {"handleliste": [], "paaminnelser": [], "minner": []}
+        return {"handleliste": [], "ferdige": [], "paaminnelser": [], "minner": []}
 
     def save(self) -> None:
         tmp = self.path.with_suffix(".tmp")
@@ -68,8 +69,40 @@ class Family:
         self.save()
         return len(self.data["handleliste"]) < før
 
+    def sett_ferdig(self, vare: str, ferdig: bool = True) -> bool:
+        vare = (vare or "").strip()
+        if not vare:
+            return False
+        lav = vare.lower()
+        if ferdig:
+            treff = [x for x in self.data["handleliste"] if x.lower() == lav]
+            if not treff:
+                return False
+            self.data["handleliste"] = [x for x in self.data["handleliste"] if x.lower() != lav]
+            self.data["ferdige"].append(treff[0])
+        else:
+            treff = [x for x in self.data["ferdige"] if x.lower() == lav]
+            if not treff:
+                return False
+            self.data["ferdige"] = [x for x in self.data["ferdige"] if x.lower() != lav]
+            self.data["handleliste"].append(treff[0])
+        self.save()
+        return True
+
+    def fjern(self, vare: str) -> bool:
+        vare = (vare or "").strip().lower()
+        før = len(self.data["handleliste"]) + len(self.data["ferdige"])
+        self.data["handleliste"] = [x for x in self.data["handleliste"] if x.lower() != vare]
+        self.data["ferdige"] = [x for x in self.data["ferdige"] if x.lower() != vare]
+        self.save()
+        return (len(self.data["handleliste"]) + len(self.data["ferdige"])) < før
+
+    def ferdige(self) -> List[str]:
+        return list(self.data.get("ferdige", []))
+
     def tom_handleliste(self) -> None:
         self.data["handleliste"] = []
+        self.data["ferdige"] = []
         self.save()
 
     # ---------- påminnelser ----------

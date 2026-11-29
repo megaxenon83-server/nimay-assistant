@@ -47,6 +47,18 @@ interface NimayRepository {
 
     /** POST /api/stt — sender innspilt lyd og far tilbake det som ble sagt. */
     suspend fun transcribe(wav: ByteArray): SttResult
+
+    /** Krysser av eller fjerner en vare pa handlelisten. */
+    suspend fun setItemDone(vare: String, ferdig: Boolean): FamilyState
+
+    /** Sletter en vare fra handlelisten. */
+    suspend fun removeItem(vare: String): FamilyState
+
+    /** Legger varer til og returnerer oppdatert liste. */
+    suspend fun addItems(varer: List<String>): FamilyState
+
+    /** Henter et kort tenkelyd-klipp (WAV), eller null hvis det ikke gikk. */
+    suspend fun filler(): ByteArray?
 }
 
 data class ChatTurn(val role: String, val content: String)
@@ -77,6 +89,7 @@ sealed interface SttResult {
 
 data class FamilyState(
     val shopping: List<String> = emptyList(),
+    val done: List<String> = emptyList(),
     val reminders: List<String> = emptyList(),
     val memories: List<String> = emptyList(),
 )

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -77,11 +78,14 @@ fun HomeScreen(
     onChat: () -> Unit,
     demoMode: Boolean = false,
     handleliste: List<String> = emptyList(),
+    ferdige: List<String> = emptyList(),
+    onAddItem: (List<String>) -> Unit = {},
+    onToggleDone: (String, Boolean) -> Unit = { _, _ -> },
 ) {
     val colors = NimayTheme.colors
     val scroll = rememberScrollState()
     val day = remember(demoMode) { if (demoMode) demoDay else emptyList() }
-    val grocery = remember(demoMode, handleliste) {
+    val grocery = remember(demoMode, handleliste, ferdige) {
         mutableStateListOf<Pair<String, Boolean>>().apply {
             if (demoMode) {
                 addAll(
@@ -95,9 +99,12 @@ fun HomeScreen(
                 )
             } else {
                 handleliste.forEach { add(it to false) }
+                ferdige.forEach { add(it to true) }
             }
         }
     }
+
+    val visLeggTil = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
 
     fun haptic(action: () -> Unit) {
         if (hapticsEnabled) action()
@@ -166,10 +173,13 @@ fun HomeScreen(
 
             Spacer(Modifier.height(NimaySpace.x16))
             GroceryCard(
+                onAdd = { visLeggTil.value = true },
                 items = grocery,
                 onToggle = { index ->
-                    grocery[index] = grocery[index].first to !grocery[index].second
+                    val (vare, ferdig) = grocery[index]
+                    grocery[index] = vare to !ferdig
                     haptic { haptics.tick() }
+                    if (!demoMode) onToggleDone(vare, !ferdig)
                 },
             )
             Spacer(Modifier.height(NimaySpace.x32))
@@ -273,6 +283,7 @@ private fun TimelineRow(entry: TimelineEntry, isFirst: Boolean, isLast: Boolean)
 @Composable
 private fun GroceryCard(
     items: List<Pair<String, Boolean>>,
+    onAdd: () -> Unit = {},
     onToggle: (Int) -> Unit,
 ) {
     val colors = NimayTheme.colors
@@ -300,12 +311,78 @@ private fun GroceryCard(
             Modifier
                 .fillMaxWidth()
                 .height(38.dp)
+                .clip(NimayRadius.xsShape)
+                .clickable(onClick = onAdd)
                 .padding(horizontal = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(NimayIcons.Plus, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(NimaySpace.x8))
             Text("Legg til", style = NimayType.labelL, color = colors.textTertiary)
+        }
+    }
+}
+
+@Composable
+private fun AddItemDialog(onDismiss: () -> Unit, onAdd: (List<String>) -> Unit) {
+    val colors = NimayTheme.colors
+    val tekst = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf("") }
+    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
+        androidx.compose.foundation.layout.Column(
+            androidx.compose.ui.Modifier
+                .fillMaxWidth()
+                .clip(NimayRadius.lShape)
+                .background(colors.surface2)
+                .padding(NimaySpace.gutter)
+        ) {
+            Text("Legg til på handlelisten", style = NimayType.titleM, color = colors.textPrimary)
+            Spacer(Modifier.height(NimaySpace.x12))
+            Box(
+                androidx.compose.ui.Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 44.dp)
+                    .clip(NimayRadius.sShape)
+                    .background(colors.surface1)
+                    .padding(horizontal = 14.dp, vertical = 12.dp)
+            ) {
+                if (tekst.value.isEmpty()) {
+                    Text("F.eks. melk, brød", style = NimayType.bodyM, color = colors.textTertiary)
+                }
+                androidx.compose.foundation.text.BasicTextField(
+                    value = tekst.value,
+                    onValueChange = { tekst.value = it },
+                    textStyle = NimayType.bodyM.copy(color = colors.textPrimary),
+                    cursorBrush = androidx.compose.ui.graphics.SolidColor(colors.rav),
+                    modifier = androidx.compose.ui.Modifier.fillMaxWidth(),
+                )
+            }
+            Spacer(Modifier.height(NimaySpace.x16))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                Text(
+                    "Avbryt",
+                    style = NimayType.labelL,
+                    color = colors.textTertiary,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .clickable(onClick = onDismiss)
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    "Legg til",
+                    style = NimayType.labelL,
+                    color = colors.ravOn,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(colors.rav)
+                        .clickable {
+                            val varer = tekst.value.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+                            if (varer.isNotEmpty()) onAdd(varer)
+                            onDismiss()
+                        }
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                )
+            }
         }
     }
 }

@@ -87,6 +87,7 @@ data class VoiceUiState(
     val autoSpeak: Boolean = true,
     val speaking: Boolean = false,
     val kontinuerlig: Boolean = true,
+    val tenkerHoyt: Boolean = false,
 ) {
     companion object {
         const val BAR_COUNT = 5
@@ -122,6 +123,7 @@ class VoiceViewModel(application: Application) : AndroidViewModel(application) {
     private var snakket = false
     private var sisteTale = 0L
     private var opptakStart = 0L
+    private var ventendeTekst = ""
     private var smoothedLevel = 0f
 
     /**
@@ -377,9 +379,28 @@ class VoiceViewModel(application: Application) : AndroidViewModel(application) {
                 chatError = null,
             )
         }
+        val tenkeJob = viewModelScope.launch {
+            delay(650)
+            if (_state.value.chatBusy && _state.value.autoSpeak) {
+                val wav = repository.filler()
+                if (wav != null) {
+                    val pcm = WavDecoder.parse(wav)
+                    if (pcm != null) {
+                        _state.update { it.copy(speaking = true, tenkerHoyt = true) }
+                        withContext(Dispatchers.IO) { player.play(pcm, {}, {}) }
+                    }
+                }
+            }
+        }
+
         viewModelScope.launch {
             when (val result = repository.chat(t, historikk)) {
                 is ChatResult.Success -> {
+                    tenkeJob.cancel()
+                    if (_state.value.tenkerHoyt) {
+                        player.abort()
+                        _state.update { it.copy(speaking = false, tenkerHoyt = false) }
+                    }
                     _state.update {
                         it.copy(
                             messages = it.messages + ChatMessage(
@@ -514,6 +535,17 @@ class VoiceViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    private val nolingsord = setOf(
+        "eh", "ehm", "ehh", "hmm", "hm", "altså", "liksom", "sant", "og", "men", "så",
+        "eee", "øh", "øhm", "vent", "ja", "nei",
+    )
+
+    private fun slutterMedNoling(tekst: String): Boolean {
+        val ord = tekst.trim().lowercase().trimEnd('.', ',', '!', '?').split(' ')
+        val siste = ord.lastOrNull()?.trim() ?: return false
+        return siste in nolingsord
+    }
+
     private fun stopListeningAndSpeak() {
         val mySession = session
         val opptak = mic.stopAndTake()
@@ -542,7 +574,7 @@ class VoiceViewModel(application: Application) : AndroidViewModel(application) {
 
         speakJob = viewModelScope.launch {
             val wav = WavEncoder.encode(opptak, MicEngine.SAMPLE_RATE)
-            val tekst = when (val r = repository.transcribe(wav)) {
+            var tekst = when (val r = repository.transcribe(wav)) {
                 is SttResult.Success -> r.text
                 is SttResult.Failure -> {
                     if (mySession == session) fail("Fikk ikke tydet lyden", r.message)
@@ -550,6 +582,25 @@ class VoiceViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }
             if (mySession != session) return@launch
+
+            if (tekst.isNotBlank() && slutterMedNoling(tekst)) {
+                // Brukeren noler. Vi venter et vindu til i stedet for a svare.
+                ventendeTekst = (ventendeTekst + " " + tekst).trim()
+                _state.update {
+                    it.copy(
+                        phase = VoicePhase.Listening,
+                        detail = "Tar meg tid – fortsett når du er klar",
+                        caption = ventendeTekst,
+                    )
+                }
+                startListeningIgjen(mySession)
+                return@launch
+            }
+
+            if (tekst.isNotBlank() && ventendeTekst.isNotBlank()) {
+                tekst = (ventendeTekst + " " + tekst).trim()
+                ventendeTekst = ""
+            }
 
             if (tekst.isBlank()) {
                 _state.update {
@@ -592,6 +643,30 @@ class VoiceViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             delay(600)
             if (seksjon == session && _state.value.kontinuerlig && !mic.isRunning) startListening()
+        }
+    }
+
+    /** Legger varer til pa handlelisten fra appen (ikke gjennom modellen). */
+    fun addShoppingItem(varer: List<String>) {
+        val rene = varer.map { it.trim() }.filter { it.isNotEmpty() }
+        if (rene.isEmpty()) return
+        viewModelScope.launch {
+            val ny = repository.addItems(rene)
+            _state.update { it.copy(family = ny) }
+        }
+    }
+
+    fun toggleShoppingItem(vare: String, ferdig: Boolean) {
+        viewModelScope.launch {
+            val ny = repository.setItemDone(vare, ferdig)
+            _state.update { it.copy(family = ny) }
+        }
+    }
+
+    fun removeShoppingItem(vare: String) {
+        viewModelScope.launch {
+            val ny = repository.removeItem(vare)
+            _state.update { it.copy(family = ny) }
         }
     }
 
@@ -678,7 +753,7 @@ class VoiceViewModel(application: Application) : AndroidViewModel(application) {
         val stille = naa - sisteTale
         val snakketLenge = naa - opptakStart
         // Setningen er ferdig, eller vi har holdt pa for lenge.
-        if (stille > 900 || snakketLenge > 15_000) {
+        if (stille > 1500 || snakketLenge > 15_000) {
             snakket = false
             stopListeningAndSpeak()
         }
