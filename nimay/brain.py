@@ -13,6 +13,8 @@ import json
 import os
 import re
 import time
+
+from . import websearch
 import urllib.error
 import urllib.request
 from typing import Any, Dict, Iterator, List, Optional
@@ -40,7 +42,12 @@ Dette kan du gjore for familien:
 - svare pa sporsmal og forklare ting enkelt
 
 Bruk verktoyene nar det er naturlig, ikke nar det bare er hyggelig. Svar alltid
-i klartekst etterpa, sa brukeren forstar hva som skjedde."""
+i klartekst etterpa, sa brukeren forstar hva som skjedde.
+
+NETTSOK: Du vet ikke hva som skjer i dag. For sporsmal om sport, vaer, nyheter,
+priser, apningstider eller andre dagsaktuelle ting, bruk ALLTID verktoyet
+sok_pa_nett. Si forst en kort setning som "La meg soke pa nettet", og oppsummer
+deretter funnet med kilde."""
 
 
 class BrainError(RuntimeError):
@@ -191,6 +198,24 @@ class Brain:
             {
                 "type": "function",
                 "function": {
+                    "name": "sok_pa_nett",
+                    "description": (
+                        "Soker pa internett etter fersk informasjon: sport, vaer, nyheter, "
+                        "priser, apningstider, arrangement. Bruk denne nar du ikke vet hva "
+                        "som skjer i dag."
+                    ),
+                    "parameters": {
+                        "type": "object",
+                        "properties": {
+                            "sporsmal": {"type": "string", "description": "Hva du leter etter"},
+                        },
+                        "required": ["sporsmal"],
+                    },
+                },
+            },
+            {
+                "type": "function",
+                "function": {
                     "name": "husk",
                     "description": "Lagrer en faktisk opplysning om familien som Nimay skal huske senere.",
                     "parameters": {
@@ -229,6 +254,11 @@ class Brain:
             if navn == "lag_paaminnelse":
                 p = fam.ny_paaminnelse(args.get("tekst", ""), args.get("naar", ""))
                 return "Lagret paminnelelse: %s %s" % (p["tekst"], p["naar"])
+            if navn == "sok_pa_nett":
+                r = websearch.sok(args.get("sporsmal", ""))
+                if r.get("feil"):
+                    return r["feil"]
+                return r["tekst"] or "Ingen treff."
             if navn == "husk":
                 fam.husk(args.get("tekst", ""))
                 return "Lagret."
@@ -275,6 +305,7 @@ class Brain:
         msgs = self._meldinger(historikk, tekst)
         verktoy = self.verktoydefinisjoner()
         brukt: List[str] = []
+        forord: List[str] = []
         start = time.time()
 
         tving_forst = False
@@ -308,15 +339,20 @@ class Brain:
                 if verktoy and not brukt and not tving_forst and ser_ut_som_handling(tekst):
                     tving_forst = True
                     continue
+                svar = (mld.get("content") or "").strip()
+                if forord:
+                    svar = " ".join(forord + [svar]).strip()
                 return {
-                    "svar": (mld.get("content") or "").strip(),
+                    "svar": svar,
                     "verktoy": brukt,
                     "modell": data.get("model", self.model),
                     "sekunder": round(time.time() - start, 2),
                 }
 
-            msgs.append({"role": "assistant", "content": mld.get("content") or "",
-                         "tool_calls": kall})
+            forut = (mld.get("content") or "").strip()
+            if forut:
+                forord.append(forut)
+            msgs.append({"role": "assistant", "content": forut, "tool_calls": kall})
             for k in kall:
                 fn = k.get("function") or {}
                 navn = fn.get("name") or ""

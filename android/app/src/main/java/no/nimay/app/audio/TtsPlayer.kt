@@ -81,6 +81,19 @@ class TtsPlayer {
                 onLevel(rmsOf(pcm.samples, index, written))
                 index += written
             }
+            // AudioTrack har en intern buffer. Stopper vi na, kuttes de siste
+            // ordene - derfor venter vi til bufferen faktisk er spilt av.
+            if (!abortRequested) {
+                val frist = System.currentTimeMillis() + 5000
+                while (!abortRequested &&
+                    audioTrack.playbackHeadPosition < pcm.samples.size &&
+                    System.currentTimeMillis() < frist
+                ) {
+                    Thread.sleep(15)
+                }
+                // liten hale sa siste stavelse ikke klippes
+                Thread.sleep(120)
+            }
             if (abortRequested) "Avbrutt" else null
         } catch (t: Throwable) {
             Log.w(TAG, "avspilling feilet", t)
