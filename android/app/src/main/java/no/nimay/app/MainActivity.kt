@@ -100,6 +100,7 @@ private fun NimayApp(settings: AppSettings, haptics: NimayHaptics) {
                         onSend = { tekst -> voiceViewModel.sendChat(tekst) },
                         onReadAloud = { tekst -> voiceViewModel.readAloud(tekst) },
                         onClear = { voiceViewModel.clearChat() },
+                        onToggleSpeak = { voiceViewModel.setAutoSpeak(!voiceState.autoSpeak) },
                     )
                 }
                 composable("settings") {
@@ -115,6 +116,7 @@ private fun NimayApp(settings: AppSettings, haptics: NimayHaptics) {
                             voiceViewModel.pairManual(host, port, code)
                         },
                         onSetServerUrl = { url -> voiceViewModel.setServerUrl(url) },
+                        onSetAutoSpeak = { v -> voiceViewModel.setAutoSpeak(v) },
                     )
                 }
                 composable("voice") {

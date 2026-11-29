@@ -82,6 +82,8 @@ data class VoiceUiState(
     val chatError: String? = null,
     val brain: BrainStatus? = null,
     val family: FamilyState = FamilyState(),
+    val autoSpeak: Boolean = true,
+    val speaking: Boolean = false,
 ) {
     companion object {
         const val BAR_COUNT = 5
@@ -129,6 +131,7 @@ class VoiceViewModel(application: Application) : AndroidViewModel(application) {
         _state.update { it.copy(serverUrl = sessionPrefs.getString("base_url", BuildConfig.NIMAY_API_BASE) ?: BuildConfig.NIMAY_API_BASE) }
         _state.update {
             it.copy(
+                autoSpeak = sessionPrefs.getBoolean("auto_speak", true),
                 sessionName = sessionPrefs.getString("navn", null),
                 sessionRole = sessionPrefs.getString("rolle", null),
             )
@@ -367,17 +370,20 @@ class VoiceViewModel(application: Application) : AndroidViewModel(application) {
         }
         viewModelScope.launch {
             when (val result = repository.chat(t, historikk)) {
-                is ChatResult.Success -> _state.update {
-                    it.copy(
-                        messages = it.messages + ChatMessage(
-                            role = "assistant",
-                            text = result.reply,
-                            tools = result.tools,
-                            seconds = result.seconds,
-                            klokke = klokke(),
-                        ),
-                        chatBusy = false,
-                    )
+                is ChatResult.Success -> {
+                    _state.update {
+                        it.copy(
+                            messages = it.messages + ChatMessage(
+                                role = "assistant",
+                                text = result.reply,
+                                tools = result.tools,
+                                seconds = result.seconds,
+                                klokke = klokke(),
+                            ),
+                            chatBusy = false,
+                        )
+                    }
+                    if (_state.value.autoSpeak) speakText(result.reply)
                 }
 
                 is ChatResult.Failure -> _state.update {
@@ -394,6 +400,11 @@ class VoiceViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }
         }
+    }
+
+    fun setAutoSpeak(value: Boolean) {
+        sessionPrefs.edit().putBoolean("auto_speak", value).apply()
+        _state.update { it.copy(autoSpeak = value) }
     }
 
     fun clearChat() {
@@ -415,17 +426,30 @@ class VoiceViewModel(application: Application) : AndroidViewModel(application) {
 
     /** Leser en tekst hoyt med valgt stemme. */
     fun readAloud(text: String) {
-        val voiceId = _state.value.selectedVoiceId
-            ?: _state.value.voices.firstOrNull()?.id
-            ?: return
+        viewModelScope.launch { speakText(text) }
+    }
+
+    /**
+     * Syntetiserer og spiller av [text]. Sier tydelig fra hvis det ikke gikk,
+     * i stedet for a vaere stille - en assistent som ikke svarer maa si hvorfor.
+     */
+    private suspend fun speakText(text: String) {
         if (text.isBlank()) return
-        viewModelScope.launch {
+        val voiceId = _state.value.selectedVoiceId ?: _state.value.voices.firstOrNull()?.id
+        if (voiceId == null) {
+            _state.update {
+                it.copy(chatError = "Ingen stemme tilgjengelig. Sjekk at Nimay kjører på PC-en.")
+            }
+            return
+        }
+        _state.update { it.copy(speaking = true) }
+        try {
             when (val result = repository.speak(text, voiceId)) {
                 is SpeakResult.Audio -> {
                     val pcm = WavDecoder.parse(result.wav)
                     if (pcm == null) {
                         _state.update { it.copy(chatError = "Fikk ikke lyd fra tjeneren.") }
-                        return@launch
+                        return
                     }
                     withContext(Dispatchers.IO) {
                         player.play(pcm = pcm, onFirstBuffer = {}, onLevel = {})
@@ -434,6 +458,8 @@ class VoiceViewModel(application: Application) : AndroidViewModel(application) {
 
                 is SpeakResult.Failure -> _state.update { it.copy(chatError = result.message) }
             }
+        } finally {
+            _state.update { it.copy(speaking = false) }
         }
     }
 

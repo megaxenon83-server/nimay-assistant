@@ -69,6 +69,7 @@ fun SettingsScreen(
     onPair: (String) -> Unit = {},
     onPairManual: (String, String, String) -> Unit = { _, _, _ -> },
     onSetServerUrl: (String) -> Unit = {},
+    onSetAutoSpeak: (Boolean) -> Unit = {},
 ) {
     val colors = NimayTheme.colors
     val scroll = rememberScrollState()
@@ -142,6 +143,12 @@ fun SettingsScreen(
                 subtitle = "Eksempelfamilie, avtaler og handleliste. Av som standard.",
                 checked = settings.demoMode,
                 onCheckedChange = { settings.updateDemoMode(it) },
+            )
+            SwitchRow(
+                title = "Nimay svarer med tale",
+                subtitle = "Nye svar leses høyt automatisk",
+                checked = voiceState.autoSpeak,
+                onCheckedChange = onSetAutoSpeak,
             )
             SwitchRow(
                 title = "Teksting i talemodus",

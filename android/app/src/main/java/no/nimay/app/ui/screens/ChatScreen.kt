@@ -69,6 +69,7 @@ fun ChatScreen(
     onSend: (String) -> Unit,
     onReadAloud: (String) -> Unit,
     onClear: () -> Unit,
+    onToggleSpeak: () -> Unit = {},
 ) {
     val colors = NimayTheme.colors
     val listState = rememberLazyListState()
@@ -118,9 +119,9 @@ fun ChatScreen(
                     )
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        brainText,
+                        if (state.speaking) "snakker …" else brainText,
                         style = NimayType.labelS.copy(fontSize = 11.sp, lineHeight = 14.sp),
-                        color = colors.textTertiary,
+                        color = if (state.speaking) colors.rav else colors.textTertiary,
                     )
                 }
             }
@@ -135,6 +136,12 @@ fun ChatScreen(
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                 )
             }
+            NimayIconButton(
+                NimayIcons.Speaker,
+                if (state.autoSpeak) "Slå av talesvar" else "Slå på talesvar",
+                onClick = onToggleSpeak,
+                tint = if (state.autoSpeak) colors.rav else colors.textDisabled,
+            )
             NimayIconButton(NimayIcons.Mic, "Snakk", onClick = onTalk)
         }
 
