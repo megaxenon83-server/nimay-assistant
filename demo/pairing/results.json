@@ -1,0 +1,10 @@
+{
+  "kode": "BDE6SMETB2",
+  "qr_dekodet": true,
+  "claim_ok": true,
+  "gjenbruk_avvist": true,
+  "enhet_navn": "enhet_moto_g86",
+  "tailscale_ip": "100.110.243.76",
+  "magicdns": "rtx4080.tail6a2f1e.ts.net",
+  "tailscale_health": 200
+}

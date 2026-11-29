@@ -1,0 +1,154 @@
+{
+  "language": "no",
+  "seed": 1,
+  "voices": [
+    {
+      "voice": "kvinne_varm",
+      "ref_wav": "kvinne_varm.wav",
+      "ref_s": 5.92,
+      "first_call_s": 2.76,
+      "sentences": [
+        {
+          "id": "01-hilsen",
+          "ttfa_ms": 226.8,
+          "total_ms": 650.1,
+          "audio_s": 7.4,
+          "rtf": 0.088,
+          "x_realtime": 11.4,
+          "bytes": 652724,
+          "seed": "1",
+          "decoder": "keep2_plain"
+        },
+        {
+          "id": "02-overrasket",
+          "ttfa_ms": 193.7,
+          "total_ms": 446.6,
+          "audio_s": 3.933,
+          "rtf": 0.114,
+          "x_realtime": 8.8,
+          "bytes": 346964,
+          "seed": "1",
+          "decoder": "keep2_plain"
+        },
+        {
+          "id": "03-entusiastisk",
+          "ttfa_ms": 199.6,
+          "total_ms": 714.8,
+          "audio_s": 9.067,
+          "rtf": 0.079,
+          "x_realtime": 12.7,
+          "bytes": 799724,
+          "seed": "1",
+          "decoder": "keep2_plain"
+        },
+        {
+          "id": "04-sporsmal",
+          "ttfa_ms": 199.7,
+          "total_ms": 529.2,
+          "audio_s": 5.333,
+          "rtf": 0.099,
+          "x_realtime": 10.1,
+          "bytes": 470444,
+          "seed": "1",
+          "decoder": "keep2_plain"
+        },
+        {
+          "id": "05-tall",
+          "ttfa_ms": 191.0,
+          "total_ms": 681.3,
+          "audio_s": 8.6,
+          "rtf": 0.079,
+          "x_realtime": 12.6,
+          "bytes": 758564,
+          "seed": "1",
+          "decoder": "keep2_plain"
+        }
+      ]
+    },
+    {
+      "voice": "mann_dyp",
+      "ref_wav": "mann_dyp.wav",
+      "ref_s": 5.12,
+      "first_call_s": 0.3,
+      "sentences": [
+        {
+          "id": "01-hilsen",
+          "ttfa_ms": 185.4,
+          "total_ms": 490.8,
+          "audio_s": 4.933,
+          "rtf": 0.099,
+          "x_realtime": 10.1,
+          "bytes": 435164,
+          "seed": "1",
+          "decoder": "keep2_plain"
+        },
+        {
+          "id": "02-overrasket",
+          "ttfa_ms": 185.3,
+          "total_ms": 420.1,
+          "audio_s": 3.467,
+          "rtf": 0.121,
+          "x_realtime": 8.3,
+          "bytes": 305804,
+          "seed": "1",
+          "decoder": "keep2_plain"
+        },
+        {
+          "id": "03-entusiastisk",
+          "ttfa_ms": 176.4,
+          "total_ms": 594.1,
+          "audio_s": 7.067,
+          "rtf": 0.084,
+          "x_realtime": 11.9,
+          "bytes": 623324,
+          "seed": "1",
+          "decoder": "keep2_plain"
+        },
+        {
+          "id": "04-sporsmal",
+          "ttfa_ms": 173.0,
+          "total_ms": 515.3,
+          "audio_s": 5.6,
+          "rtf": 0.092,
+          "x_realtime": 10.9,
+          "bytes": 493964,
+          "seed": "1",
+          "decoder": "keep2_plain"
+        },
+        {
+          "id": "05-tall",
+          "ttfa_ms": 183.6,
+          "total_ms": 601.5,
+          "audio_s": 7.2,
+          "rtf": 0.084,
+          "x_realtime": 12.0,
+          "bytes": 635084,
+          "seed": "1",
+          "decoder": "keep2_plain"
+        }
+      ]
+    }
+  ],
+  "sentences": [
+    {
+      "id": "01-hilsen",
+      "text": "Hei! Jeg heter Nimay, og jeg snakker norsk. Nå skal vi se om dette fungerer."
+    },
+    {
+      "id": "02-overrasket",
+      "text": "Haha, nei, det der hadde jeg virkelig ikke forventet!"
+    },
+    {
+      "id": "03-entusiastisk",
+      "text": "Oi! Klarte du faktisk å få hele greia til å kjøre på Arc B580? Det var jo skikkelig kult."
+    },
+    {
+      "id": "04-sporsmal",
+      "text": "Vent litt, mente du at du skulle handle før du dro hjem, eller etterpå?"
+    },
+    {
+      "id": "05-tall",
+      "text": "Motet er fredag 12. desember klokka 14.30. Det koster 1 249 kroner."
+    }
+  ]
+}

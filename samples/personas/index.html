@@ -1,0 +1,25 @@
+<!doctype html><html lang="no"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Nimay - stemmepersonligheter</title>
+<style>
+:root{--bg:#0b0b0d;--card:#141418;--line:#26262c;--txt:#ececf1;--dim:#a0a0ab;--acc:#c9a227}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.55 -apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:40px 32px 20px;border-bottom:1px solid var(--line)}
+h1{margin:0 0 8px;font-size:25px;letter-spacing:-.02em}
+.sub{color:var(--dim);font-size:12px;font-weight:400}
+.wrap{padding:20px 32px 60px;overflow-x:auto}
+table{border-collapse:collapse;min-width:900px;width:100%}
+th,td{border-bottom:1px solid var(--line);padding:12px 10px;text-align:left;vertical-align:top}
+thead th{position:sticky;top:0;background:var(--bg);color:var(--dim);font-size:13px}
+audio{width:230px;display:block}
+.wer{display:inline-block;margin-top:4px;font:11px ui-monospace,monospace;color:var(--dim)}
+.note{margin:24px 32px;color:var(--dim);font-size:13px;max-width:900px}
+</style></head><body>
+<header><h1>Fire stemmepersonligheter</h1>
+<div class="sub">Alle er laget med VoxCPM2 voice design - samme modell, ulik stemmebeskrivelse.
+Samme fem replikker for hver. WER er malt med nb-whisper: hvor stor andel av ordene som ble riktig uttalt.</div></header>
+<div class="wrap"><table><thead><tr><th>Replikk</th><th>kvinne varm<br><span class='sub'>varm kvinne, 30-årene, rolig</span></th><th>kvinne lekende<br><span class='sub'>ung kvinne, lekende og rask</span></th><th>mann dyp<br><span class='sub'>mann, 40-årene, dyp og rolig</span></th><th>mann torr<br><span class='sub'>mann, 30-årene, tørr humor</span></th></tr></thead><tbody><tr><th>Vanlig samtale</th><td><audio controls preload='none' src='kvinne_varm/samtale.wav'></audio><span class='wer'>WER 5%</span></td><td><audio controls preload='none' src='kvinne_lekende/samtale.wav'></audio><span class='wer'>WER 5%</span></td><td><audio controls preload='none' src='mann_dyp/samtale.wav'></audio><span class='wer'>WER 0%</span></td><td><audio controls preload='none' src='mann_torr/samtale.wav'></audio><span class='wer'>WER 0%</span></td></tr><tr><th>Humor</th><td><audio controls preload='none' src='kvinne_varm/humor.wav'></audio><span class='wer'>WER 0%</span></td><td><audio controls preload='none' src='kvinne_lekende/humor.wav'></audio><span class='wer'>WER 4%</span></td><td><audio controls preload='none' src='mann_dyp/humor.wav'></audio><span class='wer'>WER 4%</span></td><td><audio controls preload='none' src='mann_torr/humor.wav'></audio><span class='wer'>WER 0%</span></td></tr><tr><th>Latter</th><td><audio controls preload='none' src='kvinne_varm/latter.wav'></audio><span class='wer'>WER 13%</span></td><td><audio controls preload='none' src='kvinne_lekende/latter.wav'></audio><span class='wer'>WER 7%</span></td><td><audio controls preload='none' src='mann_dyp/latter.wav'></audio><span class='wer'>WER 13%</span></td><td><audio controls preload='none' src='mann_torr/latter.wav'></audio><span class='wer'>WER 20%</span></td></tr><tr><th>Empati / rolig</th><td><audio controls preload='none' src='kvinne_varm/empati.wav'></audio><span class='wer'>WER 0%</span></td><td><audio controls preload='none' src='kvinne_lekende/empati.wav'></audio><span class='wer'>WER 4%</span></td><td><audio controls preload='none' src='mann_dyp/empati.wav'></audio><span class='wer'>WER 18%</span></td><td><audio controls preload='none' src='mann_torr/empati.wav'></audio><span class='wer'>WER 0%</span></td></tr><tr><th>Teknisk forklaring</th><td><audio controls preload='none' src='kvinne_varm/teknisk.wav'></audio><span class='wer'>WER 29%</span></td><td><audio controls preload='none' src='kvinne_lekende/teknisk.wav'></audio><span class='wer'>WER 19%</span></td><td><audio controls preload='none' src='mann_dyp/teknisk.wav'></audio><span class='wer'>WER 24%</span></td><td><audio controls preload='none' src='mann_torr/teknisk.wav'></audio><span class='wer'>WER 33%</span></td></tr></tbody></table></div>
+<div class="wrap"><table><thead><tr><th>Stemme</th><th>Beskrivelse</th><th>Snitt-RTF</th><th>Snitt-WER</th></tr></thead>
+<tbody><tr><td>kvinne varm</td><td>varm kvinne, 30-årene, rolig</td><td>1.16</td><td>9 %</td></tr><tr><td>kvinne lekende</td><td>ung kvinne, lekende og rask</td><td>0.98</td><td>8 %</td></tr><tr><td>mann dyp</td><td>mann, 40-årene, dyp og rolig</td><td>0.98</td><td>12 %</td></tr><tr><td>mann torr</td><td>mann, 30-årene, tørr humor</td><td>0.97</td><td>11 %</td></tr></tbody></table></div>
+<div class="note">Dette er forhandslagde filer, ikke sanntid. Latter-replikken er den viktigste testen:
+hor det ut som latter, eller som en robot som leser ordet "haha"?</div>
+</body></html>

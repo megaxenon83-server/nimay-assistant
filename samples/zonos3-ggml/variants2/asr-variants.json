@@ -1,0 +1,32 @@
+[
+  {
+    "id": "s1-seed2",
+    "voice": "default_853b30a7338f306e",
+    "extra": {
+      "seed": 2
+    },
+    "hyp": "Hei, Jack, Heather, nemlig. Å ja, snakker norse. Dat combie av Fun-Garet.",
+    "wer": 0.8667,
+    "audio_s": 6.267
+  },
+  {
+    "id": "s1-seed3",
+    "voice": "default_853b30a7338f306e",
+    "extra": {
+      "seed": 3
+    },
+    "hyp": "Hei, jeg heter Nimai, og jeg snakker norsk.",
+    "wer": 0.5333,
+    "audio_s": 6.467
+  },
+  {
+    "id": "s1-de",
+    "voice": "default_09d206a5b067ae71",
+    "extra": {
+      "seed": 1
+    },
+    "hyp": "Hei, jeg heter Nimay, og jeg snakker norsk. Nå skal vi se om dette fungerer.",
+    "wer": 0.0,
+    "audio_s": 6.0
+  }
+]

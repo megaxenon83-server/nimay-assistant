@@ -1,0 +1,53 @@
+{
+  "lastetid_s": 30.51,
+  "rader": [
+    {
+      "cfg": 2.0,
+      "steps": 10,
+      "gen_s": 7.869,
+      "audio_s": 5.44,
+      "rtf": 1.446,
+      "fil": "samples\\voxcpm2-tune\\cuda_cfg2_steps10.wav"
+    },
+    {
+      "cfg": 2.0,
+      "steps": 5,
+      "gen_s": 6.08,
+      "audio_s": 5.92,
+      "rtf": 1.027,
+      "fil": "samples\\voxcpm2-tune\\cuda_cfg2_steps5.wav"
+    },
+    {
+      "cfg": 2.0,
+      "steps": 3,
+      "gen_s": 9.065,
+      "audio_s": 13.44,
+      "rtf": 0.675,
+      "fil": "samples\\voxcpm2-tune\\cuda_cfg2_steps3.wav"
+    },
+    {
+      "cfg": 1.0,
+      "steps": 10,
+      "gen_s": 17.016,
+      "audio_s": 11.04,
+      "rtf": 1.541,
+      "fil": "samples\\voxcpm2-tune\\cuda_cfg1_steps10.wav"
+    },
+    {
+      "cfg": 1.0,
+      "steps": 5,
+      "gen_s": 14.219,
+      "audio_s": 9.44,
+      "rtf": 1.506,
+      "fil": "samples\\voxcpm2-tune\\cuda_cfg1_steps5.wav"
+    },
+    {
+      "cfg": 1.0,
+      "steps": 3,
+      "gen_s": 7.319,
+      "audio_s": 10.88,
+      "rtf": 0.673,
+      "fil": "samples\\voxcpm2-tune\\cuda_cfg1_steps3.wav"
+    }
+  ]
+}

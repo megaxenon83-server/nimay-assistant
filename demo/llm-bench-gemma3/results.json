@@ -1,0 +1,39 @@
+[
+  {
+    "model": "gemma3:4b",
+    "rows": [
+      {
+        "prompt": "samtale",
+        "ttft_s": 0.082,
+        "total_s": 0.253,
+        "tokens": 29,
+        "tok_per_s": 168.6,
+        "svar": "Jada, hva med en enkel pastarett med pesto og litt grønnsaker? Eller kanskje en kyllingwrap? 😊"
+      },
+      {
+        "prompt": "verktoy",
+        "ttft_s": 0.041,
+        "total_s": 0.186,
+        "tokens": 25,
+        "tok_per_s": 172.1,
+        "svar": "Skal gjøres! Jeg legger til melk, brød og kaffe på handlelisten din. 😊"
+      },
+      {
+        "prompt": "resonnement",
+        "ttft_s": 0.045,
+        "total_s": 0.138,
+        "tokens": 15,
+        "tok_per_s": 161.6,
+        "svar": "Du bør dra klokka 13:25 da. 😊"
+      },
+      {
+        "prompt": "norsk",
+        "ttft_s": 0.044,
+        "total_s": 0.312,
+        "tokens": 46,
+        "tok_per_s": 171.5,
+        "svar": "\"Å ligge\" betyr å hvile i en hvilende stilling, mens \"å legge seg\" betyr å reise seg fra å ligge og gå og legge seg ned for å sove."
+      }
+    ]
+  }
+]

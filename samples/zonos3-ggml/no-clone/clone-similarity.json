@@ -1,0 +1,22 @@
+{
+  "kvinne_varm": {
+    "cos_vs_reference": {
+      "01-hilsen": 0.7503,
+      "02-overrasket": 0.7616,
+      "03-entusiastisk": 0.7708,
+      "04-sporsmal": 0.7695,
+      "05-tall": 0.7956
+    },
+    "mean": 0.7696
+  },
+  "mann_dyp": {
+    "cos_vs_reference": {
+      "01-hilsen": 0.8346,
+      "02-overrasket": 0.786,
+      "03-entusiastisk": 0.8576,
+      "04-sporsmal": 0.8274,
+      "05-tall": 0.856
+    },
+    "mean": 0.8323
+  }
+}

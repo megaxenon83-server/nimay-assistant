@@ -1,0 +1,27 @@
+{
+  "01-hilsen": {
+    "text": "Hei! Jeg heter Nimay, og jeg snakker norsk. Nå skal vi se om dette fungerer.",
+    "voice": "mann_dyp",
+    "extra": {}
+  },
+  "02-overrasket": {
+    "text": "Haha, nei, det der hadde jeg virkelig ikke forventet!",
+    "voice": "mann_dyp",
+    "extra": {}
+  },
+  "03-entusiastisk": {
+    "text": "Oi! Klarte du faktisk å få hele greia til å kjøre på Arc B580? Det var jo skikkelig kult.",
+    "voice": "mann_dyp",
+    "extra": {}
+  },
+  "04-sporsmal": {
+    "text": "Vent litt, mente du at du skulle handle før du dro hjem, eller etterpå?",
+    "voice": "mann_dyp",
+    "extra": {}
+  },
+  "05-tall": {
+    "text": "Motet er fredag 12. desember klokka 14.30. Det koster 1 249 kroner.",
+    "voice": "mann_dyp",
+    "extra": {}
+  }
+}

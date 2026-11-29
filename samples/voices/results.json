@@ -1,0 +1,282 @@
+[
+  {
+    "id": "kvinne_voksen",
+    "navn": "Anne – voksen og presis",
+    "kjonn": "kvinne",
+    "alder": "40-årene",
+    "personlighet": "presis, profesjonell",
+    "linjer": [
+      {
+        "tag": "samtale",
+        "gen_s": 4.06,
+        "audio_s": 4.16,
+        "rtf": 0.98
+      },
+      {
+        "tag": "humor",
+        "gen_s": 6.9,
+        "audio_s": 6.56,
+        "rtf": 1.05
+      },
+      {
+        "tag": "folelse",
+        "gen_s": 7.33,
+        "audio_s": 7.2,
+        "rtf": 1.02
+      }
+    ],
+    "demo_s": 18.4
+  },
+  {
+    "id": "mann_stor",
+    "navn": "Even – lys og sosial",
+    "kjonn": "mann",
+    "alder": "50-årene",
+    "personlighet": "sosial, pratsom",
+    "linjer": [
+      {
+        "tag": "samtale",
+        "gen_s": 4.45,
+        "audio_s": 4.32,
+        "rtf": 1.03
+      },
+      {
+        "tag": "humor",
+        "gen_s": 11.6,
+        "audio_s": 7.84,
+        "rtf": 1.48
+      },
+      {
+        "tag": "folelse",
+        "gen_s": 7.31,
+        "audio_s": 5.6,
+        "rtf": 1.31
+      }
+    ],
+    "demo_s": 18.3
+  },
+  {
+    "id": "mann_torr",
+    "navn": "Henrik – tørr humor",
+    "kjonn": "mann",
+    "alder": "30-årene",
+    "personlighet": "tørr, ironisk",
+    "linjer": [
+      {
+        "tag": "samtale",
+        "gen_s": 6.91,
+        "audio_s": 5.28,
+        "rtf": 1.31
+      },
+      {
+        "tag": "humor",
+        "gen_s": 5.71,
+        "audio_s": 5.6,
+        "rtf": 1.02
+      },
+      {
+        "tag": "folelse",
+        "gen_s": 6.2,
+        "audio_s": 5.76,
+        "rtf": 1.08
+      }
+    ],
+    "demo_s": 17.1
+  },
+  {
+    "id": "kvinne_varm",
+    "navn": "Ingrid – varm og rolig",
+    "kjonn": "kvinne",
+    "alder": "30-årene",
+    "personlighet": "rolig, omsorgsfull",
+    "linjer": [
+      {
+        "tag": "samtale",
+        "gen_s": 6.3,
+        "audio_s": 4.8,
+        "rtf": 1.31
+      },
+      {
+        "tag": "humor",
+        "gen_s": 8.6,
+        "audio_s": 7.52,
+        "rtf": 1.14
+      },
+      {
+        "tag": "folelse",
+        "gen_s": 8.91,
+        "audio_s": 6.72,
+        "rtf": 1.33
+      }
+    ],
+    "demo_s": 19.5
+  },
+  {
+    "id": "mann_ung",
+    "navn": "Jonas – ung og entusiastisk",
+    "kjonn": "mann",
+    "alder": "20-årene",
+    "personlighet": "entusiastisk, ivrig",
+    "linjer": [
+      {
+        "tag": "samtale",
+        "gen_s": 5.56,
+        "audio_s": 5.28,
+        "rtf": 1.05
+      },
+      {
+        "tag": "humor",
+        "gen_s": 6.93,
+        "audio_s": 5.28,
+        "rtf": 1.31
+      },
+      {
+        "tag": "folelse",
+        "gen_s": 7.18,
+        "audio_s": 6.08,
+        "rtf": 1.18
+      }
+    ],
+    "demo_s": 17.1
+  },
+  {
+    "id": "mann_eldre",
+    "navn": "Knut – erfaren og rolig",
+    "kjonn": "mann",
+    "alder": "70-årene",
+    "personlighet": "rolig, erfaren",
+    "linjer": [
+      {
+        "tag": "samtale",
+        "gen_s": 5.0,
+        "audio_s": 4.48,
+        "rtf": 1.12
+      },
+      {
+        "tag": "humor",
+        "gen_s": 8.02,
+        "audio_s": 6.72,
+        "rtf": 1.19
+      },
+      {
+        "tag": "folelse",
+        "gen_s": 13.85,
+        "audio_s": 8.0,
+        "rtf": 1.73
+      }
+    ],
+    "demo_s": 19.7
+  },
+  {
+    "id": "mann_dyp",
+    "navn": "Lars – dyp og trygg",
+    "kjonn": "mann",
+    "alder": "40-årene",
+    "personlighet": "trygg, rolig",
+    "linjer": [
+      {
+        "tag": "samtale",
+        "gen_s": 9.51,
+        "audio_s": 6.56,
+        "rtf": 1.45
+      },
+      {
+        "tag": "humor",
+        "gen_s": 6.65,
+        "audio_s": 6.08,
+        "rtf": 1.09
+      },
+      {
+        "tag": "folelse",
+        "gen_s": 6.58,
+        "audio_s": 6.08,
+        "rtf": 1.08
+      }
+    ],
+    "demo_s": 19.2
+  },
+  {
+    "id": "kvinne_eldre",
+    "navn": "Liv – bestemor",
+    "kjonn": "kvinne",
+    "alder": "70-årene",
+    "personlighet": "varm, mild",
+    "linjer": [
+      {
+        "tag": "samtale",
+        "gen_s": 6.92,
+        "audio_s": 6.08,
+        "rtf": 1.14
+      },
+      {
+        "tag": "humor",
+        "gen_s": 8.29,
+        "audio_s": 7.52,
+        "rtf": 1.1
+      },
+      {
+        "tag": "folelse",
+        "gen_s": 9.01,
+        "audio_s": 8.16,
+        "rtf": 1.1
+      }
+    ],
+    "demo_s": 22.3
+  },
+  {
+    "id": "kvinne_lekende",
+    "navn": "Mia – ung og lekende",
+    "kjonn": "kvinne",
+    "alder": "20-årene",
+    "personlighet": "lekende, energisk",
+    "linjer": [
+      {
+        "tag": "samtale",
+        "gen_s": 6.55,
+        "audio_s": 5.92,
+        "rtf": 1.11
+      },
+      {
+        "tag": "humor",
+        "gen_s": 6.9,
+        "audio_s": 6.72,
+        "rtf": 1.03
+      },
+      {
+        "tag": "folelse",
+        "gen_s": 6.73,
+        "audio_s": 6.88,
+        "rtf": 0.98
+      }
+    ],
+    "demo_s": 20.0
+  },
+  {
+    "id": "kvinne_ung",
+    "navn": "Sofie – tenåring",
+    "kjonn": "kvinne",
+    "alder": "tenåring",
+    "personlighet": "uformell, kjapp",
+    "linjer": [
+      {
+        "tag": "samtale",
+        "gen_s": 4.77,
+        "audio_s": 4.64,
+        "rtf": 1.03
+      },
+      {
+        "tag": "humor",
+        "gen_s": 5.71,
+        "audio_s": 5.76,
+        "rtf": 0.99
+      },
+      {
+        "tag": "folelse",
+        "gen_s": 5.59,
+        "audio_s": 5.76,
+        "rtf": 0.97
+      }
+    ],
+    "demo_s": 16.7
+  }
+]

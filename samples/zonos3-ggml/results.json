@@ -1,0 +1,249 @@
+{
+  "test": "ZONOS3-Mini servers/ggml, Vulkan backend, Intel Arc B580 (Nimay fase 1B, oppgave 1)",
+  "date": "2026-11-28/29",
+  "host": "DESKTOP-O016JMG (Windows 11, Intel Arc B580 12 GB, driver 32.0.101.8974)",
+  "source": {
+    "repo": "https://github.com/Zyphra/ZONOS3-Mini",
+    "commit": "a50e14117d99181ba7f28047b451ba03ba1a09a9",
+    "ggml_submodule": "a05c9922613c6a2230dbb1d0de679519ecafb4f0",
+    "textnorm_submodule": "170c571e75034c9a9f3bece9885c36d8dae77df2"
+  },
+  "toolchain": {
+    "cmake": "4.4.5 (pip)",
+    "ninja": "1.13.2 (pip)",
+    "rust": "1.100.1 (rustup)",
+    "msvc": "VS2022 Community 17.14.37710 / cl 14.44.35229",
+    "windows_sdk": "10.0.26100",
+    "vulkan_sdk": "1.4.363.0 (pre-installed)",
+    "python": "3.11.9"
+  },
+  "build": {
+    "configure": "cmake -S servers/ggml -B build-vulkan -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_VULKAN=ON",
+    "build_seconds": 333.5,
+    "backend": "Vulkan0",
+    "ggml_vulkan_line": "ggml_vulkan: 0 = Intel(R) Arc(TM) B580 Graphics (Intel Corporation) | uma: 0 | fp16: 1 | bf16: 0 | fp4: 0 | warp size: 32 | shared memory: 49152 | int dot: 1 | matrix cores: KHR_coopmat",
+    "zonos3_backend_line": "zonos3: backend = Vulkan0 | Intel(R) Arc(TM) B580 Graphics; loaded 190 tensors, 0.58 GiB"
+  },
+  "models": {
+    "backbone-ptq.gguf_mb": 663.2,
+    "zac-keep2.gguf_mb": 452.3,
+    "spk-encoder.gguf_mb": 45.4,
+    "download_seconds": 37.5
+  },
+  "gpu_verification": {
+    "method": [
+      "ggml_vulkan device enumeration at startup (device name + matrix cores)",
+      "'zonos3: backend = Vulkan0 | Intel(R) Arc(TM) B580 Graphics' startup line",
+      "'zac: loaded 225 mossdual_istft tensors on GPU'",
+      "Windows GPU Engine counter for the server pid: 53-83 % (avg 67.8) while generating, 0 % idle",
+      "CPU for the server pid during generation: avg 12 % of all cores",
+      "dedicated VRAM for the server pid: 2195 MB",
+      "same text on a --cpu server: 4.6x slower wall clock"
+    ],
+    "gpu_util_pct_during_load": {
+      "min": 53.0,
+      "avg": 67.8,
+      "max": 83.0
+    },
+    "cpu_pct_all_cores_during_load": {
+      "avg": 12.0,
+      "max": 15.0
+    },
+    "vram_mb": 2195,
+    "cpu_vs_gpu_same_text": {
+      "gpu_1919": [
+        {
+          "wall_ms": 512,
+          "audio_s": 4.8,
+          "rtf": 0.107
+        },
+        {
+          "wall_ms": 548,
+          "audio_s": 5.067,
+          "rtf": 0.108
+        }
+      ],
+      "cpu_1920": [
+        {
+          "wall_ms": 2335,
+          "audio_s": 4.467,
+          "rtf": 0.523
+        },
+        {
+          "wall_ms": 2802,
+          "audio_s": 5.467,
+          "rtf": 0.513
+        }
+      ],
+      "wall_clock_speedup": 4.6
+    }
+  },
+  "voice_primary": {
+    "id": "default_853b30a7338f306e",
+    "label": "AmericanFemale",
+    "mode": "embedding"
+  },
+  "voice_secondary": {
+    "id": "default_09d206a5b067ae71",
+    "label": "Liesel de F 1",
+    "mode": "embedding"
+  },
+  "language": "no",
+  "language_notes": {
+    "accepted_codes_include_no": true,
+    "nb_rejected": "HTTP 400 Unsupported language code: 'nb'",
+    "text_norm_languages": 44
+  },
+  "sentences": [
+    {
+      "id": "01-hilsen",
+      "text": "Hei! Jeg heter Nimay, og jeg snakker norsk. Nå skal vi se om dette fungerer.",
+      "ttfa_ms": 39.6,
+      "total_ms": 457.6,
+      "audio_s": 7.0,
+      "rtf": 0.065,
+      "x_realtime": 15.3,
+      "asr_wer": 0.6667,
+      "asr_hyp": "Hei, Jeg heter Nimai. Oh yes, snakker norsk. Fiks. Do.",
+      "de_voice": {
+        "ttfa_ms": 42.7,
+        "total_ms": 399.4,
+        "audio_s": 6.0,
+        "rtf": 0.067,
+        "asr_wer": 0.0,
+        "asr_hyp": "Hei, jeg heter Nimay, og jeg snakker norsk. Nå skal vi se om dette fungerer."
+      }
+    },
+    {
+      "id": "02-overrasket",
+      "text": "Haha, nei, det der hadde jeg virkelig ikke forventet!",
+      "ttfa_ms": 45.8,
+      "total_ms": 380.9,
+      "audio_s": 5.067,
+      "rtf": 0.075,
+      "x_realtime": 13.3,
+      "asr_wer": 0.1111,
+      "asr_hyp": "Nei, det der hadde jeg virkelig ikke forventet.",
+      "de_voice": {
+        "ttfa_ms": 37.0,
+        "total_ms": 292.7,
+        "audio_s": 3.933,
+        "rtf": 0.074,
+        "asr_wer": 0.4444,
+        "asr_hyp": "Ha-ha, nei, DD, hadde jeg virkelig ikke forventet."
+      }
+    },
+    {
+      "id": "03-entusiastisk",
+      "text": "Oi! Klarte du faktisk å få hele greia til å kjøre på Arc B580? Det var jo skikkelig kult.",
+      "ttfa_ms": 36.0,
+      "total_ms": 572.9,
+      "audio_s": 9.667,
+      "rtf": 0.059,
+      "x_realtime": 16.87,
+      "asr_wer": 0.8421,
+      "asr_hyp": "Oi, klattedue faktisk frøy, aigria til lakker, arkb 500 og oddie. It's entall.",
+      "de_voice": {
+        "ttfa_ms": 45.4,
+        "total_ms": 492.3,
+        "audio_s": 7.667,
+        "rtf": 0.064,
+        "asr_wer": 0.1053,
+        "asr_hyp": "Oi, klarte du faktisk å få hele greia til å kjøre på Agby 580? Det var jo skikkelig kult!"
+      }
+    },
+    {
+      "id": "04-sporsmal",
+      "text": "Vent litt, mente du at du skulle handle før du dro hjem, eller etterpå?",
+      "ttfa_ms": 35.8,
+      "total_ms": 436.8,
+      "audio_s": 7.0,
+      "rtf": 0.062,
+      "x_realtime": 16.03,
+      "asr_wer": 0.3571,
+      "asr_hyp": "Vent litt, mente du, at du skulle handle for you to dra hjem el etterpå.",
+      "de_voice": {
+        "ttfa_ms": 35.5,
+        "total_ms": 363.9,
+        "audio_s": 5.133,
+        "rtf": 0.071,
+        "asr_wer": 0.0,
+        "asr_hyp": "Vent litt, mente du at du skulle handle før du dro hjem, eller etterpå?"
+      }
+    },
+    {
+      "id": "05-tall",
+      "text": "Motet er fredag 12. desember klokka 14.30. Det koster 1 249 kroner.",
+      "ttfa_ms": 39.2,
+      "total_ms": 600.2,
+      "audio_s": 9.867,
+      "rtf": 0.061,
+      "x_realtime": 16.44,
+      "asr_wer": 0.8462,
+      "asr_hyp": "Moteer Fredag, tolvte desember klokka fjorten tretti Dei koster tusen til hundre og fjortini kroner.",
+      "de_voice": {
+        "ttfa_ms": 41.2,
+        "total_ms": 472.1,
+        "audio_s": 7.467,
+        "rtf": 0.063,
+        "asr_wer": 0.6154,
+        "asr_hyp": "Motet er fredag tolvte desember klokka fjorten tretti. Det koster tusen to hundre og førtini kroner.",
+        "asr_wer_vs_verbalized": 0.0588
+      },
+      "asr_wer_vs_verbalized": 0.3529
+    }
+  ],
+  "asr": {
+    "model": "NbAiLab/nb-whisper-large (transformers, fp16, CUDA)",
+    "wer_mean_americanfemale": 0.5646,
+    "wer_mean_german_voice": 0.233,
+    "wer_mean_german_voice_excl_number_sentence": 0.1374
+  },
+  "extra_variants": {
+    "s3-temp0.4": 0.8947,
+    "s3-americanmale": 0.6842,
+    "s3-britishfemale": 0.7368,
+    "s1-temp0.4": 0.7333,
+    "s1-seed2": 0.8667,
+    "s1-seed3": 0.5333,
+    "s1-german-voice": 0.0
+  },
+  "throughput": {
+    "sustained_run_1": {
+      "requests": 66,
+      "audio_s": 364.5,
+      "wall_s": 25.2,
+      "x_realtime": 14.48
+    },
+    "sustained_run_2": {
+      "requests": 81,
+      "audio_s": 446.5,
+      "wall_s": 30.9,
+      "x_realtime": 14.45
+    },
+    "startup_warmup_s": 7.216
+  },
+  "cli": {
+    "decode_steps": 82,
+    "gen_seconds": 1.36,
+    "frames_per_s": 60.3,
+    "backbone_rtf": 0.249,
+    "zac_decode_s": 1.32,
+    "audio_s": 5.0,
+    "zac_rtf": 0.264,
+    "total_elapsed_s": 7.6
+  },
+  "tests": {
+    "ctest_as_configured": "21/23 (2 fail only because ctest picks the WSL bash alias at %LOCALAPPDATA%\\Microsoft\\WindowsApps\\bash.exe, which cannot see F:)",
+    "tokenizer": "8/8 cases match (Git bash)",
+    "evaluation_tools": "passed (Git bash, Windows-style TMPDIR, build-vulkan\\bin on PATH)",
+    "all_23": true,
+    "log": "samples/zonos3-ggml/ctest-full.log"
+  },
+  "not_verified": [
+    "concurrent clients / queueing",
+    "long-form (multi-sentence) stability",
+    "Vulkan vs CPU numerical parity (only ASR + timing compared)",
+    "Norwegian with a native Norwegian reference voice (none shipped)"
+  ]
+}

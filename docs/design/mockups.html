@@ -1,0 +1,1637 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nimay — designkonsept (mørk modus, 360 dp)</title>
+<meta name="description" content="Statisk designkonsept for Nimay: Hjem, Talemodus, Tekstchat og Innstillinger. Ikke produktkode.">
+<style>
+/* ============================================================
+   NIMAY — DESIGNKONSEPT  v1.0
+   Statisk HTML/CSS/JS. Ingen eksterne avhengigheter.
+   1 px = 1 dp i telefonrammene. Rammene er nøyaktig 360 x 780.
+   Dette er IKKE produktkode. Produktet er native Jetpack Compose.
+   ============================================================ */
+
+:root{
+  /* Nøytralrampe — mørk, varm */
+  --n1000:#0E0D0B; --n950:#14120F; --n900:#1A1714; --n850:#221E1A;
+  --n800:#2B2621;  --n700:#3D342B; --n600:#786C5B; --n550:#6E655A;
+  --n400:#948A7C;  --n300:#B5AB9D; --n100:#F2EDE6;
+
+  /* Meningsbærende farger */
+  --rav:#D9A566; --rav-press:#C2904F; --rav-on:#1A1206; --rav-dim:#2A2118;
+  --fjord:#8FB0AA; --fjord-dim:#1B2422;
+  --leire:#D9887B; --leire-dim:#2A1C19;
+  --noytral:#9C9285; --noytral-dim:#201D19;
+  --fokus:#F5E6CF;
+
+  /* Typografi (system-stack; produktet bruker Schibsted Grotesk + Fraunces + JetBrains Mono) */
+  --f-serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,ui-serif,serif;
+  --f-sans:ui-sans-serif,system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-mono:ui-monospace,"Cascadia Mono","SF Mono","Roboto Mono",Consolas,monospace;
+
+  /* Bevegelse */
+  --e-standard:cubic-bezier(.2,0,0,1);
+  --e-enter:cubic-bezier(.05,.7,.1,1);
+  --e-calm:cubic-bezier(.37,0,.28,1);
+  --e-exit:cubic-bezier(.3,0,1,1);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:#0B0A09;color:#E8E2D8;font-family:var(--f-sans);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  padding-bottom:72px;
+}
+svg{display:block}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit}
+
+/* ---------- Sidehode ---------- */
+.shell{max-width:1180px;margin:0 auto;padding:0 32px}
+.pagehead{padding-top:56px;padding-bottom:34px}
+.eyebrow{
+  font-size:11px;line-height:14px;font-weight:600;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--rav);margin-bottom:14px;
+}
+.pagehead h1{
+  font-family:var(--f-serif);font-weight:400;font-size:46px;line-height:1.06;
+  letter-spacing:-.015em;color:#F7F2EA;max-width:20ch;
+}
+.pagehead p.lead{
+  margin-top:16px;font-size:16px;line-height:1.62;color:#A79C8D;max-width:62ch;
+}
+.banner{
+  margin-top:26px;display:flex;gap:14px;align-items:flex-start;
+  border:1px solid #322C25;border-radius:12px;padding:14px 16px;background:#15130F;
+}
+.banner__ico{flex:0 0 auto;width:20px;height:20px;color:var(--rav);margin-top:1px}
+.banner p{font-size:13.5px;line-height:1.55;color:#B3A897;max-width:78ch}
+.banner b{color:#EDE6DA;font-weight:600}
+
+/* ---------- Forklaring av temperaturacksen ---------- */
+.axis{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.axischip{
+  display:flex;align-items:center;gap:9px;border:1px solid #2E2822;border-radius:999px;
+  padding:7px 14px 7px 10px;background:#141210;
+}
+.axischip i{width:8px;height:8px;border-radius:999px;flex:0 0 auto}
+.axischip b{font-size:12.5px;font-weight:600;letter-spacing:.01em;color:#E8E2D8}
+.axischip span{font-size:12.5px;color:#8A8074}
+.scrollhint{margin-top:18px;font-size:12.5px;line-height:18px;color:#6E6357}
+.scrollhint code{font-family:var(--f-mono);font-size:11.5px;color:#9C9285;background:#1A1714;padding:1px 5px;border-radius:4px}
+
+/* ---------- Scenen med telefoner ---------- */
+.stage{
+  display:flex;gap:26px;padding:12px 32px 20px;
+  overflow-x:auto;overflow-y:hidden;
+  justify-content:center;justify-content:safe center;
+  scroll-snap-type:x proximity;
+}
+.stage::-webkit-scrollbar{height:8px}
+.stage::-webkit-scrollbar-thumb{background:#2B2621;border-radius:8px}
+
+.device{flex:0 0 auto;width:360px;scroll-snap-align:center}
+.device__cap{
+  display:flex;align-items:baseline;gap:10px;padding:0 4px 12px;margin-top:26px;
+}
+.device__num{
+  font-family:var(--f-mono);font-size:11px;color:#6E6357;letter-spacing:.06em;
+}
+.device__name{font-size:14px;font-weight:600;color:#DDD5C9;letter-spacing:.01em}
+.device__note{margin-left:auto;font-size:11px;color:#6E6357}
+
+/* ---------- Telefonramme ---------- */
+.phone{
+  position:relative;width:360px;height:780px;border-radius:38px;
+  background:var(--n950);color:var(--n100);
+  display:flex;flex-direction:column;overflow:hidden;
+  box-shadow:
+    0 0 0 1px #38312A,
+    0 0 0 7px #17140F,
+    0 0 0 8px #322B25,
+    0 26px 64px rgba(0,0,0,.62);
+  font-size:15px;line-height:22px;
+}
+.status{
+  flex:0 0 auto;height:32px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px;font-size:11.5px;font-weight:600;letter-spacing:.01em;color:var(--n100);
+}
+.status__right{display:flex;align-items:center;gap:5px}
+.status__right svg{color:var(--n100)}
+.hindic{
+  flex:0 0 auto;height:18px;display:flex;align-items:center;justify-content:center;
+}
+.hindic i{width:118px;height:4px;border-radius:99px;background:#4A423A}
+
+/* Rullefelt med falming nederst */
+.scrollwrap{position:relative;flex:1 1 auto;min-height:0;display:flex}
+.scroll{
+  flex:1 1 auto;overflow-y:auto;overflow-x:hidden;padding:2px 20px 44px;
+  scrollbar-width:none;
+}
+.scroll::-webkit-scrollbar{display:none}
+.scrollwrap::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:44px;pointer-events:none;
+  background:linear-gradient(to bottom,rgba(20,18,15,0),var(--n950));
+}
+
+/* ---------- Typeskala ---------- */
+.display{font-family:var(--f-serif);font-size:30px;line-height:36px;font-weight:500;letter-spacing:-.012em}
+.title-l{font-family:var(--f-serif);font-size:24px;line-height:30px;font-weight:600;letter-spacing:-.006em}
+.title-m{font-family:var(--f-serif);font-size:20px;line-height:26px;font-weight:500}
+.title-s{font-size:17px;line-height:24px;font-weight:600}
+.body-l{font-size:16px;line-height:26px}
+.body-m{font-size:15px;line-height:22px}
+.label-l{font-size:14px;line-height:20px;font-weight:500}
+.label-s{font-size:13px;line-height:18px;font-weight:500}
+.micro{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.09em;text-transform:uppercase}
+.mono{font-family:var(--f-mono);font-size:13px;line-height:21px}
+.tnum{font-variant-numeric:tabular-nums}
+.dim{color:var(--n300)}
+.dim2{color:var(--n400)}
+
+/* ============================================================
+   1. HJEM
+   ============================================================ */
+.hhead{padding:6px 0 0}
+.hhead .weather{
+  display:flex;align-items:center;gap:6px;margin-top:8px;
+  font-size:13px;line-height:18px;font-weight:500;color:var(--n300);
+}
+.hhead .weather svg{color:var(--n400);flex:0 0 auto}
+.hhead .weather .sep{color:var(--n600)}
+
+/* Assistentens forslag — én rolig rad, ikke et kort */
+.suggest{
+  margin-top:12px;width:100%;display:flex;align-items:flex-start;gap:10px;text-align:left;
+  background:var(--rav-dim);border-radius:10px;padding:10px 12px 10px 13px;
+  transition:background 160ms var(--e-standard);
+}
+.suggest:active{background:#332818}
+.suggest__dot{
+  flex:0 0 auto;width:7px;height:7px;border-radius:99px;background:var(--rav);margin-top:6px;
+}
+.suggest__body{flex:1 1 auto;min-width:0}
+.suggest__label{display:block;font-size:11px;line-height:14px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--rav);margin-bottom:3px}
+.suggest__text{display:block;font-size:14px;line-height:20px;color:var(--n100)}
+.suggest__chev{flex:0 0 auto;color:var(--rav);opacity:.8;margin-top:3px}
+
+/* Seksjon */
+.sec{margin-top:16px}
+.sec__head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:4px}
+.sec__title{font-family:var(--f-serif);font-size:20px;line-height:26px;font-weight:500}
+.sec__count{font-size:12px;line-height:16px;font-weight:500;color:var(--n400)}
+
+/* Daglinjen */
+.tl{list-style:none;position:relative}
+.tl__i{
+  position:relative;display:grid;grid-template-columns:42px 13px 1fr;column-gap:6px;
+  align-items:start;min-height:44px;padding:4px 0;
+}
+.tl__i::before{
+  content:"";position:absolute;left:54px;top:0;bottom:0;width:1px;background:var(--n700);
+}
+.tl__i:first-child::before{top:16px}
+.tl__i:last-child::before{bottom:calc(100% - 16px)}
+.tl__t{
+  font-size:13px;line-height:20px;font-weight:500;color:var(--n400);
+  font-variant-numeric:tabular-nums;text-align:right;padding-top:1px;
+}
+.tl__m{position:relative;display:flex;justify-content:center;padding-top:7px}
+.tl__dot{
+  width:7px;height:7px;border-radius:99px;background:var(--n300);
+  box-shadow:0 0 0 3px var(--n950);position:relative;z-index:1;
+}
+.tl__i[data-kind="påminnelse"] .tl__dot{background:var(--n950);box-shadow:0 0 0 1.5px var(--n400),0 0 0 4px var(--n950)}
+.tl__i[data-kind="gjøremål"] .tl__dot{border-radius:2px;width:6px;height:6px;background:var(--n400)}
+.tl__i[data-kind="ferdig"] .tl__dot{background:var(--n700)}
+.tl__i[data-kind="ferdig"] .tl__title{color:var(--n400);text-decoration:line-through;text-decoration-thickness:1px}
+.tl__body{min-width:0}
+.tl__title{display:flex;align-items:center;gap:6px;font-size:15px;line-height:20px;font-weight:500;color:var(--n100)}
+.tl__title svg{flex:0 0 auto;color:var(--n400)}
+.tl__meta{margin-top:1px;font-size:12.5px;line-height:16px;color:var(--n400)}
+
+/* Handlelisten — det ene kortet på skjermen */
+.card{
+  margin-top:14px;background:var(--n900);border-radius:14px;padding:13px 12px 6px;
+  box-shadow:inset 0 0 0 1px var(--n800);
+}
+.card__head{display:flex;align-items:baseline;justify-content:space-between;padding:0 2px 8px}
+.card__title{font-size:16px;line-height:22px;font-weight:600}
+.card__meta{font-size:12px;line-height:16px;font-weight:500;color:var(--n400)}
+.chk{
+  display:flex;align-items:center;gap:10px;width:100%;min-height:40px;text-align:left;
+  padding:0 2px;border-radius:8px;
+}
+.chk:active{background:var(--n800)}
+.chk__box{
+  flex:0 0 auto;width:21px;height:21px;border-radius:6px;
+  box-shadow:inset 0 0 0 1.5px var(--n600);
+  display:flex;align-items:center;justify-content:center;color:transparent;
+  transition:box-shadow 160ms var(--e-standard),background 160ms var(--e-standard),color 160ms var(--e-standard);
+}
+.chk[aria-checked="true"] .chk__box{background:var(--rav);box-shadow:inset 0 0 0 1.5px var(--rav);color:var(--rav-on)}
+.chk__label{font-size:15px;line-height:20px;color:var(--n100);transition:color 160ms var(--e-standard)}
+.chk[aria-checked="true"] .chk__label{color:var(--n400);text-decoration:line-through;text-decoration-thickness:1px}
+.addrow{
+  display:flex;align-items:center;gap:8px;width:100%;min-height:38px;color:var(--n400);
+  font-size:14px;font-weight:500;padding:0 2px;
+}
+
+/* Bunnbrygge */
+.dock{
+  flex:0 0 auto;border-top:1px solid var(--n700);background:var(--n950);
+  padding:8px 20px 6px;display:flex;flex-direction:column;align-items:center;
+}
+.talk{
+  width:96px;height:96px;border-radius:999px;background:var(--rav);color:var(--rav-on);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 10px 26px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.16);
+  transition:transform 90ms var(--e-standard),background 160ms var(--e-standard);
+  touch-action:manipulation;
+}
+.talk:active{transform:scale(.97);background:var(--rav-press)}
+.talk svg{width:38px;height:38px}
+.dock__label{margin-top:4px;font-size:13px;line-height:18px;font-weight:500;color:var(--n300)}
+.dock__text{
+  margin-top:1px;display:flex;align-items:center;gap:6px;
+  min-height:32px;padding:0 12px;border-radius:999px;
+  font-size:13px;line-height:18px;font-weight:500;color:var(--n400);
+}
+.dock__text:active{background:var(--n850);color:var(--n300)}
+
+/* Bunnavigasjon */
+.nav{
+  flex:0 0 auto;height:56px;display:flex;align-items:center;justify-content:space-around;
+  border-top:1px solid var(--n700);padding:0 8px;
+}
+.nav__i{
+  display:flex;flex-direction:column;align-items:center;gap:3px;min-width:64px;min-height:44px;
+  justify-content:center;color:var(--n400);font-size:10.5px;font-weight:500;letter-spacing:.01em;
+}
+.nav__i svg{width:21px;height:21px}
+.nav__i[aria-current]{color:var(--rav)}
+
+/* ============================================================
+   2. TALEMODUS
+   ============================================================ */
+.vtop{
+  flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;
+  padding:2px 12px 0;height:46px;
+}
+.iconbtn{
+  width:44px;height:44px;border-radius:999px;display:flex;align-items:center;justify-content:center;
+  color:var(--n300);
+}
+.iconbtn:active{background:var(--n850)}
+.vtop__mid{text-align:center;line-height:1.2}
+.vtop__name{font-size:13px;font-weight:600;color:var(--n100)}
+.vtop__sub{font-size:11px;font-weight:500;color:var(--n400)}
+.vbody{
+  flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;
+  padding:2px 24px 0;text-align:center;
+}
+
+.vquote{
+  min-height:20px;font-size:14px;line-height:20px;color:var(--n400);
+  max-width:30ch;margin-top:4px;
+}
+
+/* Visualisering */
+.viz{
+  position:relative;width:196px;height:196px;margin-top:14px;
+  display:flex;align-items:center;justify-content:center;color:var(--rav);
+}
+.viz__glow{
+  position:absolute;inset:-38px;border-radius:999px;opacity:.9;
+  background:radial-gradient(circle at 50% 50%,
+    color-mix(in srgb,currentColor 11%,transparent) 0%,
+    color-mix(in srgb,currentColor 4%,transparent) 44%,
+    transparent 70%);
+  transition:opacity 320ms var(--e-standard);
+}
+.viz__base{
+  position:absolute;width:132px;height:132px;border-radius:999px;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 22%,transparent);
+}
+.viz__amp{
+  position:absolute;width:132px;height:132px;border-radius:999px;
+  box-shadow:inset 0 0 0 2px currentColor;opacity:.85;transform:scale(1);
+}
+.viz__bars{position:relative;display:flex;align-items:center;gap:5px;height:46px}
+.viz__bars i{
+  display:block;width:3px;height:100%;border-radius:99px;background:currentColor;
+  transform:scaleY(.14);transform-origin:center;
+  transition:transform 240ms var(--e-calm),opacity 240ms var(--e-standard);
+}
+.viz__arc{position:absolute;width:132px;height:132px;opacity:0;transition:opacity 240ms var(--e-standard)}
+.viz__arc circle{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.viz__scan{
+  position:absolute;width:104px;height:1px;background:currentColor;opacity:0;border-radius:2px;
+}
+.viz__orbit{position:absolute;width:104px;height:104px;opacity:0;transition:opacity 240ms}
+.viz__orbit i{
+  position:absolute;width:5px;height:5px;border-radius:99px;background:currentColor;
+  top:-2.5px;left:calc(50% - 2.5px);
+}
+.viz__orbit i:nth-child(2){top:auto;bottom:8px;left:8px}
+.viz__orbit i:nth-child(3){top:auto;bottom:8px;right:8px;left:auto}
+.viz__dot{position:absolute;width:10px;height:10px;border-radius:99px;background:currentColor;opacity:0}
+.viz__broken{position:absolute;width:132px;height:132px;opacity:0;transition:opacity 240ms}
+.viz__broken circle{fill:none;stroke:currentColor;stroke-width:2}
+
+/* Temperatur */
+.viz[data-temp="rav"]{color:var(--rav)}
+.viz[data-temp="fjord"]{color:var(--fjord)}
+.viz[data-temp="noytral"]{color:var(--noytral)}
+.viz[data-temp="leire"]{color:var(--leire)}
+
+/* Fase: lytter / snakker — barer i bevegelse */
+.viz[data-phase="lytter"] .viz__bars i,
+.viz[data-phase="snakker"] .viz__bars i{animation:bar 1s var(--e-calm) infinite alternate}
+.viz[data-phase="lytter"] .viz__bars i:nth-child(1),
+.viz[data-phase="snakker"] .viz__bars i:nth-child(1){animation-duration:860ms;animation-delay:-40ms}
+.viz[data-phase="lytter"] .viz__bars i:nth-child(2),
+.viz[data-phase="snakker"] .viz__bars i:nth-child(2){animation-duration:1180ms;animation-delay:-320ms}
+.viz[data-phase="lytter"] .viz__bars i:nth-child(3),
+.viz[data-phase="snakker"] .viz__bars i:nth-child(3){animation-duration:740ms;animation-delay:-180ms}
+.viz[data-phase="lytter"] .viz__bars i:nth-child(4),
+.viz[data-phase="snakker"] .viz__bars i:nth-child(4){animation-duration:1320ms;animation-delay:-520ms}
+.viz[data-phase="lytter"] .viz__bars i:nth-child(5),
+.viz[data-phase="snakker"] .viz__bars i:nth-child(5){animation-duration:960ms;animation-delay:-260ms}
+.viz[data-phase="lytter"] .viz__amp,
+.viz[data-phase="snakker"] .viz__amp{animation:breathe 3.2s var(--e-calm) infinite}
+
+/* Fase: forstår — barer frosset, lavt utslag */
+.viz[data-phase="forstår"] .viz__bars i{transform:scaleY(.34)}
+
+/* Arbeidsfaser — roterende bue, ingen barer */
+.viz[data-phase="hukommelse"] .viz__bars,
+.viz[data-phase="tenker"] .viz__bars,
+.viz[data-phase="søker"] .viz__bars,
+.viz[data-phase="utfører"] .viz__bars,
+.viz[data-phase="kø"] .viz__bars,
+.viz[data-phase="laster"] .viz__bars,
+.viz[data-phase="offline"] .viz__bars,
+.viz[data-phase="feil"] .viz__bars{opacity:0}
+.viz[data-phase="tenker"] .viz__arc,
+.viz[data-phase="søker"] .viz__arc,
+.viz[data-phase="utfører"] .viz__arc{opacity:1;animation:spin 2.4s linear infinite}
+.viz[data-phase="søker"] .viz__scan{opacity:.55;animation:scan 1.8s var(--e-standard) infinite alternate}
+.viz[data-phase="hukommelse"] .viz__orbit{opacity:1;animation:spin 2.4s linear infinite}
+.viz[data-phase="utfører"] .viz__arc{animation-duration:1.8s}
+.viz[data-phase="hukommelse"] .viz__amp,
+.viz[data-phase="tenker"] .viz__amp,
+.viz[data-phase="søker"] .viz__amp,
+.viz[data-phase="utfører"] .viz__amp{opacity:.35}
+
+/* Passive faser — helt stille */
+.viz[data-phase="kø"] .viz__amp,
+.viz[data-phase="laster"] .viz__amp{opacity:.22}
+.viz[data-phase="kø"] .viz__glow,
+.viz[data-phase="laster"] .viz__glow,
+.viz[data-phase="offline"] .viz__glow{opacity:.25}
+.viz[data-phase="offline"] .viz__base{opacity:.3}
+.viz[data-phase="offline"] .viz__amp{opacity:0}
+.viz[data-phase="offline"] .viz__dot{opacity:1}
+.viz[data-phase="feil"] .viz__broken{opacity:1}
+.viz[data-phase="feil"] .viz__amp,
+.viz[data-phase="feil"] .viz__bars{opacity:0}
+
+@keyframes bar{from{transform:scaleY(.15)}to{transform:scaleY(1)}}
+@keyframes breathe{0%,100%{transform:scale(1);opacity:.72}50%{transform:scale(1.075);opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes scan{from{transform:translateX(-46px)}to{transform:translateX(46px)}}
+
+/* Fasetekst */
+.phase{
+  margin-top:6px;font-size:17px;line-height:24px;font-weight:600;letter-spacing:.005em;
+  color:var(--rav);transition:color 240ms var(--e-standard);
+}
+.phase[data-temp="fjord"]{color:var(--fjord)}
+.phase[data-temp="noytral"]{color:var(--noytral)}
+.phase[data-temp="leire"]{color:var(--leire)}
+.vdetail{margin-top:2px;font-size:12.5px;line-height:17px;color:var(--n400);min-height:17px}
+
+/* Tekstlig speiling (captions) */
+.cap{
+  margin-top:12px;min-height:78px;max-width:32ch;
+  font-size:16px;line-height:26px;color:var(--n100);text-align:left;
+}
+.cap .caret{
+  display:inline-block;width:2px;height:17px;background:var(--rav);
+  vertical-align:-3px;margin-left:1px;animation:blink 1.05s steps(1) infinite;
+}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+.cap[data-muted]{color:var(--n300)}
+
+/* Kø og fremdrift */
+.que{
+  margin-top:8px;width:100%;max-width:300px;border-radius:10px;background:var(--n850);
+  padding:9px 12px;text-align:left;
+}
+.que__t{font-size:13px;line-height:18px;font-weight:600;color:var(--n300)}
+.que__s{font-size:12px;line-height:16px;color:var(--n400);margin-top:1px}
+.prog{margin-top:2px;padding-top:6px}
+.prog__bar{height:2px;border-radius:2px;background:var(--n700);overflow:hidden}
+.prog__fill{height:100%;width:56%;border-radius:2px;background:var(--noytral)}
+.prog__t{display:flex;justify-content:space-between;margin-top:5px;font-size:11.5px;line-height:15px;color:var(--n400);font-variant-numeric:tabular-nums}
+
+.vfoot{flex:0 0 auto;padding:0 24px 4px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.vnote{font-size:11px;line-height:15px;color:var(--n550);margin-top:10px;max-width:34ch}
+.vtalk{
+  width:96px;height:96px;border-radius:999px;background:var(--rav);color:var(--rav-on);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 10px 26px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.16);
+  transition:transform 90ms var(--e-standard),background 160ms var(--e-standard);
+}
+.vtalk:active{transform:scale(.97);background:var(--rav-press)}
+.vtalk svg{width:36px;height:36px}
+.vtalk[data-mode="stop"]{background:var(--n850);color:var(--rav);box-shadow:inset 0 0 0 2px var(--rav),0 8px 22px rgba(0,0,0,.45)}
+.vlabel{margin-top:8px;font-size:13px;line-height:18px;font-weight:500;color:var(--n300)}
+.vsecond{display:flex;gap:6px;margin-top:2px}
+.vsecond button{
+  min-height:40px;padding:0 12px;border-radius:999px;display:flex;align-items:center;gap:6px;
+  font-size:13px;font-weight:500;color:var(--n400);
+}
+.vsecond button:active{background:var(--n850)}
+
+/* ============================================================
+   3. TEKSTCHAT
+   ============================================================ */
+.ctop{
+  flex:0 0 auto;height:48px;display:flex;align-items:center;gap:4px;padding:0 8px 0 4px;
+  border-bottom:1px solid var(--n700);
+}
+.ctop__title{font-size:15px;font-weight:600;color:var(--n100)}
+.ctop__sub{font-size:11px;line-height:14px;color:var(--n400);font-weight:500}
+.ctop__mid{flex:1 1 auto;min-width:0;line-height:1.25}
+.chat{padding-top:8px}
+.msg+.msg{margin-top:14px}
+.msg--user{display:flex;justify-content:flex-end}
+.bubble{
+  max-width:280px;background:var(--n850);border-radius:14px 14px 5px 14px;
+  padding:9px 13px;font-size:15px;line-height:22px;color:var(--n100);
+}
+.msg--bot{max-width:100%}
+.msg--bot .bot__body{font-size:16px;line-height:26px;color:var(--n100)}
+.msg--bot .bot__body strong{font-weight:600;color:#FFF9F1}
+.msg--bot .bot__body a{color:var(--rav);text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px}
+.msg--bot .bot__body p+p{margin-top:8px}
+.msg--bot .bot__body ul{list-style:none;margin:6px 0 0}
+.msg--bot .bot__body li{position:relative;padding-left:15px;margin:0 0 3px}
+.msg--bot .bot__body li::before{
+  content:"";position:absolute;left:2px;top:11px;width:4px;height:4px;border-radius:99px;background:var(--n600);
+}
+.msg--bot .bot__body em{font-style:normal;color:var(--n300)}
+
+/* verktøykall */
+.tool{
+  width:100%;display:flex;align-items:center;gap:8px;min-height:40px;
+  background:var(--n850);border-radius:8px;padding:0 10px;margin-bottom:10px;text-align:left;
+}
+.tool__ico{flex:0 0 auto;color:var(--fjord)}
+.tool__name{font-family:var(--f-mono);font-size:12px;line-height:16px;color:var(--n300);letter-spacing:.01em}
+.tool__arg{font-size:12px;line-height:16px;color:var(--n400);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tool__state{flex:0 0 auto;color:var(--n400);margin-left:auto}
+.tool__chev{flex:0 0 auto;color:var(--n550);transition:transform 160ms var(--e-standard)}
+.tool[data-open="true"] .tool__chev{transform:rotate(180deg)}
+.tool__raw{
+  display:none;margin:-8px 0 12px;background:var(--n850);border-radius:0 0 8px 8px;
+  padding:8px 10px;font-family:var(--f-mono);font-size:11.5px;line-height:17px;color:var(--n400);
+  white-space:pre-wrap;
+}
+.tool[data-open="true"]+.tool__raw{display:block}
+
+/* kilder */
+.sources{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:10px}
+.sources .micro{color:var(--n400);margin-right:2px}
+.src{
+  display:inline-flex;align-items:center;gap:4px;min-height:26px;padding:0 8px;
+  border-radius:6px;background:var(--n850);box-shadow:inset 0 0 0 1px var(--n800);
+  font-size:11.5px;line-height:15px;font-weight:500;color:var(--n300);text-decoration:none;
+}
+.src:active{background:var(--n800)}
+.src svg{color:var(--n550)}
+
+/* kodeblokk */
+.code{
+  margin-top:8px;background:var(--n850);border-radius:10px;overflow:hidden;
+  box-shadow:inset 0 0 0 1px var(--n800);
+}
+.code__bar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:6px 10px 6px 11px;border-bottom:1px solid var(--n850);
+}
+.code__name{font-family:var(--f-mono);font-size:11px;line-height:15px;color:var(--n400)}
+.code__copy{
+  display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:500;color:var(--n300);
+  min-height:24px;padding:0 6px;border-radius:5px;
+}
+.code__copy:active{background:var(--n800)}
+.code pre{padding:8px 11px 10px;overflow-x:auto}
+.code code{
+  font-family:var(--f-mono);font-size:12px;line-height:18px;color:var(--n200,#DCD4C8);
+  white-space:pre;display:block;
+}
+.code .k{color:var(--rav)}
+.code .s{color:var(--fjord)}
+.code .p{color:var(--n400)}
+
+.bot__actions{display:flex;gap:4px;margin-top:10px}
+.bot__actions button{
+  display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:0 8px;border-radius:6px;
+  font-size:12px;font-weight:500;color:var(--n400);
+}
+.bot__actions button:active{background:var(--n850)}
+.oknote{
+  display:flex;align-items:center;gap:7px;margin-top:8px;font-size:12.5px;line-height:17px;color:var(--n400);
+}
+.oknote svg{color:var(--fjord);flex:0 0 auto}
+
+.disclaimer{
+  padding:6px 20px 2px;font-size:11px;line-height:15px;color:var(--n550);text-align:center;
+}
+.composer{
+  flex:0 0 auto;display:flex;align-items:flex-end;gap:6px;padding:0 14px 6px;
+}
+.composer__field{
+  flex:1 1 auto;min-height:44px;display:flex;align-items:center;padding:0 14px;
+  background:var(--n850);border-radius:10px;box-shadow:inset 0 0 0 1px var(--n700);
+  color:var(--n400);font-size:15px;
+}
+.composer__btn{
+  flex:0 0 auto;width:44px;height:44px;border-radius:999px;display:flex;align-items:center;justify-content:center;
+  color:var(--n300);
+}
+.composer__btn--send{background:var(--n800);color:var(--n550)}
+.composer__btn:active{background:var(--n800)}
+
+/* ============================================================
+   4. INNSTILLINGER
+   ============================================================ */
+.shead{padding:8px 0 4px}
+.sfam{display:flex;align-items:center;gap:10px;margin-top:14px;margin-bottom:4px}
+.avatars{display:flex}
+.avatars i{
+  width:28px;height:28px;border-radius:999px;background:var(--n800);
+  box-shadow:0 0 0 2px var(--n950);margin-left:-7px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:10.5px;font-weight:600;color:var(--n300);font-style:normal;
+}
+.avatars i:first-child{margin-left:0}
+.avatars i:nth-child(2){background:#2E2721}
+.avatars i:nth-child(3){background:#332A22}
+.avatars i:nth-child(4){background:#282320}
+.sfam__t{font-size:13px;line-height:17px;font-weight:600;color:var(--n100)}
+.sfam__s{font-size:11.5px;line-height:15px;color:var(--n400)}
+
+.group{margin-top:8px;border-radius:12px;overflow:hidden}
+.group__head{
+  display:flex;align-items:center;gap:11px;width:100%;min-height:52px;text-align:left;
+  padding:0 12px;background:var(--n900);border-radius:12px;
+  transition:background 160ms var(--e-standard);
+}
+.group__head:active{background:var(--n850)}
+.group[data-open="true"] .group__head{border-radius:12px 12px 0 0}
+.group__ico{flex:0 0 auto;color:var(--n300)}
+.group__label{flex:0 0 auto;font-size:15px;line-height:20px;font-weight:500;color:var(--n100)}
+.group__val{
+  margin-left:auto;min-width:0;flex:0 1 auto;font-size:12.5px;line-height:17px;color:var(--n400);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.group__chev{flex:0 0 auto;color:var(--n550);transition:transform 200ms var(--e-standard)}
+.group[data-open="true"] .group__chev{transform:rotate(90deg)}
+.group__body{display:none;background:var(--n900);padding:0 12px 6px}
+.group[data-open="true"] .group__body{display:block}
+
+.setrow{
+  display:flex;align-items:center;gap:10px;width:100%;min-height:46px;text-align:left;
+  border-top:1px solid var(--n800);color:var(--n100);
+}
+.setrow__t{display:block;font-size:14.5px;line-height:20px;color:var(--n100)}
+.setrow__s{display:block;font-size:11.5px;line-height:15px;color:var(--n400);margin-top:1px}
+.setrow>span:first-child{min-width:0;flex:1 1 auto}
+.setrow__v{margin-left:auto;font-size:12.5px;line-height:17px;color:var(--n400);white-space:nowrap}
+.setrow__chev{flex:0 0 auto;color:var(--n550)}
+.setrow--danger .setrow__t{color:var(--leire)}
+.setrow--add .setrow__t{color:var(--rav)}
+
+.sw{
+  margin-left:auto;flex:0 0 auto;width:44px;height:26px;border-radius:999px;background:var(--n700);
+  position:relative;transition:background 160ms var(--e-standard);
+}
+.sw i{
+  position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:999px;background:var(--n300);
+  transition:transform 180ms var(--e-standard),background 160ms var(--e-standard);
+}
+.sw[aria-checked="true"]{background:var(--rav)}
+.sw[aria-checked="true"] i{transform:translateX(18px);background:var(--rav-on)}
+
+/* Avansert — med vilje dempet */
+.group--adv .group__head{background:var(--n950);box-shadow:inset 0 0 0 1px var(--n800)}
+.group--adv .group__label{color:var(--n300);font-weight:400}
+.group--adv .group__ico{color:var(--n550)}
+.group--adv .group__val{color:var(--n550)}
+.advnote{
+  font-size:11.5px;line-height:16px;color:var(--n550);padding:7px 4px 0;margin-top:-2px;
+}
+
+/* ============================================================
+   Demo-kontroller (utenfor telefonene — ikke en del av designet)
+   ============================================================ */
+.demo{
+  width:360px;margin-top:14px;border:1px dashed #322C25;border-radius:12px;padding:10px 10px 8px;
+  background:#121009;
+}
+.demo__h{
+  font-size:10px;line-height:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+  color:#6E6357;margin-bottom:7px;padding-left:2px;
+}
+.demo__chips{display:flex;flex-wrap:wrap;gap:5px}
+.demo__chips button{
+  font-size:11.5px;line-height:15px;padding:5px 9px;border-radius:6px;
+  background:#1D1A15;color:#A79C8D;border:1px solid #2B2621;
+}
+.demo__chips button:active{background:#2B2621}
+.demo__chips button[aria-pressed="true"]{background:#3A2E1C;color:#E7C68C;border-color:#6A5430}
+.demo__note{margin-top:8px;font-size:11px;line-height:15px;color:#6E6357}
+
+.pagefoot{
+  max-width:1180px;margin:44px auto 0;padding:24px 32px 0;border-top:1px solid #241F1A;
+  font-size:12px;line-height:18px;color:#6E6357;
+}
+.pagefoot b{color:#9C9285;font-weight:600}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  .viz[data-phase="lytter"] .viz__bars i,
+  .viz[data-phase="snakker"] .viz__bars i{transform:scaleY(.5)}
+}
+@media (max-width:900px){
+  .pagehead h1{font-size:34px}
+  .shell{padding:0 20px}
+  .stage{padding:12px 20px 20px;justify-content:flex-start}
+}
+</style>
+</head>
+<body>
+
+<div class="shell pagehead">
+  <p class="eyebrow">Nimay · designsystem v1.0 · designkonsept</p>
+  <h1>Varm ro</h1>
+  <p class="lead">
+    Fire skjermer i mørk modus, tegnet for 360&nbsp;dp. Varm nær-svart bakgrunn, én diskret
+    aksentfarge, og en temperaturregel som forteller hvem som har ordet: rav når et menneske
+    er i samtalen, fjord når maskinen arbeider, grått når ingenting skjer.
+  </p>
+
+  <div class="banner">
+    <svg class="banner__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 8.5v5"/><path d="M12 16.6h.01"/><circle cx="12" cy="12" r="9"/>
+    </svg>
+    <p>
+      <b>Dette er et designkonsept, ikke produktkode.</b> HTML-en du ser er kun en visningsflate
+      for godkjenning. Produktet er native Android i Kotlin og Jetpack Compose — ingen WebView.
+      Ingen av disse CSS- eller JS-filene skal gjenbrukes i appen. Rammene er nøyaktig
+      360&nbsp;×&nbsp;780&nbsp;dp, der 1&nbsp;px = 1&nbsp;dp. Fontene er systemfonter (pålagt i denne fasen);
+      produktet skal bruke Schibsted Grotesk, Fraunces og JetBrains Mono. Se <b>DESIGN.md&nbsp;§0</b>.
+    </p>
+  </div>
+
+  <div class="axis">
+    <div class="axischip"><i style="background:var(--rav)"></i><b>Rav</b><span>menneske i samtalen</span></div>
+    <div class="axischip"><i style="background:var(--fjord)"></i><b>Fjord</b><span>maskinen arbeider</span></div>
+    <div class="axischip"><i style="background:var(--noytral)"></i><b>Nøytral</b><span>ingenting skjer nå</span></div>
+    <div class="axischip"><i style="background:var(--leire)"></i><b>Leire</b><span>noe gikk galt</span></div>
+  </div>
+  <p class="scrollhint">Skjermene står side ved side — bla sidelengs hvis vinduet er smalt. Åpne
+  <code>mockups.html#tenker</code>, <code>#ko</code> eller <code>#feil</code> for å starte i en bestemt fase.</p>
+</div>
+
+<main class="stage" aria-label="Fire skjermer i designkonseptet">
+
+  <!-- ==========================================================
+       HJEM
+       ========================================================== -->
+  <div class="device">
+    <div class="device__cap">
+      <span class="device__num">01</span>
+      <span class="device__name">Hjem</span>
+      <span class="device__note">360 dp</span>
+    </div>
+
+    <div class="phone">
+      <div class="status">
+        <span class="tnum">07:42</span>
+        <span class="status__right">
+          <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor" aria-hidden="true">
+            <rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.6" y="5" width="3" height="6" rx="1"/>
+            <rect x="9.2" y="2.6" width="3" height="8.4" rx="1"/><rect x="13.8" y="0" width="3" height="11" rx="1"/>
+          </svg>
+          <svg width="23" height="11" viewBox="0 0 23 11" fill="none" aria-hidden="true">
+            <rect x=".6" y=".6" width="19" height="9.8" rx="3" stroke="currentColor" stroke-opacity=".45"/>
+            <rect x="2.4" y="2.4" width="13.6" height="6.2" rx="1.6" fill="currentColor"/>
+            <path d="M21.4 4v3a2 2 0 0 0 0-3Z" fill="currentColor" fill-opacity=".45"/>
+          </svg>
+        </span>
+      </div>
+
+      <div class="scrollwrap">
+        <div class="scroll">
+          <div class="hhead">
+            <p class="micro dim2">Tirsdag 24. november</p>
+            <h2 class="display" style="margin-top:7px">God morgen, Ingrid</h2>
+            <p class="weather">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 16.4h9.2a3.3 3.3 0 0 0 0-6.6h-.5A5 5 0 0 0 6.3 9.5 3.5 3.5 0 0 0 7 16.4Z"/>
+                <path d="M8.6 19.1 8.2 21M12.6 19.1 12.2 21"/>
+              </svg>
+              <span>3°</span><span class="sep">·</span><span>Lett regn</span><span class="sep">·</span><span>Oslo</span>
+            </p>
+          </div>
+
+          <button class="suggest" type="button">
+            <span class="suggest__dot" aria-hidden="true"></span>
+            <span class="suggest__body">
+              <span class="suggest__label">Forslag · i morgen 07:00</span>
+              <span class="suggest__text">Sette påminnelse om søppelbilen?</span>
+            </span>
+            <svg class="suggest__chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+          </button>
+
+          <section class="sec" aria-labelledby="h-dag">
+            <div class="sec__head">
+              <h3 class="sec__title" id="h-dag">I dag</h3>
+              <span class="sec__count">4 poster</span>
+            </div>
+
+            <ul class="tl">
+              <li class="tl__i" data-kind="avtale">
+                <span class="tl__t">08:30</span>
+                <span class="tl__m"><span class="tl__dot"></span></span>
+                <span class="tl__body">
+                  <span class="tl__title">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/>
+                    </svg>
+                    Tannlege
+                  </span>
+                  <span class="tl__meta">Ingrid · Tannlege Vika · 45 min</span>
+                </span>
+              </li>
+
+              <li class="tl__i" data-kind="avtale">
+                <span class="tl__t">15:15</span>
+                <span class="tl__m"><span class="tl__dot"></span></span>
+                <span class="tl__body">
+                  <span class="tl__title">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/>
+                    </svg>
+                    Fotballtrening
+                  </span>
+                  <span class="tl__meta">Emil · hentes av Jonas 16:45</span>
+                </span>
+              </li>
+
+              <li class="tl__i" data-kind="påminnelse">
+                <span class="tl__t">16:30</span>
+                <span class="tl__m"><span class="tl__dot"></span></span>
+                <span class="tl__body">
+                  <span class="tl__title">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M18 8.4a6 6 0 1 0-12 0c0 6-2.2 7.3-2.2 7.3h16.4S18 14.4 18 8.4Z"/><path d="M10.3 19.6a2 2 0 0 0 3.4 0"/>
+                    </svg>
+                    Send med svømmebagen
+                  </span>
+                  <span class="tl__meta">Påminnelse · Emil</span>
+                </span>
+              </li>
+
+              <li class="tl__i" data-kind="gjøremål">
+                <span class="tl__t">I dag</span>
+                <span class="tl__m"><span class="tl__dot"></span></span>
+                <span class="tl__body">
+                  <span class="tl__title">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="m8.5 12 2.5 2.5 4.5-5"/>
+                    </svg>
+                    Bestille time til bilen
+                  </span>
+                  <span class="tl__meta">Gjøremål · Jonas</span>
+                </span>
+              </li>
+            </ul>
+          </section>
+
+          <section class="sec" aria-labelledby="h-liste">
+            <div class="card">
+              <div class="card__head">
+                <h3 class="card__title" id="h-liste">Handleliste</h3>
+                <span class="card__meta" id="h-kount">1 av 5</span>
+              </div>
+
+              <button class="chk" type="button" role="checkbox" aria-checked="true" data-chk>
+                <span class="chk__box" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg>
+                </span>
+                <span class="chk__label">Brød</span>
+              </button>
+
+              <button class="chk" type="button" role="checkbox" aria-checked="false" data-chk>
+                <span class="chk__box" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg>
+                </span>
+                <span class="chk__label">Melk</span>
+              </button>
+
+              <button class="chk" type="button" role="checkbox" aria-checked="false" data-chk>
+                <span class="chk__box" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg>
+                </span>
+                <span class="chk__label">Kjøttdeig</span>
+              </button>
+
+              <button class="chk" type="button" role="checkbox" aria-checked="false" data-chk>
+                <span class="chk__box" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg>
+                </span>
+                <span class="chk__label">Epler</span>
+              </button>
+
+              <button class="chk" type="button" role="checkbox" aria-checked="false" data-chk>
+                <span class="chk__box" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg>
+                </span>
+                <span class="chk__label">Tacosaus</span>
+              </button>
+
+              <button class="addrow" type="button">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                Legg til
+              </button>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <div class="dock">
+        <button class="talk" type="button" aria-label="Start talemodus">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 10.5v1a7 7 0 0 0 14 0v-1"/><path d="M12 18.5V22"/>
+          </svg>
+        </button>
+        <p class="dock__label">Trykk for å snakke</p>
+        <button class="dock__text" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2.5" y="6.5" width="19" height="11" rx="2.5"/><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M7.5 13.6h9"/>
+          </svg>
+          Skriv i stedet
+        </button>
+      </div>
+
+      <nav class="nav" aria-label="Hovednavigasjon">
+        <span class="nav__i" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 10.6 12 3l9 7.6"/><path d="M5.6 9.4V19a1.6 1.6 0 0 0 1.6 1.6h2.3v-5.4h5v5.4h2.3A1.6 1.6 0 0 0 18.4 19V9.4"/>
+          </svg>
+          Hjem
+        </span>
+        <span class="nav__i">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 11.8a8.4 8.4 0 0 1-8.4 8.4H4.6l1.9-3.1A8.4 8.4 0 1 1 21 11.8Z"/>
+          </svg>
+          Samtaler
+        </span>
+        <span class="nav__i">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.6 14.4a1.8 1.8 0 0 0 .4 2l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.8 1.8 0 0 0-2-.4 1.8 1.8 0 0 0-1.1 1.7v.2a2 2 0 1 1-4 0v-.1a1.8 1.8 0 0 0-1.2-1.7 1.8 1.8 0 0 0-2 .4l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.8 1.8 0 0 0 .4-2 1.8 1.8 0 0 0-1.7-1.1h-.2a2 2 0 1 1 0-4h.1a1.8 1.8 0 0 0 1.7-1.2 1.8 1.8 0 0 0-.4-2l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.8 1.8 0 0 0 2 .4h.1a1.8 1.8 0 0 0 1.1-1.7v-.2a2 2 0 1 1 4 0v.1a1.8 1.8 0 0 0 1.1 1.7 1.8 1.8 0 0 0 2-.4l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.8 1.8 0 0 0-.4 2v.1a1.8 1.8 0 0 0 1.7 1.1h.2a2 2 0 1 1 0 4h-.1a1.8 1.8 0 0 0-1.7 1.1Z"/>
+          </svg>
+          Innstillinger
+        </span>
+      </nav>
+      <div class="hindic"><i></i></div>
+    </div>
+
+    <div class="demo">
+      <p class="demo__h">Demokontroll — ikke en del av designet</p>
+      <p class="demo__note">
+        Skjermen ruller: handlelisten ligger rett under daglisten, og avkrysningen er interaktiv.
+        Avtaler, påminnelser og gjøremål deler bevisst <em>én</em> daglinje i stedet for tre
+        seksjoner — samme informasjon, én leseretning, og skjermen blir ikke en stabel av kort.
+      </p>
+    </div>
+  </div>
+
+  <!-- ==========================================================
+       TALEMODUS
+       ========================================================== -->
+  <div class="device">
+    <div class="device__cap">
+      <span class="device__num">02</span>
+      <span class="device__name">Talemodus</span>
+      <span class="device__note">360 dp</span>
+    </div>
+
+    <div class="phone">
+      <div class="status">
+        <span class="tnum">07:42</span>
+        <span class="status__right">
+          <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor" aria-hidden="true">
+            <rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.6" y="5" width="3" height="6" rx="1"/>
+            <rect x="9.2" y="2.6" width="3" height="8.4" rx="1"/><rect x="13.8" y="0" width="3" height="11" rx="1"/>
+          </svg>
+          <svg width="23" height="11" viewBox="0 0 23 11" fill="none" aria-hidden="true">
+            <rect x=".6" y=".6" width="19" height="9.8" rx="3" stroke="currentColor" stroke-opacity=".45"/>
+            <rect x="2.4" y="2.4" width="13.6" height="6.2" rx="1.6" fill="currentColor"/>
+            <path d="M21.4 4v3a2 2 0 0 0 0-3Z" fill="currentColor" fill-opacity=".45"/>
+          </svg>
+        </span>
+      </div>
+
+      <div class="vtop">
+        <button class="iconbtn" type="button" aria-label="Kollaps talemodus">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="vtop__mid">
+          <div class="vtop__name" id="v-voice">Nora · rolig</div>
+          <div class="vtop__sub">Nimay</div>
+        </div>
+        <button class="iconbtn" type="button" aria-label="Flere valg">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <circle cx="5.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.5" cy="12" r="1.6"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="vbody">
+        <p class="vquote" id="v-quote"></p>
+
+        <div class="viz" id="v-viz" data-phase="lytter" data-temp="rav" aria-hidden="true">
+          <div class="viz__glow"></div>
+          <div class="viz__base"></div>
+          <div class="viz__amp"></div>
+          <div class="viz__bars"><i></i><i></i><i></i><i></i><i></i></div>
+          <svg class="viz__arc" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" stroke-dasharray="217 72"/></svg>
+          <div class="viz__orbit"><i></i><i></i><i></i></div>
+          <div class="viz__scan"></div>
+          <svg class="viz__broken" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="46" stroke-dasharray="90 199"/>
+            <circle cx="50" cy="50" r="46" stroke-dasharray="90 199" transform="rotate(180 50 50)"/>
+          </svg>
+          <div class="viz__dot"></div>
+        </div>
+
+        <p class="phase" id="v-phase" data-temp="rav">Lytter …</p>
+        <p class="vdetail" id="v-detail"></p>
+
+        <p class="cap" id="v-cap"></p>
+
+        <div class="que" id="v-queue" hidden>
+          <p class="que__t" id="v-queue-t"></p>
+          <p class="que__s" id="v-queue-s"></p>
+          <div class="prog" id="v-prog" hidden>
+            <div class="prog__bar"><div class="prog__fill"></div></div>
+            <div class="prog__t"><span id="v-prog-l"></span><span id="v-prog-r"></span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="vfoot">
+        <button class="vtalk" id="v-btn" type="button" data-mode="listen" aria-label="Trykk for å snakke">
+          <svg id="v-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 10.5v1a7 7 0 0 0 14 0v-1"/><path d="M12 18.5V22"/>
+          </svg>
+        </button>
+        <p class="vlabel" id="v-btnlabel">Trykk for å snakke</p>
+        <div class="vsecond">
+          <button type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2.5" y="6.5" width="19" height="11" rx="2.5"/><path d="M7.5 13.6h9"/>
+            </svg>
+            Skriv i stedet
+          </button>
+          <button type="button">Avslutt</button>
+        </div>
+        <p class="vnote">Nimay kan ta feil. Sjekk viktige opplysninger.</p>
+      </div>
+      <div class="hindic"><i></i></div>
+    </div>
+
+    <div class="demo">
+      <p class="demo__h">Demokontroll — ikke en del av designet</p>
+      <div class="demo__chips" id="v-chips" role="group" aria-label="Velg fase"></div>
+      <p class="demo__note">
+        Lydbarene er illustrative her. I produktet styres de av faktisk RMS-nivå fra mikrofonen
+        og av TTS-ens utnivå — aldri av en timer. Køstatus vises som posisjon og årsak, ikke som
+        fremdriftslinje. Modellasting viser reell byte-fremdrift fordi den faktisk er målbar.
+      </p>
+    </div>
+  </div>
+
+  <!-- ==========================================================
+       TEKSTCHAT
+       ========================================================== -->
+  <div class="device">
+    <div class="device__cap">
+      <span class="device__num">03</span>
+      <span class="device__name">Tekstchat</span>
+      <span class="device__note">360 dp</span>
+    </div>
+
+    <div class="phone">
+      <div class="status">
+        <span class="tnum">07:44</span>
+        <span class="status__right">
+          <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor" aria-hidden="true">
+            <rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.6" y="5" width="3" height="6" rx="1"/>
+            <rect x="9.2" y="2.6" width="3" height="8.4" rx="1"/><rect x="13.8" y="0" width="3" height="11" rx="1"/>
+          </svg>
+          <svg width="23" height="11" viewBox="0 0 23 11" fill="none" aria-hidden="true">
+            <rect x=".6" y=".6" width="19" height="9.8" rx="3" stroke="currentColor" stroke-opacity=".45"/>
+            <rect x="2.4" y="2.4" width="13.6" height="6.2" rx="1.6" fill="currentColor"/>
+            <path d="M21.4 4v3a2 2 0 0 0 0-3Z" fill="currentColor" fill-opacity=".45"/>
+          </svg>
+        </span>
+      </div>
+
+      <div class="ctop">
+        <button class="iconbtn" type="button" aria-label="Tilbake">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg>
+        </button>
+        <div class="ctop__mid">
+          <div class="ctop__title">Samtale</div>
+          <div class="ctop__sub">Hytta i helgen</div>
+        </div>
+        <button class="iconbtn" type="button" aria-label="Flere valg">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <circle cx="5.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.5" cy="12" r="1.6"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="scrollwrap">
+        <div class="scroll chat">
+
+          <div class="msg msg--user">
+            <div class="bubble">Blir det fint på hytta i helgen?</div>
+          </div>
+
+          <div class="msg msg--bot">
+            <button class="tool" type="button" data-tool aria-expanded="false">
+              <svg class="tool__ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 11.4A8 8 0 1 0 17.7 17"/><path d="M20 5v6h-6"/>
+              </svg>
+              <span class="tool__name">vær.hent</span>
+              <span class="tool__arg">Hemsedal · fre–søn</span>
+              <svg class="tool__state" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg>
+              <svg class="tool__chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="tool__raw">{ "sted": "Hemsedal", "dager": 3, "kilde": "yr.no", "hentet": "07:44" }</div>
+
+            <div class="bot__body">
+              <p><strong>Fredag blir fin. Lørdag blir våt.</strong></p>
+              <ul>
+                <li>Fredag: sol, −2 °C, lett bris</li>
+                <li>Lørdag: snø fra kl. 12, 8–12 mm</li>
+              </ul>
+              <p>Kjør hjemmefra før kl. 14 på fredag.
+                 <a href="https://www.vegvesen.no/trafikk" target="_blank" rel="noopener">Fjellovergangen er meldt åpen</a>.</p>
+            </div>
+
+            <div class="sources">
+              <span class="micro">Kilder</span>
+              <a class="src" href="https://www.yr.no" target="_blank" rel="noopener">yr.no
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 10.5 13.5"/></svg>
+              </a>
+              <a class="src" href="https://www.vegvesen.no" target="_blank" rel="noopener">Vegvesenet
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 10.5 13.5"/></svg>
+              </a>
+            </div>
+          </div>
+
+          <div class="msg msg--user">
+            <div class="bubble">Kan du lage en automasjon for handleliste hver søndag?</div>
+          </div>
+
+          <div class="msg msg--bot">
+            <div class="bot__body">
+              <p>Her er regelen. Du kan endre den selv:</p>
+            </div>
+
+            <figure class="code">
+              <div class="code__bar">
+                <span class="code__name">sondag.handleliste.json</span>
+                <button class="code__copy" type="button" data-copy>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v1"/>
+                  </svg>
+                  Kopier
+                </button>
+              </div>
+<pre><code><span class="p">{</span>
+  <span class="k">"når"</span><span class="p">:</span>  <span class="s">"hver søndag 18:00"</span><span class="p">,</span>
+  <span class="k">"gjør"</span><span class="p">:</span> <span class="s">"lag handleliste fra ukemenyen"</span><span class="p">,</span>
+  <span class="k">"del"</span><span class="p">:</span>  <span class="p">[</span><span class="s">"Ingrid"</span><span class="p">,</span> <span class="s">"Jonas"</span><span class="p">]</span>
+<span class="p">}</span></code></pre>
+            </figure>
+
+            <div class="oknote">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg>
+              Lagt til. Første kjøring er søndag 29. november.
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <p class="disclaimer">Nimay kan ta feil. Sjekk viktige opplysninger.</p>
+
+      <div class="composer">
+        <div class="composer__field">Skriv til Nimay …</div>
+        <button class="composer__btn" type="button" aria-label="Snakk i stedet for å skrive">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 10.5v1a7 7 0 0 0 14 0v-1"/><path d="M12 18.5V22"/>
+          </svg>
+        </button>
+        <button class="composer__btn composer__btn--send" type="button" aria-label="Send" aria-disabled="true">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19.5V5"/><path d="m5.5 11.5 6.5-6.5 6.5 6.5"/></svg>
+        </button>
+      </div>
+      <div class="hindic"><i></i></div>
+    </div>
+
+    <div class="demo">
+      <p class="demo__h">Demokontroll — ikke en del av designet</p>
+      <p class="demo__note">
+        Trykk på verktøykallet for å se rådataene. Legg merke til at svaret har kilder, at lenken
+        er en ekte lenke, at kodeblokken har egen kopiering, og at send-knappen står i deaktivert
+        tilstand fordi feltet er tomt. «Nimay kan ta feil»-linjen er påkrevd merking av
+        maskingenerert innhold.
+      </p>
+    </div>
+  </div>
+
+  <!-- ==========================================================
+       INNSTILLINGER
+       ========================================================== -->
+  <div class="device">
+    <div class="device__cap">
+      <span class="device__num">04</span>
+      <span class="device__name">Innstillinger</span>
+      <span class="device__note">360 dp</span>
+    </div>
+
+    <div class="phone">
+      <div class="status">
+        <span class="tnum">07:45</span>
+        <span class="status__right">
+          <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor" aria-hidden="true">
+            <rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.6" y="5" width="3" height="6" rx="1"/>
+            <rect x="9.2" y="2.6" width="3" height="8.4" rx="1"/><rect x="13.8" y="0" width="3" height="11" rx="1"/>
+          </svg>
+          <svg width="23" height="11" viewBox="0 0 23 11" fill="none" aria-hidden="true">
+            <rect x=".6" y=".6" width="19" height="9.8" rx="3" stroke="currentColor" stroke-opacity=".45"/>
+            <rect x="2.4" y="2.4" width="13.6" height="6.2" rx="1.6" fill="currentColor"/>
+            <path d="M21.4 4v3a2 2 0 0 0 0-3Z" fill="currentColor" fill-opacity=".45"/>
+          </svg>
+        </span>
+      </div>
+
+      <div class="scrollwrap">
+        <div class="scroll">
+          <div class="shead">
+            <h1 class="title-l">Innstillinger</h1>
+            <div class="sfam">
+              <span class="avatars" aria-hidden="true"><i>I</i><i>J</i><i>E</i><i>N</i></span>
+              <span class="sfam__t">Familien Hansen</span>
+              <span class="sfam__s" style="margin-left:auto">4 medlemmer</span>
+            </div>
+          </div>
+
+          <!-- 1. Personlighet og stemme -->
+          <div class="group" data-open="true">
+            <button class="group__head" type="button" data-group aria-expanded="true">
+              <svg class="group__ico" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M11 4.5 6.5 8.6H3.5v6.8h3L11 19.5V4.5Z"/><path d="M15 9.4a3.6 3.6 0 0 1 0 5.2"/><path d="M17.6 6.9a7.2 7.2 0 0 1 0 10.2"/>
+              </svg>
+              <span class="group__label">Personlighet og stemme</span>
+              <span class="group__val">Nora · rolig</span>
+              <svg class="group__chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+            </button>
+            <div class="group__body">
+              <button class="setrow" type="button">
+                <span><span class="setrow__t">Stemme</span><span class="setrow__s">Nora er varm og rolig. Emil er leken.</span></span>
+                <span class="setrow__v">Nora</span>
+                <svg class="setrow__chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+              </button>
+              <div class="setrow">
+                <span><span class="setrow__t">Kjenn at Nimay svarer</span><span class="setrow__s">Lett vibrasjon ved fasebytte</span></span>
+                <span class="sw" role="switch" aria-checked="true" tabindex="0" data-sw><i></i></span>
+              </div>
+              <div class="setrow">
+                <span><span class="setrow__t">Reduser bevegelse</span><span class="setrow__s">Ringen står stille</span></span>
+                <span class="sw" role="switch" aria-checked="false" tabindex="0" data-sw><i></i></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Hukommelse -->
+          <div class="group">
+            <button class="group__head" type="button" data-group aria-expanded="false">
+              <svg class="group__ico" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3.5" y="4" width="17" height="4.6" rx="2"/><path d="M5.2 8.6v9.2a2 2 0 0 0 2 2h9.6a2 2 0 0 0 2-2V8.6"/><path d="M10 13h4"/>
+              </svg>
+              <span class="group__label">Hukommelse</span>
+              <span class="group__val">12 ting</span>
+              <svg class="group__chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+            </button>
+            <div class="group__body">
+              <button class="setrow" type="button">
+                <span class="setrow__t">Se alt Nimay husker</span>
+                <svg class="setrow__chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-left:auto"><path d="m9 6 6 6-6 6"/></svg>
+              </button>
+              <div class="setrow">
+                <span class="setrow__t">Glem samtaler etter</span>
+                <span class="setrow__v">Aldri</span>
+                <svg class="setrow__chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+              </div>
+              <button class="setrow setrow--danger" type="button">
+                <span class="setrow__t">Slett alt Nimay husker</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 3. Integrasjoner og tillatelser -->
+          <div class="group">
+            <button class="group__head" type="button" data-group aria-expanded="false">
+              <svg class="group__ico" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9.5 3v4.5M14.5 3v4.5"/><path d="M6.5 7.5h11v3.2a5.5 5.5 0 0 1-11 0V7.5Z"/><path d="M12 16.2V21"/>
+              </svg>
+              <span class="group__label">Integrasjoner og tillatelser</span>
+              <span class="group__val">3 av 5</span>
+              <svg class="group__chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+            </button>
+            <div class="group__body">
+              <div class="setrow"><span class="setrow__t">Kalender</span><span class="setrow__v">Tilkoblet</span></div>
+              <div class="setrow"><span class="setrow__t">Handleliste</span><span class="setrow__v">Tilkoblet</span></div>
+              <div class="setrow"><span class="setrow__t">Mikrofon</span><span class="setrow__v">Alltid spør</span></div>
+              <div class="setrow"><span class="setrow__t">Varsler</span><span class="setrow__v">På</span></div>
+            </div>
+          </div>
+
+          <!-- 4. Familie -->
+          <div class="group">
+            <button class="group__head" type="button" data-group aria-expanded="false">
+              <svg class="group__ico" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="9" cy="8" r="3.4"/><path d="M3.2 20v-1.4a4.4 4.4 0 0 1 4.4-4.4h2.8a4.4 4.4 0 0 1 4.4 4.4V20"/><path d="M16.4 4.9a3.4 3.4 0 0 1 0 6.4"/><path d="M18.2 14.5a4.4 4.4 0 0 1 2.6 4V20"/>
+              </svg>
+              <span class="group__label">Familie</span>
+              <span class="group__val">4</span>
+              <svg class="group__chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+            </button>
+            <div class="group__body">
+              <div class="setrow"><span><span class="setrow__t">Ingrid</span><span class="setrow__s">Voksen · administrator</span></span><span class="setrow__v">Deg</span></div>
+              <div class="setrow"><span><span class="setrow__t">Jonas</span><span class="setrow__s">Voksen</span></span></div>
+              <div class="setrow"><span><span class="setrow__t">Emil</span><span class="setrow__s">Barn · begrenset modus</span></span></div>
+              <div class="setrow"><span><span class="setrow__t">Nora</span><span class="setrow__s">Barn · begrenset modus</span></span></div>
+              <button class="setrow setrow--add" type="button"><span class="setrow__t">Legg til familiemedlem</span></button>
+            </div>
+          </div>
+
+          <!-- 5. Personvern -->
+          <div class="group">
+            <button class="group__head" type="button" data-group aria-expanded="false">
+              <svg class="group__ico" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3 5 6v5.4c0 4.4 3 7.7 7 9.4 4-1.7 7-5 7-9.4V6l-7-3Z"/><path d="m9 12 2.2 2.2L15.2 10"/>
+              </svg>
+              <span class="group__label">Personvern</span>
+              <span class="group__val">Lokal</span>
+              <svg class="group__chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+            </button>
+            <div class="group__body">
+              <div class="setrow">
+                <span><span class="setrow__t">Alt lagres på denne telefonen</span><span class="setrow__s">Samtaler og minner forlater ikke enheten</span></span>
+              </div>
+              <div class="setrow">
+                <span><span class="setrow__t">Del anonym bruksstatistikk</span></span>
+                <span class="sw" role="switch" aria-checked="false" tabindex="0" data-sw><i></i></span>
+              </div>
+              <button class="setrow setrow--danger" type="button"><span class="setrow__t">Slett all samtalehistorikk</span></button>
+            </div>
+          </div>
+
+          <!-- 6. Avansert -->
+          <div class="group group--adv">
+            <button class="group__head" type="button" data-group aria-expanded="false">
+              <svg class="group__ico" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 8.4h9M17.5 8.4H20M4 15.6h3.5M12 15.6h8"/><circle cx="15" cy="8.4" r="2.1"/><circle cx="9.4" cy="15.6" r="2.1"/>
+              </svg>
+              <span class="group__label">Avansert</span>
+              <svg class="group__chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+            </button>
+            <div class="group__body">
+              <div class="setrow"><span class="setrow__t">Modell</span><span class="setrow__v">Borealis 1B</span></div>
+              <div class="setrow"><span class="setrow__t">Kjørebane</span><span class="setrow__v">CPU · 4 tråder</span></div>
+              <div class="setrow"><span class="setrow__t">Egen server</span><span class="setrow__v">Ikke satt opp</span></div>
+              <button class="setrow" type="button"><span class="setrow__t">Automasjoner</span><span class="setrow__v">2</span><svg class="setrow__chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+            </div>
+          </div>
+          <p class="advnote">For deg som vil justere alt selv. Ingenting her er nødvendig for at Nimay skal virke.</p>
+
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Hovednavigasjon">
+        <span class="nav__i">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 10.6 12 3l9 7.6"/><path d="M5.6 9.4V19a1.6 1.6 0 0 0 1.6 1.6h2.3v-5.4h5v5.4h2.3A1.6 1.6 0 0 0 18.4 19V9.4"/>
+          </svg>
+          Hjem
+        </span>
+        <span class="nav__i">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 11.8a8.4 8.4 0 0 1-8.4 8.4H4.6l1.9-3.1A8.4 8.4 0 1 1 21 11.8Z"/>
+          </svg>
+          Samtaler
+        </span>
+        <span class="nav__i" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.6 14.4a1.8 1.8 0 0 0 .4 2l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.8 1.8 0 0 0-2-.4 1.8 1.8 0 0 0-1.1 1.7v.2a2 2 0 1 1-4 0v-.1a1.8 1.8 0 0 0-1.2-1.7 1.8 1.8 0 0 0-2 .4l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.8 1.8 0 0 0 .4-2 1.8 1.8 0 0 0-1.7-1.1h-.2a2 2 0 1 1 0-4h.1a1.8 1.8 0 0 0 1.7-1.2 1.8 1.8 0 0 0-.4-2l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.8 1.8 0 0 0 2 .4h.1a1.8 1.8 0 0 0 1.1-1.7v-.2a2 2 0 1 1 4 0v.1a1.8 1.8 0 0 0 1.1 1.7 1.8 1.8 0 0 0 2-.4l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.8 1.8 0 0 0-.4 2v.1a1.8 1.8 0 0 0 1.7 1.1h.2a2 2 0 1 1 0 4h-.1a1.8 1.8 0 0 0-1.7 1.1Z"/>
+          </svg>
+          Innstillinger
+        </span>
+      </nav>
+      <div class="hindic"><i></i></div>
+    </div>
+
+    <div class="demo">
+      <p class="demo__h">Demokontroll — ikke en del av designet</p>
+      <p class="demo__note">
+        Kategoriene kan åpnes og lukkes. Legg merke til at <b>Avansert</b> ligger sist, er dempet
+        i farge og ikke har noen verdi som trekker oppmerksomhet — det skal ikke dominere. Bryterne
+        er også interaktive.
+      </p>
+    </div>
+  </div>
+
+</main>
+
+<footer class="pagefoot">
+  <p><b>Nimay · designkonsept v1.0</b> — 28. november 2026. Fire skjermer i mørk modus ved 360 dp.
+  Se <b>DESIGN.md</b> for tokens, bevegelse, haptikk og tilgjengelighet, og <b>BEGRUNNELSE.md</b>
+  for forkastede valg og hva som må testes på ekte Android-enhet.</p>
+</footer>
+
+<script>
+/* ============================================================
+   Kun for å vise tilstander i konseptet. Ikke produktlogikk.
+   ============================================================ */
+
+/* ---------- Hjem: avkrysning ---------- */
+document.querySelectorAll('[data-chk]').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var on = btn.getAttribute('aria-checked') === 'true';
+    btn.setAttribute('aria-checked', on ? 'false' : 'true');
+    var boxes = document.querySelectorAll('[data-chk]');
+    var done = 0;
+    boxes.forEach(function (b) { if (b.getAttribute('aria-checked') === 'true') done++; });
+    var k = document.getElementById('h-kount');
+    if (k) k.textContent = done + ' av ' + boxes.length;
+  });
+});
+
+/* ---------- Tekstchat: verktøykall ---------- */
+document.querySelectorAll('[data-tool]').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var open = btn.getAttribute('data-open') === 'true';
+    btn.setAttribute('data-open', open ? 'false' : 'true');
+    btn.setAttribute('aria-expanded', open ? 'false' : 'true');
+  });
+});
+
+/* ---------- Tekstchat: kopier ---------- */
+document.querySelectorAll('[data-copy]').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var txt = btn.textContent.trim();
+    btn.textContent = 'Kopiert';
+    setTimeout(function () { btn.textContent = txt; }, 1400);
+  });
+});
+
+/* ---------- Innstillinger: kategorier ---------- */
+document.querySelectorAll('[data-group]').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var grp = btn.closest('.group');
+    var open = grp.getAttribute('data-open') === 'true';
+    grp.setAttribute('data-open', open ? 'false' : 'true');
+    btn.setAttribute('aria-expanded', open ? 'false' : 'true');
+  });
+});
+
+/* ---------- Innstillinger: brytere ---------- */
+document.querySelectorAll('[data-sw]').forEach(function (sw) {
+  function toggle() {
+    sw.setAttribute('aria-checked', sw.getAttribute('aria-checked') === 'true' ? 'false' : 'true');
+  }
+  sw.addEventListener('click', toggle);
+  sw.addEventListener('keydown', function (e) {
+    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); }
+  });
+});
+
+/* ---------- Talemodus: faser ---------- */
+var ICON_MIC = '<rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 10.5v1a7 7 0 0 0 14 0v-1"/><path d="M12 18.5V22"/>';
+var ICON_STOP = '<rect x="7" y="7" width="10" height="10" rx="2.6" fill="currentColor" stroke="none"/>';
+var ICON_RETRY = '<path d="M20 11.4A8 8 0 1 0 17.7 17"/><path d="M20 5v6h-6"/>';
+
+var PHASES = [
+  { id:'lytter', name:'Lytter', temp:'rav',
+    label:'Lytter …', detail:'Mikrofonen er på',
+    quote:'', cap:'… hva har vi egentlig til middag i dag?', caret:true,
+    queue:null, progress:null, mode:'listen', btnLabel:'Trykk for å avbryte' },
+
+  { id:'forstår', name:'Forstår', temp:'rav',
+    label:'Forstår …', detail:'Tolker det du sa',
+    quote:'«Hva har vi egentlig til middag i dag?»', cap:'Hva har vi egentlig til middag i dag?', caret:false, muted:true,
+    queue:null, progress:null, mode:'listen', btnLabel:'Trykk for å avbryte' },
+
+  { id:'hukommelse', name:'Hukommelse', temp:'fjord',
+    label:'Henter det jeg husker', detail:'3 minner fra denne uken',
+    quote:'«Hva har vi egentlig til middag i dag?»', cap:'', caret:false,
+    queue:null, progress:null, mode:'listen', btnLabel:'Trykk for å avbryte' },
+
+  { id:'tenker', name:'Tenker', temp:'fjord',
+    label:'Tenker …', detail:'Lokal modell · Borealis 1B',
+    quote:'«Hva har vi egentlig til middag i dag?»', cap:'', caret:false,
+    queue:null, progress:null, mode:'listen', btnLabel:'Trykk for å avbryte' },
+
+  { id:'søker', name:'Søker', temp:'fjord',
+    label:'Søker på nettet', detail:'Ett oppslag',
+    quote:'«Hva har vi egentlig til middag i dag?»', cap:'', caret:false,
+    queue:null, progress:null, mode:'listen', btnLabel:'Trykk for å avbryte' },
+
+  { id:'utfører', name:'Utfører', temp:'fjord',
+    label:'Utfører: legg til i handleliste', detail:'«Tacosaus»',
+    quote:'«Hva har vi egentlig til middag i dag?»', cap:'', caret:false,
+    queue:null, progress:null, mode:'listen', btnLabel:'Trykk for å avbryte' },
+
+  { id:'kø', name:'Venter i kø', temp:'noytral',
+    label:'Venter · plass 2 av 3', detail:'',
+    quote:'«Hva har vi egentlig til middag i dag?»', cap:'', caret:false,
+    queue:{ t:'Plass 2 av 3 i køen', s:'Starter når det forrige svaret er ferdig. Ingen fremdrift å vise — fordi det ikke er noen.' },
+    progress:null, mode:'listen', btnLabel:'Trykk for å avbryte' },
+
+  { id:'laster', name:'Laster modell', temp:'noytral',
+    label:'Laster modell', detail:'Borealis 1B · Q4_0',
+    quote:'', cap:'', caret:false,
+    queue:{ t:'Fremdrift', s:'Reell telling fra disken — ikke et anslag.' },
+    progress:{ left:'412 MB', right:'730 MB' }, mode:'listen', btnLabel:'Trykk for å avbryte' },
+
+  { id:'snakker', name:'Snakker', temp:'rav',
+    label:'Snakker', detail:'Nora · rolig',
+    quote:'«Hva har vi egentlig til middag i dag?»',
+    cap:'Du har rester av kylling, og det er en halv brokkoli igjen. Jeg kan sette opp en rask wok —', caret:true,
+    queue:null, progress:null, mode:'stop', btnLabel:'Trykk for å avbryte' },
+
+  { id:'offline', name:'Offline', temp:'noytral',
+    label:'Offline · bruker lokal modell', detail:'Ingen nett · alt skjer på telefonen',
+    quote:'«Hva har vi egentlig til middag i dag?»',
+    cap:'Jeg er uten nett nå, men jeg kan fortsatt svare. Jeg bruker den lokale modellen — den er litt tregere, men alt blir på telefonen.', caret:false,
+    queue:null, progress:null, mode:'listen', btnLabel:'Trykk for å snakke' },
+
+  { id:'feil', name:'Feil', temp:'leire',
+    label:'Fikk ikke svar', detail:'Tjenesten svarte ikke innen 8 sekunder',
+    quote:'«Hva har vi egentlig til middag i dag?»',
+    cap:'Jeg fikk ikke kontakt med tjenesten. Vi kan prøve igjen, eller jeg kan svare med den lokale modellen.', caret:false,
+    queue:null, progress:null, mode:'retry', btnLabel:'Trykk for å prøve igjen' },
+
+  { id:'avbrutt', name:'Avbrutt', temp:'noytral',
+    label:'Stoppet', detail:'Avbrutt av deg · 1,4 s inn i svaret',
+    quote:'«Hva har vi egentlig til middag i dag?»',
+    cap:'Du stoppet meg. Si fra når du vil at jeg fortsetter.', caret:false,
+    queue:null, progress:null, mode:'listen', btnLabel:'Trykk for å snakke igjen' }
+];
+
+var viz      = document.getElementById('v-viz');
+var phaseEl  = document.getElementById('v-phase');
+var detailEl = document.getElementById('v-detail');
+var quoteEl  = document.getElementById('v-quote');
+var capEl    = document.getElementById('v-cap');
+var queueEl  = document.getElementById('v-queue');
+var queueT   = document.getElementById('v-queue-t');
+var queueS   = document.getElementById('v-queue-s');
+var progEl   = document.getElementById('v-prog');
+var progL    = document.getElementById('v-prog-l');
+var progR    = document.getElementById('v-prog-r');
+var btn      = document.getElementById('v-btn');
+var btnIcon  = document.getElementById('v-icon');
+var btnLabel = document.getElementById('v-btnlabel');
+var chipsEl  = document.getElementById('v-chips');
+
+function setPhase(id) {
+  var p = null;
+  for (var i = 0; i < PHASES.length; i++) { if (PHASES[i].id === id) p = PHASES[i]; }
+  if (!p) return;
+
+  viz.setAttribute('data-phase', p.id);
+  viz.setAttribute('data-temp', p.temp);
+
+  phaseEl.textContent = p.label;
+  phaseEl.setAttribute('data-temp', p.temp);
+  detailEl.textContent = p.detail || '';
+  quoteEl.textContent = p.quote || '';
+
+  /* Captions: tekstlig speiling. Aldri animert bokstav for bokstav. */
+  capEl.textContent = p.cap || '';
+  if (p.caret) {
+    var c = document.createElement('span');
+    c.className = 'caret';
+    capEl.appendChild(c);
+  }
+  if (p.muted) { capEl.setAttribute('data-muted', ''); } else { capEl.removeAttribute('data-muted'); }
+
+  if (p.queue) {
+    queueEl.hidden = false;
+    queueT.textContent = p.queue.t;
+    queueS.textContent = p.queue.s;
+  } else {
+    queueEl.hidden = true;
+  }
+
+  if (p.progress) {
+    progEl.hidden = false;
+    progL.textContent = p.progress.left;
+    progR.textContent = p.progress.right;
+  } else {
+    progEl.hidden = true;
+  }
+
+  btn.setAttribute('data-mode', p.mode);
+  btnLabel.textContent = p.btnLabel;
+  if (p.mode === 'stop') {
+    btnIcon.innerHTML = ICON_STOP;
+    btnIcon.setAttribute('fill', 'none');
+    btnIcon.setAttribute('stroke', 'none');
+    btn.setAttribute('aria-label', 'Avbryt Nimay');
+  } else if (p.mode === 'retry') {
+    btnIcon.innerHTML = ICON_RETRY;
+    btnIcon.setAttribute('fill', 'none');
+    btnIcon.setAttribute('stroke', 'currentColor');
+    btn.setAttribute('aria-label', 'Prøv igjen');
+  } else {
+    btnIcon.innerHTML = ICON_MIC;
+    btnIcon.setAttribute('fill', 'none');
+    btnIcon.setAttribute('stroke', 'currentColor');
+    btn.setAttribute('aria-label', 'Trykk for å snakke');
+  }
+
+  chipsEl.querySelectorAll('button').forEach(function (b) {
+    b.setAttribute('aria-pressed', b.getAttribute('data-phase') === p.id ? 'true' : 'false');
+  });
+}
+
+/* Bygg demoknapper */
+PHASES.forEach(function (p) {
+  var b = document.createElement('button');
+  b.type = 'button';
+  b.textContent = p.name;
+  b.setAttribute('data-phase', p.id);
+  b.setAttribute('aria-pressed', 'false');
+  b.addEventListener('click', function () { setPhase(p.id); });
+  chipsEl.appendChild(b);
+});
+
+setPhase('lytter');
+
+/* Dyp lenke: åpne mockups.html#tenker for å se en bestemt fase med en gang.
+   ASCII-aliaser (ko, forstar, soker, utforer) gjør lenken enklere å skrive. */
+(function () {
+  var alias = { ko:'kø', forstar:'forstår', soker:'søker', utforer:'utfører', avbryt:'avbrutt' };
+  var raw = (location.hash || '').replace('#', '');
+  var h;
+  try { h = decodeURIComponent(raw); } catch (e) { h = raw; }
+  h = alias[h] || h;
+  if (!h) return;
+  for (var i = 0; i < PHASES.length; i++) {
+    if (PHASES[i].id === h) { setPhase(h); return; }
+  }
+})();
+
+/* Taleknappen i mockupen hopper til neste pedagogiske tilstand,
+   slik at avbrytelse kan demonstreres uten lyd. */
+btn.addEventListener('click', function () {
+  var cur = viz.getAttribute('data-phase');
+  if (cur === 'snakker') { setPhase('avbrutt'); }
+  else if (cur === 'feil') { setPhase('tenker'); }
+  else { setPhase(viz.getAttribute('data-phase') === 'lytter' ? 'snakker' : 'lytter'); }
+});
+</script>
+</body>
+</html>

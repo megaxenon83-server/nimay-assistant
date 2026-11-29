@@ -1,0 +1,144 @@
+package no.nimay.app.data
+
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import org.json.JSONArray
+import org.json.JSONObject
+import java.util.concurrent.TimeUnit
+
+/**
+ * Tynn HTTP-klient mot Voice Studio (fase 2-API-et).
+ *
+ * API-et krever Bearer-token fra /api/login. Basen er 10.0.2.2 sett fra
+ * emulatoren, fordi 127.0.0.1 der peker på emulatoren selv.
+ */
+class HttpNimayRepository(
+    private val baseUrl: String,
+    private val client: OkHttpClient = defaultClient(),
+) : NimayRepository {
+
+    companion object {
+        fun defaultClient(): OkHttpClient = OkHttpClient.Builder()
+            .connectTimeout(10, TimeUnit.SECONDS)
+            // TTS kan ta tid på en kald modell; dette er ikke en fremdriftsindikator.
+            .readTimeout(180, TimeUnit.SECONDS)
+            .writeTimeout(30, TimeUnit.SECONDS)
+            .build()
+    }
+
+    @Volatile
+    var token: String? = null
+
+    override suspend fun login(name: String, pin: String): LoginResult =
+        withContext(Dispatchers.IO) {
+            try {
+                val payload = JSONObject().put("navn", name).put("pin", pin).toString()
+                val request = Request.Builder()
+                    .url("$baseUrl/api/login")
+                    .post(payload.toRequestBody("application/json".toMediaType()))
+                    .build()
+                client.newCall(request).execute().use { response ->
+                    val body = response.body?.string().orEmpty()
+                    if (!response.isSuccessful) {
+                        LoginResult.Failure("Innlogging avvist (HTTP ${response.code}). Sjekk navn og PIN.")
+                    } else {
+                        val json = JSONObject(body)
+                        val newToken = json.optString("token")
+                        if (newToken.isBlank()) {
+                            LoginResult.Failure("Svaret manglet token.")
+                        } else {
+                            token = newToken
+                            LoginResult.Success(
+                                token = newToken,
+                                name = json.optString("navn", name),
+                                role = json.optString("rolle", "member"),
+                            )
+                        }
+                    }
+                }
+            } catch (t: Throwable) {
+                LoginResult.Failure(t.message ?: t::class.java.simpleName)
+            }
+        }
+
+    override suspend fun health(): HealthStatus = withContext(Dispatchers.IO) {
+        try {
+            val request = Request.Builder().url("$baseUrl/api/health").get().build()
+            client.newCall(request).execute().use { response ->
+                val body = response.body?.string().orEmpty()
+                if (!response.isSuccessful) {
+                    return@withContext HealthStatus(false, null, "HTTP ${response.code}")
+                }
+                val json = JSONObject(body)
+                HealthStatus(
+                    reachable = true,
+                    modelLoaded = if (json.has("modell_lastet")) json.optBoolean("modell_lastet") else null,
+                    message = body,
+                )
+            }
+        } catch (t: Throwable) {
+            HealthStatus(false, null, t.message ?: t::class.java.simpleName)
+        }
+    }
+
+    override suspend fun voices(): List<Voice> = withContext(Dispatchers.IO) {
+        val request = authed(Request.Builder().url("$baseUrl/api/voices").get()).build()
+        client.newCall(request).execute().use { response ->
+            val body = response.body?.string().orEmpty()
+            if (!response.isSuccessful) return@withContext emptyList()
+            val array: JSONArray = JSONArray(body)
+            buildList {
+                for (i in 0 until array.length()) {
+                    val o = array.optJSONObject(i) ?: continue
+                    add(
+                        Voice(
+                            id = o.optString("id"),
+                            name = o.optString("navn"),
+                            description = o.optString("beskrivelse"),
+                            builtIn = o.optBoolean("innebygd"),
+                        )
+                    )
+                }
+            }
+        }
+    }
+
+    override suspend fun speak(text: String, voiceId: String): SpeakResult =
+        withContext(Dispatchers.IO) {
+            try {
+                val payload = JSONObject()
+                    .put("text", text)
+                    .put("voice_id", voiceId)
+                    .toString()
+                val request = authed(
+                    Request.Builder()
+                        .url("$baseUrl/api/speak")
+                        .post(payload.toRequestBody("application/json".toMediaType()))
+                ).build()
+                client.newCall(request).execute().use { response ->
+                    val bytes = response.body?.bytes() ?: ByteArray(0)
+                    if (!response.isSuccessful) {
+                        val detail = String(bytes).take(240)
+                        SpeakResult.Failure(
+                            if (response.code == 401) {
+                                "Ikke innlogget på Voice Studio. Logg inn i Innstillinger → Avansert."
+                            } else {
+                                "Voice Studio svarte HTTP ${response.code} · $detail"
+                            }
+                        )
+                    } else {
+                        SpeakResult.Audio(bytes, response.header("X-Nimay-Meta"))
+                    }
+                }
+            } catch (t: Throwable) {
+                SpeakResult.Failure(t.message ?: t::class.java.simpleName, t)
+            }
+        }
+
+    private fun authed(builder: Request.Builder): Request.Builder =
+        token?.let { builder.header("Authorization", "Bearer $it") } ?: builder
+}

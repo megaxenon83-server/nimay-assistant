@@ -1,0 +1,131 @@
+{
+  "oppsummering": {
+    "modell": "NbAiLab/nb-whisper-large",
+    "n": 15,
+    "wer_snitt": 0.0723,
+    "cer_snitt": 0.0554,
+    "lastetid_s": 12.3
+  },
+  "rader": [
+    {
+      "id": "no01_hverdag",
+      "ref": "Hei! Så bra at du ringte. Jeg har akkurat satt på kaffen, og det er helt stille i huset. Hva har du lyst til å gjøre i dag?",
+      "hyp": "Hei. Så bra at du ringte. Jeg har akkurat satt på kaffen, og det er helt stille i huset. Hva har du lyst til å gjøre i dag?",
+      "wer": 0.0,
+      "cer": 0.0,
+      "asr_s": 2.94
+    },
+    {
+      "id": "no02_latter",
+      "ref": "Haha, nei, det der hadde jeg virkelig ikke forventet! Du er helt umulig noen ganger.",
+      "hyp": "Ha-ha, nei, det der hadde jeg virkelig ikke forventet, du er helt umulig noen ganger.",
+      "wer": 0.1333,
+      "cer": 0.0,
+      "asr_s": 1.54
+    },
+    {
+      "id": "no03_humor",
+      "ref": "Så du at du skulle rydde hele garasjen i dag? Lykke til. Jeg gir deg tre kvarter før du står der med en skrutrekker og lurer på hvorfor du begynte.",
+      "hyp": "Så du at du skulle rydde hele garasjen i dag? Lykke til. Jeg gir deg tre kvarter før du står der med en skrutrekker og lurer på hvorfor du begynte.",
+      "wer": 0.0,
+      "cer": 0.0,
+      "asr_s": 2.37
+    },
+    {
+      "id": "no04_overraskelse",
+      "ref": "Oi! Klarte du faktisk å få hele greia til å kjøre på Arc B580? Det var jo skikkelig kult.",
+      "hyp": "Oi, klarte du faktisk å få hele greia til å kjøre på Arkebi, Hamdrosse? Det var jo skikkelig kult.",
+      "wer": 0.1053,
+      "cer": 0.1765,
+      "asr_s": 1.83
+    },
+    {
+      "id": "no05_entusiasme",
+      "ref": "Ja! Nå er den endelig ferdig! Vi har jobbet med dette i tre uker, og alt fungerer på første forsøk. Det er helt fantastisk!",
+      "hyp": "Ja, nå er den endelig ferdig. Vi har jobbet med nettet i tre uker og alt fungerer på første forsøk. Det er helt fantastisk.",
+      "wer": 0.0417,
+      "cer": 0.0211,
+      "asr_s": 1.98
+    },
+    {
+      "id": "no06_rolig",
+      "ref": "Du, jeg så at du ikke fikk sovet i natt. Det er helt greit å ta det litt med ro i dag. Du trenger ikke gjøre alt samtidig.",
+      "hyp": "Du, jeg så at du ikke fikk sovet i natt. Det er helt greit å ta det litt med ro i dag, du trenger ikke gjøre alt samtidig.",
+      "wer": 0.0,
+      "cer": 0.0,
+      "asr_s": 2.06
+    },
+    {
+      "id": "no07_alvorlig",
+      "ref": "Jeg må si dette tydelig: sikkerhetskopien av bildet feilet i natt, og den siste gode kopien er fra forrige søndag. Vi bør ordne det før vi gjør noe annet.",
+      "hyp": "Hjemmesider etter tydelig, sikkerhetskopien av bildet feilet i natt, og den siste gode kopien er fra forrige søndag, vi bør ordne det før vi gjør noe annet.",
+      "wer": 0.1379,
+      "cer": 0.0492,
+      "asr_s": 2.86
+    },
+    {
+      "id": "no08_teknisk",
+      "ref": "Problemet var at modellen ble lastet inn i halv presisjon, men vektene var i hel presisjon. Da tok den dobbelt så mye minne og falt tilbake til prosessoren etter noen sekunder.",
+      "hyp": "Problemet var at modellen ble lastet inn i halv presisjon, men vektene var i hel presisjon. Da tok den dobbelt så mye minne og falt tilbake til prosessoren etter noen sekunder.",
+      "wer": 0.0,
+      "cer": 0.0,
+      "asr_s": 2.58
+    },
+    {
+      "id": "no09_navn",
+      "ref": "På torsdag skal Nikolai til Kjelsås, og May Britt kommer innom fra Asker etter jobb. Vi må innom Ski også, for å hente pakken.",
+      "hyp": "På torsdag skal Nikolai til Kjelsås og May-Britt kommer innom fra Asker etter jobb, vi må innom Ski også for å hente pakken.",
+      "wer": 0.0,
+      "cer": 0.0,
+      "asr_s": 2.2
+    },
+    {
+      "id": "no10_blandet",
+      "ref": "Jeg kjørte en benchmark med llama.cpp over Vulkan, og fikk omtrent atten tokens per sekund. Men KV-cachen spiste opp skjermkortminnet, så jeg måtte senke context length til fire tusen.",
+      "hyp": "Jeg kjørte en benchmark med Lama Sepoliver Khan og fikk omtrent 18 tokens per sekund, men KWK-en spiste opp skjermkortminnet, så jeg måtte senke kontekst lengt til 4000.",
+      "wer": 0.3548,
+      "cer": 0.2133,
+      "asr_s": 2.9
+    },
+    {
+      "id": "no11_avbrytelse",
+      "ref": "Vent litt, mente du at du skulle handle før du dro hjem, eller etterpå?",
+      "hyp": "Vent litt, mente du at du skulle handle før du dro hjem eller etterpå?",
+      "wer": 0.0,
+      "cer": 0.0,
+      "asr_s": 1.21
+    },
+    {
+      "id": "no12_lang",
+      "ref": "Her er planen for kvelden. Først tar vi oppvasken, så lager vi middag sammen. Etter det setter vi oss ned og ser gjennom kalenderen for neste uke. Du har tre avtaler på tirsdag, og jeg tror det er lurt å flytte den ene til onsdag, så blir det litt luft mellom slagene. Så kan vi heller ta en tidlig kveld, for du sa selv at du var sliten.",
+      "hyp": "Jeg har planen for kvelden. Først tar vi oppvasken, så lager vi middag sammen. Etter det setter vi oss ned og ser gjennom kalenderen for neste uke. Du har tre avtaler på tirsdag, og jeg tror det er lurt å flytte den ene til onsdag, så blir det litt luft mellom slagene. Så kan vi heller ta en tidlig kveld, for du sa selv at du var sliten.",
+      "wer": 0.0294,
+      "cer": 0.0153,
+      "asr_s": 5.31
+    },
+    {
+      "id": "no13_uttale",
+      "ref": "Kjell kjøpte skjorte og sju kilo sjokolade i Skien. Han sa: jeg skjønner ikke hvorfor skjermen skurrer når jeg skrur den av og på.",
+      "hyp": "Kjell kjøpte tjukt og sju kilo sjokolade i Skien, han sa jeg skjønner ikke hvorfor skjermen skurrer når jeg skrur den av og på.",
+      "wer": 0.0417,
+      "cer": 0.0481,
+      "asr_s": 2.47
+    },
+    {
+      "id": "no14_tall",
+      "ref": "Møtet er fredag 12. desember klokka 14.30. Det koster 1 249 kroner, og du får 15 prosent rabatt hvis du bestiller før 3. november.",
+      "hyp": "Møtet er fredagstall i desember klokka 14.30. Det koster 1 200 inntektskroner, og du får 15 % rabatt hvis du bestiller før 3.11.",
+      "wer": 0.24,
+      "cer": 0.3069,
+      "asr_s": 2.52
+    },
+    {
+      "id": "no15_sporsmal",
+      "ref": "Har du husket å ta med deg handleposen? Og vet du om butikken er åpen nå, eller stenger den om ti minutter?",
+      "hyp": "Har du husket å ta med deg handleposen, og vet du om butikken er åpen nå eller stenger den om ti minutter?",
+      "wer": 0.0,
+      "cer": 0.0,
+      "asr_s": 1.62
+    }
+  ]
+}

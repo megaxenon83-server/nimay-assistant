@@ -1,0 +1,58 @@
+# --- Python-miljøer og cache ---
+envs/
+.cache/
+__pycache__/
+*.pyc
+.pytest_cache/
+.stage/
+
+# --- Nedlastede verktøy (JDK, Gradle, SDK) ---
+.tools/
+dist/
+
+# --- Modeller og vekter (lastes ned ved oppstart) ---
+models/
+*.gguf
+*.safetensors
+*.onnx
+
+# --- Hemmeligheter: skal aldri i git ---
+demo/api/token.txt
+voices/auth.json
+voices/pairing.json
+voices/*/reference.wav
+voices/*/verify.wav
+tools/hosts.json
+
+# --- Lokale logger og opptak ---
+log/
+*.log
+demo/live*/
+demo/out*/
+
+# --- Lydprøver: store WAV-filer holdes utenfor git, lastes som release-vedlegg ---
+samples/**/*.wav
+demo/**/*.wav
+
+# --- Android-bygg ---
+android/.gradle/
+android/.kotlin/
+android/build/
+android/app/build/
+android/local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# --- Redaktør og OS ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# --- Tokens fra tester ---
+demo/pairing/device-token.txt
+demo/api/
+voices/profiles.json
+voices/pair.png

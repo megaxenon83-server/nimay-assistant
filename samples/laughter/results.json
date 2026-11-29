@@ -1,0 +1,46 @@
+[
+  {
+    "variant": "01_plain",
+    "beskrivelse": "(A warm Norwegian woman in her thirties, friendly and calm, speaking natural Norwegian bokmål)",
+    "tekst": "Haha, nei, det der hadde jeg virkelig ikke forventet!",
+    "varighet_s": 3.52,
+    "energipuff": 2,
+    "puff_per_s": 0.57,
+    "dynamikk_db": 45.9,
+    "gen_s": 12.59,
+    "rtf": 3.578
+  },
+  {
+    "variant": "02_beskrivelse",
+    "beskrivelse": "(A warm Norwegian woman in her thirties, laughing warmly, genuinely amused, speaking natural Norwegian bokmål)",
+    "tekst": "Nei, det der hadde jeg virkelig ikke forventet!",
+    "varighet_s": 2.24,
+    "energipuff": 0,
+    "puff_per_s": 0.0,
+    "dynamikk_db": 28.3,
+    "gen_s": 2.85,
+    "rtf": 1.271
+  },
+  {
+    "variant": "03_instruks",
+    "beskrivelse": "(A warm Norwegian woman in her thirties, friendly, speaking natural Norwegian bokmål)",
+    "tekst": "(laughing softly) Haha, nei, det der hadde jeg virkelig ikke forventet!",
+    "varighet_s": 3.04,
+    "energipuff": 6,
+    "puff_per_s": 1.97,
+    "dynamikk_db": 37.7,
+    "gen_s": 3.07,
+    "rtf": 1.01
+  },
+  {
+    "variant": "04_lang",
+    "beskrivelse": "(A warm Norwegian woman in her thirties, laughing out loud, playful, speaking natural Norwegian bokmål)",
+    "tekst": "Hahaha! Nei, nei, nei. Det der var helt utrolig. Jeg klarer ikke a slutte a le.",
+    "varighet_s": 11.06,
+    "energipuff": 12,
+    "puff_per_s": 1.08,
+    "dynamikk_db": 41.7,
+    "gen_s": 13.92,
+    "rtf": 1.259
+  }
+]

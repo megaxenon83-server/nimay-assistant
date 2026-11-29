@@ -1,0 +1,228 @@
+{
+  "modell": "openbmb/VoxCPM2",
+  "device": "xpu",
+  "torch": "2.15.0+xpu",
+  "gpu": null,
+  "sample_rate": 48000,
+  "cfg_value": 2.0,
+  "inference_timesteps": 10,
+  "lastetid_s": 48.217,
+  "vram_etter_last_gb": 5.493,
+  "setninger": [
+    {
+      "id": "no01_hverdag",
+      "scenario": "1 hverdagssamtale",
+      "tekst": "Hei! Så bra at du ringte. Jeg har akkurat satt på kaffen, og det er helt stille i huset. Hva har du lyst til å gjøre i dag?",
+      "fil": "samples\\voxcpm2-b580\\no01_hverdag.wav",
+      "gen_s": 11.96,
+      "audio_s": 8.32,
+      "rtf": 1.437,
+      "rms": 0.0876,
+      "peak_gb": 5.8,
+      "ram_mb": 2905.8
+    },
+    {
+      "id": "no02_latter",
+      "scenario": "2 latter",
+      "tekst": "Haha, nei, det der hadde jeg virkelig ikke forventet! Du er helt umulig noen ganger.",
+      "fil": "samples\\voxcpm2-b580\\no02_latter.wav",
+      "gen_s": 5.135,
+      "audio_s": 3.2,
+      "rtf": 1.605,
+      "rms": 0.0653,
+      "peak_gb": 5.632,
+      "ram_mb": 2892.6
+    },
+    {
+      "id": "no03_humor",
+      "scenario": "3 humor",
+      "tekst": "Så du at du skulle rydde hele garasjen i dag? Lykke til. Jeg gir deg tre kvarter før du står der med en skrutrekker og lurer på hvorfor du begynte.",
+      "fil": "samples\\voxcpm2-b580\\no03_humor.wav",
+      "gen_s": 10.191,
+      "audio_s": 7.04,
+      "rtf": 1.448,
+      "rms": 0.0109,
+      "peak_gb": 5.754,
+      "ram_mb": 2893.6
+    },
+    {
+      "id": "no04_overraskelse",
+      "scenario": "4 overraskelse",
+      "tekst": "Oi! Klarte du faktisk å få hele greia til å kjøre på Arc B580? Det var jo skikkelig kult.",
+      "fil": "samples\\voxcpm2-b580\\no04_overraskelse.wav",
+      "gen_s": 8.525,
+      "audio_s": 5.76,
+      "rtf": 1.48,
+      "rms": 0.1136,
+      "peak_gb": 5.706,
+      "ram_mb": 2899.7
+    },
+    {
+      "id": "no05_entusiasme",
+      "scenario": "5 entusiasme",
+      "tekst": "Ja! Nå er den endelig ferdig! Vi har jobbet med dette i tre uker, og alt fungerer på første forsøk. Det er helt fantastisk!",
+      "fil": "samples\\voxcpm2-b580\\no05_entusiasme.wav",
+      "gen_s": 10.484,
+      "audio_s": 7.2,
+      "rtf": 1.456,
+      "rms": 0.0843,
+      "peak_gb": 5.759,
+      "ram_mb": 2877.7
+    },
+    {
+      "id": "no06_rolig",
+      "scenario": "6 rolig/omsorgsfull",
+      "tekst": "Du, jeg så at du ikke fikk sovet i natt. Det er helt greit å ta det litt med ro i dag. Du trenger ikke gjøre alt samtidig.",
+      "fil": "samples\\voxcpm2-b580\\no06_rolig.wav",
+      "gen_s": 7.977,
+      "audio_s": 5.28,
+      "rtf": 1.511,
+      "rms": 0.0764,
+      "peak_gb": 5.688,
+      "ram_mb": 2883.0
+    },
+    {
+      "id": "no07_alvorlig",
+      "scenario": "7 alvorlig",
+      "tekst": "Jeg må si dette tydelig: sikkerhetskopien av bildet feilet i natt, og den siste gode kopien er fra forrige søndag. Vi bør ordne det før vi gjør noe annet.",
+      "fil": "samples\\voxcpm2-b580\\no07_alvorlig.wav",
+      "gen_s": 15.007,
+      "audio_s": 9.6,
+      "rtf": 1.563,
+      "rms": 0.0505,
+      "peak_gb": 5.847,
+      "ram_mb": 2964.3
+    },
+    {
+      "id": "no08_teknisk",
+      "scenario": "8 teknisk forklaring",
+      "tekst": "Problemet var at modellen ble lastet inn i halv presisjon, men vektene var i hel presisjon. Da tok den dobbelt så mye minne og falt tilbake til prosessoren etter noen sekunder.",
+      "fil": "samples\\voxcpm2-b580\\no08_teknisk.wav",
+      "gen_s": 16.494,
+      "audio_s": 11.84,
+      "rtf": 1.393,
+      "rms": 0.0693,
+      "peak_gb": 5.931,
+      "ram_mb": 2966.6
+    },
+    {
+      "id": "no09_navn",
+      "scenario": "9 navn og steder",
+      "tekst": "På torsdag skal Nikolai til Kjelsås, og May Britt kommer innom fra Asker etter jobb. Vi må innom Ski også, for å hente pakken.",
+      "fil": "samples\\voxcpm2-b580\\no09_navn.wav",
+      "gen_s": 11.66,
+      "audio_s": 8.16,
+      "rtf": 1.429,
+      "rms": 0.1037,
+      "peak_gb": 5.794,
+      "ram_mb": 2965.5
+    },
+    {
+      "id": "no10_blandet",
+      "scenario": "10 norsk+engelsk teknisk",
+      "tekst": "Jeg kjørte en benchmark med llama.cpp over Vulkan, og fikk omtrent atten tokens per sekund. Men KV-cachen spiste opp skjermkortminnet, så jeg måtte senke context length til fire tusen.",
+      "fil": "samples\\voxcpm2-b580\\no10_blandet.wav",
+      "gen_s": 16.212,
+      "audio_s": 11.68,
+      "rtf": 1.388,
+      "rms": 0.0779,
+      "peak_gb": 5.924,
+      "ram_mb": 2970.0
+    },
+    {
+      "id": "no11_avbrytelse",
+      "scenario": "11 avbrytelse/kort replikk",
+      "tekst": "Vent litt, mente du at du skulle handle før du dro hjem, eller etterpå?",
+      "fil": "samples\\voxcpm2-b580\\no11_avbrytelse.wav",
+      "gen_s": 6.677,
+      "audio_s": 3.52,
+      "rtf": 1.897,
+      "rms": 0.0805,
+      "peak_gb": 5.632,
+      "ram_mb": 3002.2
+    },
+    {
+      "id": "no12_lang",
+      "scenario": "12 lengre sammenhengende",
+      "tekst": "Her er planen for kvelden. Først tar vi oppvasken, så lager vi middag sammen. Etter det setter vi oss ned og ser gjennom kalenderen for neste uke. Du har tre avtaler på tirsdag, og jeg tror det er lurt å flytte den ene til onsdag, så blir det litt luft mellom slagene. Så kan vi heller ta en tidlig kveld, for du sa selv at du var sliten.",
+      "fil": "samples\\voxcpm2-b580\\no12_lang.wav",
+      "gen_s": 28.48,
+      "audio_s": 20.8,
+      "rtf": 1.369,
+      "rms": 0.0812,
+      "peak_gb": 6.26,
+      "ram_mb": 3007.3
+    },
+    {
+      "id": "no13_uttale",
+      "scenario": "13 uttale-feller",
+      "tekst": "Kjell kjøpte skjorte og sju kilo sjokolade i Skien. Han sa: jeg skjønner ikke hvorfor skjermen skurrer når jeg skrur den av og på.",
+      "fil": "samples\\voxcpm2-b580\\no13_uttale.wav",
+      "gen_s": 11.42,
+      "audio_s": 7.84,
+      "rtf": 1.457,
+      "rms": 0.0835,
+      "peak_gb": 5.782,
+      "ram_mb": 3008.8
+    },
+    {
+      "id": "no14_tall",
+      "scenario": "14 tall, dato, klokke, pris",
+      "tekst": "Møtet er fredag 12. desember klokka 14.30. Det koster 1 249 kroner, og du får 15 prosent rabatt hvis du bestiller før 3. november.",
+      "fil": "samples\\voxcpm2-b580\\no14_tall.wav",
+      "gen_s": 15.646,
+      "audio_s": 11.04,
+      "rtf": 1.417,
+      "rms": 0.0905,
+      "peak_gb": 5.901,
+      "ram_mb": 3005.2
+    },
+    {
+      "id": "no15_sporsmal",
+      "scenario": "15 spørsmål med intonasjon",
+      "tekst": "Har du husket å ta med deg handleposen? Og vet du om butikken er åpen nå, eller stenger den om ti minutter?",
+      "fil": "samples\\voxcpm2-b580\\no15_sporsmal.wav",
+      "gen_s": 5.899,
+      "audio_s": 3.68,
+      "rtf": 1.603,
+      "rms": 0.0638,
+      "peak_gb": 5.633,
+      "ram_mb": 3006.0
+    }
+  ],
+  "oppvarming_s": 3.828,
+  "streaming": [
+    {
+      "id": "no01_hverdag",
+      "ttfa_s": 1.026,
+      "total_s": 13.008,
+      "audio_s": 8.64,
+      "rtf": 1.506,
+      "peak_gb": 5.649
+    },
+    {
+      "id": "no02_latter",
+      "ttfa_s": 0.242,
+      "total_s": 7.239,
+      "audio_s": 5.12,
+      "rtf": 1.414,
+      "peak_gb": 5.648
+    },
+    {
+      "id": "no03_humor",
+      "ttfa_s": 0.24,
+      "total_s": 9.76,
+      "audio_s": 6.88,
+      "rtf": 1.419,
+      "peak_gb": 5.65
+    }
+  ],
+  "oppsummering": {
+    "n": 15,
+    "gen_median_s": 11.42,
+    "gen_p95_s": 16.494,
+    "gen_max_s": 28.48,
+    "rtf_median": 1.456,
+    "peak_gb_max": 6.26
+  }
+}

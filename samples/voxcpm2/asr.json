@@ -1,0 +1,115 @@
+{
+  "oppsummering": {
+    "modell": "NbAiLab/nb-whisper-large",
+    "n": 13,
+    "wer_snitt": 0.1658,
+    "cer_snitt": 0.149,
+    "lastetid_s": 16.92
+  },
+  "rader": [
+    {
+      "id": "no01_hverdag",
+      "ref": "Hei! Så bra at du ringte. Jeg har akkurat satt på kaffen, og det er helt stille i huset. Hva har du lyst til å gjøre i dag?",
+      "hyp": "Hei! Så bra at du ringte. Jeg har akkurat satt på kaffen, og det er helt stille i huset. Hva har du lyst til å gjøre i dag?",
+      "wer": 0.0,
+      "cer": 0.0,
+      "asr_s": 3.34
+    },
+    {
+      "id": "no02_latter",
+      "ref": "Haha, nei, det der hadde jeg virkelig ikke forventet! Du er helt umulig noen ganger.",
+      "hyp": "Det der hadde jeg virkelig ikke forventet. Du er helt umulig noen ganger.",
+      "wer": 0.1333,
+      "cer": 0.1061,
+      "asr_s": 1.16
+    },
+    {
+      "id": "no03_humor",
+      "ref": "Så du at du skulle rydde hele garasjen i dag? Lykke til. Jeg gir deg tre kvarter før du står der med en skrutrekker og lurer på hvorfor du begynte.",
+      "hyp": "Så du at du skulle rydde hele garasjen i dag, lykke til? Jeg gir deg tre kvarter før du står der med en skrutrekker og lurer på hvorfor du begynte.",
+      "wer": 0.0,
+      "cer": 0.0,
+      "asr_s": 2.89
+    },
+    {
+      "id": "no04_overraskelse",
+      "ref": "Oi! Klarte du faktisk å få hele greia til å kjøre på Arc B580? Det var jo skikkelig kult.",
+      "hyp": "Å få hele greia til å kjøre på ARKB-85. Det var skikkelig kult.",
+      "wer": 0.3684,
+      "cer": 0.3235,
+      "asr_s": 2.03
+    },
+    {
+      "id": "no05_entusiasme",
+      "ref": "Ja! Nå er den endelig ferdig! Vi har jobbet med dette i tre uker, og alt fungerer på første forsøk. Det er helt fantastisk!",
+      "hyp": "Nå er den endelig ferdig. Vi har jobbet med dette i tre uker, og alt fungerer på første forsøk.",
+      "wer": 0.2083,
+      "cer": 0.2211,
+      "asr_s": 4.17
+    },
+    {
+      "id": "no06_rolig",
+      "ref": "Du, jeg så at du ikke fikk sovet i natt. Det er helt greit å ta det litt med ro i dag. Du trenger ikke gjøre alt samtidig.",
+      "hyp": "Jeg så at du ikke fikk sovet i natt. Det er helt greit å ta det litt med ro i dag.",
+      "wer": 0.25,
+      "cer": 0.3407,
+      "asr_s": 2.77
+    },
+    {
+      "id": "no07_alvorlig",
+      "ref": "Jeg må si dette tydelig: sikkerhetskopien av bildet feilet i natt, og den siste gode kopien er fra forrige søndag. Vi bør ordne det før vi gjør noe annet.",
+      "hyp": "Sikkerhetskopien av bildet feillatt i natt, og den siste gode kopien er fra forrige søndag. Vi bør ordne det før vi gjør noe annet.",
+      "wer": 0.2069,
+      "cer": 0.1803,
+      "asr_s": 4.49
+    },
+    {
+      "id": "no08_teknisk",
+      "ref": "Problemet var at modellen ble lastet inn i halv presisjon, men vektene var i hel presisjon. Da tok den dobbelt så mye minne og falt tilbake til prosessoren etter noen sekunder.",
+      "hyp": "Modellene ble lasta inn i halv presisjon, men vektene var i hel presisjon. Da tok den dobbelt så mye minne jeg falt tilbake til prosessoren.",
+      "wer": 0.2903,
+      "cer": 0.2517,
+      "asr_s": 3.33
+    },
+    {
+      "id": "no09_navn",
+      "ref": "På torsdag skal Nikolai til Kjelsås, og May Britt kommer innom fra Asker etter jobb. Vi må innom Ski også, for å hente pakken.",
+      "hyp": "På torsdag skal Nikolai til Kjelsås, og May-Britt kommer innom fra Asker etter jobb. Vi må innom Ski også, for å hente pakken.",
+      "wer": 0.0,
+      "cer": 0.0,
+      "asr_s": 3.18
+    },
+    {
+      "id": "no10_blandet",
+      "ref": "Jeg kjørte en benchmark med llama.cpp over Vulkan, og fikk omtrent atten tokens per sekund. Men KV-cachen spiste opp skjermkortminnet, så jeg måtte senke context length til fire tusen.",
+      "hyp": "Jeg kjørte en benchmark med lama.cp over vulkan og fikk omtrent 18 tokens per sekund. Men KV-catchen spiste opp skjermkortene mine, så jeg måtte senke Context Length til 4000.",
+      "wer": 0.2581,
+      "cer": 0.1467,
+      "asr_s": 4.53
+    },
+    {
+      "id": "no11_avbrytelse",
+      "ref": "Vent litt, mente du at du skulle handle før du dro hjem, eller etterpå?",
+      "hyp": "Mente du at du skulle handle før eller etterpå?",
+      "wer": 0.3571,
+      "cer": 0.3091,
+      "asr_s": 1.35
+    },
+    {
+      "id": "no12_lang",
+      "ref": "Her er planen for kvelden. Først tar vi oppvasken, så lager vi middag sammen. Etter det setter vi oss ned og ser gjennom kalenderen for neste uke. Du har tre avtaler på tirsdag, og jeg tror det er lurt å flytte den ene til onsdag, så blir det litt luft mellom slagene. Så kan vi heller ta en tidlig kveld, for du sa selv at du var sliten.",
+      "hyp": "Her er planen for kvelden. Først tar vi oppvasken, så lager vi middag sammen. Etter det setter vi oss ned og ser gjennom kalenderen for neste uke. Du har tre avtaler på tirsdag, og jeg tror det er lurt å flytte den ene til onsdag, så blir det litt luft mellom slagene. Så kan vi heller ta en tidlig kveld, for du sa selv at du var sliten.",
+      "wer": 0.0,
+      "cer": 0.0,
+      "asr_s": 8.29
+    },
+    {
+      "id": "no13_uttale",
+      "ref": "Kjell kjøpte skjorte og sju kilo sjokolade i Skien. Han sa: jeg skjønner ikke hvorfor skjermen skurrer når jeg skrur den av og på.",
+      "hyp": "Hal kjøpte skjorte og sju kilo sjokolade i skjeen, han sa, jeg skjønner ikke hvorfor skjermen skurrer når jeg skrur den av og på.",
+      "wer": 0.0833,
+      "cer": 0.0577,
+      "asr_s": 2.98
+    }
+  ]
+}

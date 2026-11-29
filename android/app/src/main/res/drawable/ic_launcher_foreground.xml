@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nimay-merke: en rolig ring med en amplitude-ring inni. Strek, ikke fyll. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M54,26a28,28 0 1,0 0,56a28,28 0 1,0 0,-56"
+        android:strokeColor="#D9A566"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M43,54h2M50,46v16M57,50v8M64,54h2"
+        android:strokeColor="#D9A566"
+        android:strokeWidth="3"
+        android:strokeLineCap="round" />
+</vector>

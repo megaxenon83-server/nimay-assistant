@@ -1,0 +1,39 @@
+[
+  {
+    "model": "gemma4-12b-uncensored:12gb",
+    "rows": [
+      {
+        "prompt": "samtale",
+        "ttft_s": 8.312,
+        "total_s": 8.886,
+        "tokens": 351,
+        "tok_per_s": 42.2,
+        "svar": "Hvordan med en enkel pasta med pesto? Det går veldig raskt å lage og krever lite forberedelse."
+      },
+      {
+        "prompt": "verktoy",
+        "ttft_s": 12.742,
+        "total_s": 13.777,
+        "tokens": 566,
+        "tok_per_s": 42.0,
+        "svar": "**lag_handleliste(varer=[\"melk\", \"brød\", \"kaffe\"])**\n\nDen er gjort! Jeg har lagt til melk, brød og kaffe på listen din."
+      },
+      {
+        "prompt": "resonnement",
+        "ttft_s": 7.659,
+        "total_s": 8.04,
+        "tokens": 322,
+        "tok_per_s": 42.0,
+        "svar": "Du bør dra hjemmefra kl. 13.20."
+      },
+      {
+        "prompt": "norsk",
+        "ttft_s": 9.626,
+        "total_s": 10.269,
+        "tokens": 422,
+        "tok_per_s": 42.2,
+        "svar": "«Å ligge» beskriver en tilstand, mens «å legge seg» beskriver en aktiv handling eller bevegelse."
+      }
+    ]
+  }
+]

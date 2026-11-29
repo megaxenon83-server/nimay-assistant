@@ -1,0 +1,23 @@
+{
+  "s1-seed2": {
+    "text": "Hei! Jeg heter Nimay, og jeg snakker norsk. Nå skal vi se om dette fungerer.",
+    "voice": "default_853b30a7338f306e",
+    "extra": {
+      "seed": 2
+    }
+  },
+  "s1-seed3": {
+    "text": "Hei! Jeg heter Nimay, og jeg snakker norsk. Nå skal vi se om dette fungerer.",
+    "voice": "default_853b30a7338f306e",
+    "extra": {
+      "seed": 3
+    }
+  },
+  "s1-de": {
+    "text": "Hei! Jeg heter Nimay, og jeg snakker norsk. Nå skal vi se om dette fungerer.",
+    "voice": "default_09d206a5b067ae71",
+    "extra": {
+      "seed": 1
+    }
+  }
+}

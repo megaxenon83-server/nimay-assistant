@@ -1,0 +1,8 @@
+{
+  "ekko_gain": 0.586,
+  "falske_avbrudd_kalibrert": 0,
+  "falske_avbrudd_ukalibrert": 4,
+  "blokker": 184,
+  "demping_db": 30.0,
+  "deteksjon_ms": 80.0
+}

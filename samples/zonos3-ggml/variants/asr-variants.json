@@ -1,0 +1,38 @@
+[
+  {
+    "id": "s3-t04",
+    "voice": "default_853b30a7338f306e",
+    "extra": {
+      "temperature": 0.4
+    },
+    "hyp": "Oi, klattedu faktisk hva det er i hans e-ark, og …",
+    "wer": 0.8947,
+    "audio_s": 6.267
+  },
+  {
+    "id": "s3-male",
+    "voice": "default_7fe076568a17f68e",
+    "extra": {},
+    "hyp": "Oi, klarte du faktisk å forkynne skriket av ni ARC-500 i Wargate?",
+    "wer": 0.6842,
+    "audio_s": 6.267
+  },
+  {
+    "id": "s3-brit",
+    "voice": "default_43a38d87b562b77a",
+    "extra": {},
+    "hyp": "Oi, klarte du faktisk vi har en crew ryer til å valakse Barku Dunder, den?",
+    "wer": 0.7368,
+    "audio_s": 5.667
+  },
+  {
+    "id": "s1-t04",
+    "voice": "default_853b30a7338f306e",
+    "extra": {
+      "temperature": 0.4
+    },
+    "hyp": "Hei, Jeg-hetter-nimai, oje snakker norsk. Fordi.",
+    "wer": 0.7333,
+    "audio_s": 5.333
+  }
+]

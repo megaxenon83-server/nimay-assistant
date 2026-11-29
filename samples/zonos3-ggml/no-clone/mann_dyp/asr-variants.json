@@ -1,0 +1,42 @@
+[
+  {
+    "id": "01-hilsen",
+    "voice": "mann_dyp",
+    "extra": {},
+    "hyp": "Hei, jeg heter Nimai, og jeg snakker norsk. Nå skal vi se om dette fungerer.",
+    "wer": 0.0667,
+    "audio_s": 4.933
+  },
+  {
+    "id": "02-overrasket",
+    "voice": "mann_dyp",
+    "extra": {},
+    "hyp": "Ha-ha, nei, det der hadde jeg virkelig ikke forventet.",
+    "wer": 0.2222,
+    "audio_s": 3.467
+  },
+  {
+    "id": "03-entusiastisk",
+    "voice": "mann_dyp",
+    "extra": {},
+    "hyp": "Oi! Klarte du faktisk å få hele greia til å kjøre på ARK-B 580? Det var jo skikkelig kult!",
+    "wer": 0.1579,
+    "audio_s": 7.067
+  },
+  {
+    "id": "04-sporsmal",
+    "voice": "mann_dyp",
+    "extra": {},
+    "hyp": "Vent litt. Mente du at du skulle handle før du … dro hjem? Eller etterpå?",
+    "wer": 0.0,
+    "audio_s": 5.6
+  },
+  {
+    "id": "05-tall",
+    "voice": "mann_dyp",
+    "extra": {},
+    "hyp": "Mottatt er fredag, tolvte desember klokka fjorten tretti. Det koster tusen to hundre og førtiende kroner.",
+    "wer": 0.6923,
+    "audio_s": 7.2
+  }
+]

@@ -1,0 +1,51 @@
+{
+  "voice": "default_09d206a5b067ae71",
+  "language": "no",
+  "sentences": [
+    {
+      "id": "01-hilsen",
+      "text": "Hei! Jeg heter Nimay, og jeg snakker norsk. Nå skal vi se om dette fungerer.",
+      "ttfa_ms": 42.7,
+      "total_ms": 399.4,
+      "audio_s": 6.0,
+      "rtf": 0.067,
+      "bytes": 529244
+    },
+    {
+      "id": "02-overrasket",
+      "text": "Haha, nei, det der hadde jeg virkelig ikke forventet!",
+      "ttfa_ms": 37.0,
+      "total_ms": 292.7,
+      "audio_s": 3.933,
+      "rtf": 0.074,
+      "bytes": 346964
+    },
+    {
+      "id": "03-entusiastisk",
+      "text": "Oi! Klarte du faktisk å få hele greia til å kjøre på Arc B580? Det var jo skikkelig kult.",
+      "ttfa_ms": 45.4,
+      "total_ms": 492.3,
+      "audio_s": 7.667,
+      "rtf": 0.064,
+      "bytes": 676244
+    },
+    {
+      "id": "04-sporsmal",
+      "text": "Vent litt, mente du at du skulle handle før du dro hjem, eller etterpå?",
+      "ttfa_ms": 35.5,
+      "total_ms": 363.9,
+      "audio_s": 5.133,
+      "rtf": 0.071,
+      "bytes": 452804
+    },
+    {
+      "id": "05-tall",
+      "text": "Motet er fredag 12. desember klokka 14.30. Det koster 1 249 kroner.",
+      "ttfa_ms": 41.2,
+      "total_ms": 472.1,
+      "audio_s": 7.467,
+      "rtf": 0.063,
+      "bytes": 658604
+    }
+  ]
+}

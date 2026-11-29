@@ -1,0 +1,26 @@
+{
+  "s3-t04": {
+    "text": "Oi! Klarte du faktisk å få hele greia til å kjøre på Arc B580? Det var jo skikkelig kult.",
+    "voice": "default_853b30a7338f306e",
+    "extra": {
+      "temperature": 0.4
+    }
+  },
+  "s3-male": {
+    "text": "Oi! Klarte du faktisk å få hele greia til å kjøre på Arc B580? Det var jo skikkelig kult.",
+    "voice": "default_7fe076568a17f68e",
+    "extra": {}
+  },
+  "s3-brit": {
+    "text": "Oi! Klarte du faktisk å få hele greia til å kjøre på Arc B580? Det var jo skikkelig kult.",
+    "voice": "default_43a38d87b562b77a",
+    "extra": {}
+  },
+  "s1-t04": {
+    "text": "Hei! Jeg heter Nimay, og jeg snakker norsk. Nå skal vi se om dette fungerer.",
+    "voice": "default_853b30a7338f306e",
+    "extra": {
+      "temperature": 0.4
+    }
+  }
+}

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Nimay</string>
+    <string name="talk_hint">Trykk for å snakke</string>
+    <string name="stop_hint">Trykk for å avbryte</string>
+    <string name="write_instead">Skriv i stedet</string>
+    <string name="disclaimer">Nimay kan ta feil. Sjekk viktige opplysninger.</string>
+</resources>

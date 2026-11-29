@@ -1,0 +1,35 @@
+{
+  "modell": "openbmb/VoxCPM2",
+  "device": "cuda",
+  "torch": "2.11.0+cu128",
+  "gpu": "NVIDIA GeForce RTX 4080",
+  "sample_rate": 48000,
+  "cfg_value": 2.0,
+  "inference_timesteps": 10,
+  "lastetid_s": 21.46,
+  "oppvarming_s": 2.4,
+  "merknad": "Kjoringen ble avbrutt etter 13 av 15 setninger fordi de to siste ikke ble ferdige innen rimelig tid. Tallene er kopiert fra kjoreloggen (log/bench-voxcpm.log), ikke fra skriptets egen JSON-skriving.",
+  "setninger": [
+    {"id": "no01_hverdag", "scenario": "1 hverdagssamtale", "gen_s": 12.78, "audio_s": 7.84, "rtf": 1.63, "peak_gb": 5.74, "rms": 0.093},
+    {"id": "no02_latter", "scenario": "2 latter", "gen_s": 5.80, "audio_s": 3.68, "rtf": 1.57, "peak_gb": 5.72, "rms": 0.092},
+    {"id": "no03_humor", "scenario": "3 humor", "gen_s": 10.80, "audio_s": 7.68, "rtf": 1.41, "peak_gb": 5.74, "rms": 0.088},
+    {"id": "no04_overraskelse", "scenario": "4 overraskelse", "gen_s": 4.48, "audio_s": 4.48, "rtf": 1.00, "peak_gb": 5.72, "rms": 0.137},
+    {"id": "no05_entusiasme", "scenario": "5 entusiasme", "gen_s": 10.30, "audio_s": 6.56, "rtf": 1.57, "peak_gb": 5.72, "rms": 0.106},
+    {"id": "no06_rolig", "scenario": "6 rolig/omsorgsfull", "gen_s": 8.80, "audio_s": 5.76, "rtf": 1.53, "peak_gb": 5.72, "rms": 0.129},
+    {"id": "no07_alvorlig", "scenario": "7 alvorlig", "gen_s": 9.43, "audio_s": 9.92, "rtf": 0.95, "peak_gb": 5.81, "rms": 0.073},
+    {"id": "no08_teknisk", "scenario": "8 teknisk forklaring", "gen_s": 8.67, "audio_s": 8.80, "rtf": 0.99, "peak_gb": 5.77, "rms": 0.127},
+    {"id": "no09_navn", "scenario": "9 navn og steder", "gen_s": 8.35, "audio_s": 8.64, "rtf": 0.97, "peak_gb": 5.77, "rms": 0.079},
+    {"id": "no10_blandet", "scenario": "10 norsk+engelsk teknisk", "gen_s": 87.73, "audio_s": 14.08, "rtf": 6.23, "peak_gb": 5.94, "rms": 0.067},
+    {"id": "no11_avbrytelse", "scenario": "11 avbrytelse/kort replikk", "gen_s": 33.73, "audio_s": 3.68, "rtf": 9.16, "peak_gb": 5.72, "rms": 0.059},
+    {"id": "no12_lang", "scenario": "12 lengre sammenhengende", "gen_s": 129.93, "audio_s": 15.52, "rtf": 8.37, "peak_gb": 5.98, "rms": 0.079},
+    {"id": "no13_uttale", "scenario": "13 uttale-feller", "gen_s": 77.90, "audio_s": 11.04, "rtf": 7.06, "peak_gb": 5.84, "rms": 0.040}
+  ],
+  "oppsummering": {
+    "n": 13,
+    "gen_median_s": 9.43,
+    "gen_p95_s": 87.73,
+    "gen_max_s": 129.93,
+    "rtf_median": 1.53,
+    "peak_gb_max": 5.98
+  }
+}

@@ -1,0 +1,175 @@
+{
+  "test": "Norsk kloning med norske referansestemmer (VoxCPM2 voice design, 48 kHz)",
+  "server": "zonos3-server, Vulkan0 (Arc B580), --gpu",
+  "language": "no",
+  "seed": 1,
+  "speaker_mode": "embedding (spk-encoder.gguf, 192-d)",
+  "request": "POST /v2/generate med speaker_audio_base64 (ingen forhåndsregistrering)",
+  "sentences": [
+    {
+      "id": "01-hilsen",
+      "text": "Hei! Jeg heter Nimay, og jeg snakker norsk. Nå skal vi se om dette fungerer."
+    },
+    {
+      "id": "02-overrasket",
+      "text": "Haha, nei, det der hadde jeg virkelig ikke forventet!"
+    },
+    {
+      "id": "03-entusiastisk",
+      "text": "Oi! Klarte du faktisk å få hele greia til å kjøre på Arc B580? Det var jo skikkelig kult."
+    },
+    {
+      "id": "04-sporsmal",
+      "text": "Vent litt, mente du at du skulle handle før du dro hjem, eller etterpå?"
+    },
+    {
+      "id": "05-tall",
+      "text": "Motet er fredag 12. desember klokka 14.30. Det koster 1 249 kroner."
+    }
+  ],
+  "voices": [
+    {
+      "voice": "kvinne_varm",
+      "reference_wav": "kvinne_varm.wav",
+      "reference_s": 5.92,
+      "first_call_ms_incl_encoder_load": 2760,
+      "sentences": [
+        {
+          "id": "01-hilsen",
+          "ttfa_ms": 226.8,
+          "total_ms": 650.1,
+          "audio_s": 7.4,
+          "rtf": 0.088,
+          "x_realtime": 11.4,
+          "asr_hyp": "Hei! Jeg heter Nimai, og jeg snakker norsk. Nå skal vi se om dette fungerer.",
+          "asr_wer": 0.0667,
+          "speaker_cos_vs_reference": 0.7503
+        },
+        {
+          "id": "02-overrasket",
+          "ttfa_ms": 193.7,
+          "total_ms": 446.6,
+          "audio_s": 3.933,
+          "rtf": 0.114,
+          "x_realtime": 8.8,
+          "asr_hyp": "Aha, nei, det der hadde jeg virkelig ikke forventet.",
+          "asr_wer": 0.1111,
+          "speaker_cos_vs_reference": 0.7616
+        },
+        {
+          "id": "03-entusiastisk",
+          "ttfa_ms": 199.6,
+          "total_ms": 714.8,
+          "audio_s": 9.067,
+          "rtf": 0.079,
+          "x_realtime": 12.7,
+          "asr_hyp": "Oi, klarte du faktisk å få hele greia til å kjøre på ark B 580? Det var jo skikkelig kult.",
+          "asr_wer": 0.1579,
+          "speaker_cos_vs_reference": 0.7708
+        },
+        {
+          "id": "04-sporsmal",
+          "ttfa_ms": 199.7,
+          "total_ms": 529.2,
+          "audio_s": 5.333,
+          "rtf": 0.099,
+          "x_realtime": 10.1,
+          "asr_hyp": "Vent litt, mente du at du skulle handle før du dro hjem, eller etterpå?",
+          "asr_wer": 0.0,
+          "speaker_cos_vs_reference": 0.7695
+        },
+        {
+          "id": "05-tall",
+          "ttfa_ms": 191.0,
+          "total_ms": 681.3,
+          "audio_s": 8.6,
+          "rtf": 0.079,
+          "x_realtime": 12.6,
+          "asr_hyp": "Mottet er fredag 12. desember klokka 14.30. Det koster 1240 kroner.",
+          "asr_wer": 0.2308,
+          "speaker_cos_vs_reference": 0.7956,
+          "asr_number_rendering": "digits",
+          "note": "tallsetning: ASR skrev tallene som siffer, sa WER mot bade ra tekst og verbalisert referanse er misvisende; vurderingen er kvalitativ"
+        }
+      ],
+      "asr_wer_mean_01_04": 0.0839,
+      "speaker_cos_mean": 0.7696
+    },
+    {
+      "voice": "mann_dyp",
+      "reference_wav": "mann_dyp.wav",
+      "reference_s": 5.12,
+      "first_call_ms_incl_encoder_load": 300,
+      "sentences": [
+        {
+          "id": "01-hilsen",
+          "ttfa_ms": 185.4,
+          "total_ms": 490.8,
+          "audio_s": 4.933,
+          "rtf": 0.099,
+          "x_realtime": 10.1,
+          "asr_hyp": "Hei, jeg heter Nimai, og jeg snakker norsk. Nå skal vi se om dette fungerer.",
+          "asr_wer": 0.0667,
+          "speaker_cos_vs_reference": 0.8346
+        },
+        {
+          "id": "02-overrasket",
+          "ttfa_ms": 185.3,
+          "total_ms": 420.1,
+          "audio_s": 3.467,
+          "rtf": 0.121,
+          "x_realtime": 8.3,
+          "asr_hyp": "Ha-ha, nei, det der hadde jeg virkelig ikke forventet.",
+          "asr_wer": 0.2222,
+          "speaker_cos_vs_reference": 0.786
+        },
+        {
+          "id": "03-entusiastisk",
+          "ttfa_ms": 176.4,
+          "total_ms": 594.1,
+          "audio_s": 7.067,
+          "rtf": 0.084,
+          "x_realtime": 11.9,
+          "asr_hyp": "Oi! Klarte du faktisk å få hele greia til å kjøre på ARK-B 580? Det var jo skikkelig kult!",
+          "asr_wer": 0.1579,
+          "speaker_cos_vs_reference": 0.8576
+        },
+        {
+          "id": "04-sporsmal",
+          "ttfa_ms": 173.0,
+          "total_ms": 515.3,
+          "audio_s": 5.6,
+          "rtf": 0.092,
+          "x_realtime": 10.9,
+          "asr_hyp": "Vent litt. Mente du at du skulle handle før du … dro hjem? Eller etterpå?",
+          "asr_wer": 0.0,
+          "speaker_cos_vs_reference": 0.8274
+        },
+        {
+          "id": "05-tall",
+          "ttfa_ms": 183.6,
+          "total_ms": 601.5,
+          "audio_s": 7.2,
+          "rtf": 0.084,
+          "x_realtime": 12.0,
+          "asr_hyp": "Mottatt er fredag, tolvte desember klokka fjorten tretti. Det koster tusen to hundre og førtiende kroner.",
+          "asr_wer": 0.6923,
+          "speaker_cos_vs_reference": 0.856,
+          "asr_number_rendering": "words",
+          "asr_wer_vs_verbalized": 0.1765,
+          "note": "tallsetning: ASR skrev tallene som ord; scor mot verbalisert referanse («ett tusen to hundre og fortini kroner»)"
+        }
+      ],
+      "asr_wer_mean_01_04": 0.1117,
+      "speaker_cos_mean": 0.8323
+    }
+  ],
+  "baseline_cross_speaker_cosine": {
+    "kvinne_varm_vs_mann_dyp": 0.2822,
+    "kvinne_varm_vs_americanfemale": -0.1052,
+    "kvinne_varm_vs_britishfemale": 0.0415,
+    "mann_dyp_vs_americanfemale": 0.0431,
+    "mann_dyp_vs_britishfemale": -0.0755,
+    "americanfemale_vs_britishfemale": 0.1381
+  }
+}

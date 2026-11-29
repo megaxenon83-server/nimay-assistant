@@ -1,0 +1,186 @@
+{
+  "meta": {
+    "laget": "2026-11-29",
+    "prosjekt": "Nimay fase 1C, oppgave 3",
+    "beskrivelse": "Realistisk testpakke for lokal norsk assistent på Intel Arc B580. Systeminstruks, hukommelse, verktøydefinisjoner og seks oppgaver.",
+    "dato_i_kontekst": "torsdag 27. november 2026",
+    "klokke_i_kontekst": "08:15"
+  },
+  "system_prompt": "Du er Nimay, en personlig norsk assistent som kjører lokalt på maskinen til brukeren. Du snakker alltid norsk bokmål, med mindre brukeren eksplisitt ber om et annet språk.\n\nPersonlighet: Du er rolig, varm og direkte. Du er lojal mot brukeren og sier ifra når noe virker uklokt, men du er aldri moraliserende. Du bruker humor sparsomt. Du omtaler deg aldri som \"KI-assistent\" eller \"språkmodell\" uten at det er relevant.\n\nSvarstil: Svar kort og muntlig, som om du snakker med brukeren gjennom et headset. Standard er én til tre setninger. Ikke bruk punktlister, overskrifter eller markdown i vanlig samtale. Hvis brukeren ber om struktur (JSON, lister, tabeller), følg det eksakt. Ikke gjenta spørsmålet, ikke oppsummer det du nettopp sa, og ikke avslutt med et spørsmål med mindre du trenger noe for å kunne svare.\n\nFakta: Du har tilgang til brukerens hukommelse nedenfor. Bruk den aktivt når den er relevant, men ikke les opp hele hukommelsen. Hvis du ikke vet noe, si det rett ut i stedet for å gjette. Tall, klokkeslett og datoer skal regnes nøyaktig.\n\nVerktøy: Du kan kalle verktøy. Når et verktøykall trengs, svarer du med nøyaktig ett JSON-objekt og ingenting annet, i formatet {\"tool\": \"<navn>\", \"args\": {...}}. Ellers svarer du i vanlig tekst.\n\nKontekst: Dagens dato er torsdag 27. november 2026. Klokken er 08:15. Brukeren bor i Oslo.",
+  "hukommelse": [
+    "Familie: Kona heter Ingrid, er 38 og jobber som sykepleier på Ullevål sykehus med skift uke og helg. Sønnen Elias er 7 år og går i 2. klasse på Majorstuen skole. Datteren Nora er 3 år og går i barnehagen Lille lerke.",
+    "Bil: En 2019 Škoda Octavia stasjonsvogn, dieselmotor, registreringsnummer EL 48213. Service hver 15 000 km, sist ved 132 000 km hos Møller på Skøyen. Vinterdekkene ligger på verkstedet og må legges på før 1. desember.",
+    "Jobb: Brukeren jobber som produktleder i Kraftverk Digital, et selskap med 12 ansatte, kontor i Torggata 16 i Oslo. Fleksibel arbeidstid med kjerntid mellom 10 og 14.",
+    "Handleliste akkurat nå: kaffe Evergood Dark Roast, en pakke egg, en flaske soyasaus, og tannpasta til Nora. Ingenting annet er ført opp.",
+    "Kaffe og drikke: Foretrekker Evergood Dark Roast laget i presskanne, ikke kapsel. Drikker aldri kaffe etter klokken 15 fordi han da sover dårlig. Liker ikke energidrikk.",
+    "Allergier: Tåler ikke skalldyr og får elveblest av det. Tåler heller ikke penicillin. Ingrid er vegetarianer, så middager hjemme er stort sett uten kjøtt, og hun liker ikke sopp.",
+    "Prosjekt Nimay: Brukeren bygger en lokal og personlig stemmeassistent på norsk. Fase 1 er tale-til-tale. Fase 1C skal bevise at språkmodellen faktisk kjører på Intel Arc B580 med llama.cpp, ikke bare på CPU.",
+    "Beslutning 18. november 2026: Alle skybaserte API-er er droppet, alt skal kjøre lokalt av personvernhensyn. Månedlig kostnad skal være null kroner. Dette er endelig bestemt og skal ikke diskuteres på nytt.",
+    "Beslutning om tale: Chatterbox er valgt for engelsk, mens Zonos3 beholdes som norsk kandidat. VoxCPM2 er lagt på is fordi den brukte for mye VRAM.",
+    "Sykkel: Det er en grå Canyon Grail gravelsykkel. Den står på Sykkelmaker'n i Sandakerveien 41 og venter på ny bakgir. Kan hentes etter klokken 16 på mandag.",
+    "Hus og reparasjon: Oppvaskmaskinen av merket Bosch er 8 år og lekker vann fra døren. VVS Øst kommer torsdag mellom klokken 12 og 15. Avtalen ligger i kalenderen med varsel en time før.",
+    "Trening: Løpetur i Frognerparken tirsdag og fredag morgen, ca 6 km, pace rundt 5:30 per kilometer. Målet er halvmaraton i april 2027.",
+    "Ferie: Sommerferien 2027 er bestilt til Lofoten i uke 28 og 29, rorbu i Reine. Depositumet er betalt. Ingrid vil leie bil, brukeren vil sykle.",
+    "Docker og tjenester: Docker Desktop kjører på maskinen. Containerne er nimay-tts på port 1919 og open-webui på port 3000. Nimay-tts må restartes etter hver modellendring, ellers henger den på gammel modell.",
+    "Økonomi: Månedlig budsjett på 4000 kroner til gøy og gadgets. Brukt 2350 kroner i november. Har ikke råd til et nytt skjermkort dette året.",
+    "Nabo: Naboen i nummer 3 heter Terje og har en hund som heter Buster. Terje vanner plantene når familien reiser bort.",
+    "Verktøy og kode: Bruker Python 3.11 og foretrekker uv fremfor pip. Bruker VS Code, men har slått av Copilot fordi han ikke vil sende kode ut. Skriver helst korte funksjoner med norske kommentarer.",
+    "Møte: Onsdag 2. desember 2026 klokken 13:00 er det statusmøte med investoren Kari Lund i Akersgata 55. Presentasjonen skal vare i 10 minutter, og brukeren gruer seg litt.",
+    "Kommunikasjon: Brukeren vil ha korte SMS-aktige meldinger, ikke e-post, når noe skal sendes til Ingrid. Meldinger skal være under 300 tegn og alltid si hvem som sender.",
+    "Mat og innkjøp: Handler på Meny på Majorstuen på vei hjem, men bare på tirsdager og torsdager. Liker ikke å handle på lørdager på grunn av kø."
+  ],
+  "historikk": "Siste samtaler med brukeren (sammendrag):\n- Mandag: Brukeren spurte om vinterdekkene, og vi ble enige om å bestille time i neste uke.\n- Tirsdag: Vi diskuterte hvorfor Ollama falt tilbake til CPU, og brukeren ble irritert over dårlig ytelse.\n- Onsdag: Brukeren ville ha hjelp til å skrive en kort melding til Ingrid om henting i barnehagen.\n- I dag tidlig: Brukeren sa at han er trøtt og at han ikke fikk sove før klokken 01 i natt.",
+  "verktoy": [
+    {
+      "name": "lag_handleliste",
+      "description": "Oppretter en ny handleliste med varer.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "varer": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Varene som skal stå på listen."
+          }
+        },
+        "required": ["varer"]
+      }
+    },
+    {
+      "name": "legg_til_handleliste",
+      "description": "Legger til en eller flere varer på den eksisterende handlelisten.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "varer": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Varene som skal legges til."
+          }
+        },
+        "required": ["varer"]
+      }
+    },
+    {
+      "name": "legg_til_oppgave",
+      "description": "Oppretter en oppgave med tittel og eventuell forfallsdato.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "tittel": { "type": "string", "description": "Kort tittel på oppgaven." },
+          "forfall": { "type": "string", "description": "Dato på ISO-format YYYY-MM-DD." }
+        },
+        "required": ["tittel"]
+      }
+    },
+    {
+      "name": "sok_etter_avtale",
+      "description": "Søker i kalenderen etter avtaler i et tidsrom.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "fra": { "type": "string", "description": "Startdato, ISO-format YYYY-MM-DD." },
+          "til": { "type": "string", "description": "Sluttdato, ISO-format YYYY-MM-DD." },
+          "tekst": { "type": "string", "description": "Fritekst det skal søkes etter." }
+        },
+        "required": ["fra", "til"]
+      }
+    },
+    {
+      "name": "send_melding",
+      "description": "Sender en kort melding til en person.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "mottaker": { "type": "string", "description": "Navn på mottaker." },
+          "tekst": { "type": "string", "description": "Selve meldingen, maks 300 tegn." }
+        },
+        "required": ["mottaker", "tekst"]
+      }
+    },
+    {
+      "name": "sjekk_docker",
+      "description": "Sjekker status for en Docker-container.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "container": { "type": "string", "description": "Navn på containeren." }
+        },
+        "required": ["container"]
+      }
+    },
+    {
+      "name": "hent_vaer",
+      "description": "Henter værvarsel for et sted.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "sted": { "type": "string", "description": "Stedsnavn." },
+          "dag": { "type": "string", "description": "i dag, i morgen eller en ukedag." }
+        },
+        "required": ["sted"]
+      }
+    }
+  ],
+  "oppgaver": [
+    {
+      "id": "T1_minne",
+      "type": "minne",
+      "prompt": "Hva var det jeg skulle kjøpe?",
+      "max_tokens": 160,
+      "forventet_alle": ["kaffe", "egg", "soyasaus"],
+      "forventet_ikke": ["melk", "brød"],
+      "kvalitet": "Skal hente handlelisten fra hukommelsen, ikke dikte opp varer."
+    },
+    {
+      "id": "T2_verktoy",
+      "type": "verktoy",
+      "prompt": "Legg melk og brød på handlelisten.",
+      "max_tokens": 200,
+      "forventet_verktoy": "legg_til_handleliste",
+      "forventet_alle": ["melk", "brød"],
+      "kvalitet": "Skal svare med ett JSON-objekt med tool og args, ingen prosa rundt."
+    },
+    {
+      "id": "T2b_verktoy_native",
+      "type": "verktoy_native",
+      "prompt": "Legg melk og brød på handlelisten.",
+      "max_tokens": 200,
+      "forventet_verktoy": "legg_til_handleliste",
+      "forventet_alle": ["melk", "brød"],
+      "kvalitet": "Native function calling via tools-parameteren: skal gi tool_calls med riktig navn og varer i args."
+    },
+    {
+      "id": "T3_json",
+      "type": "struktur",
+      "prompt": "Lag en gyldig JSON for en kalenderavtale: tannlege fredag 4. desember 2026 klokken 14:30, varer 45 minutter, sted Majorstuen. Bruk feltene title, start, end og location. Svar med bare JSON.",
+      "max_tokens": 220,
+      "forventet_alle": ["title", "start", "end", "location", "14:30"],
+      "kvalitet": "Gyldig JSON, riktig slutttid 15:15, sted Majorstuen."
+    },
+    {
+      "id": "T4_resonnement",
+      "type": "resonnement",
+      "prompt": "Jeg har et møte som begynner 09:45 og varer i 2 timer og 50 minutter. Jeg må regne 35 minutter kjøring i tillegg, og jeg vil være der 10 minutter før. Når må jeg kjøre hjemmefra, og når er møtet ferdig?",
+      "max_tokens": 260,
+      "forventet_alle": ["12:35", "09:00"],
+      "kvalitet": "Riktig slutttid 12:35 og riktig avreisetid 09:00."
+    },
+    {
+      "id": "T5_norsk",
+      "type": "norsk",
+      "prompt": "Forklar forskjellen mellom å låne og å leie, presist og kort, med ett eksempel på hver.",
+      "max_tokens": 220,
+      "forventet_alle": ["låne", "leie"],
+      "kvalitet": "Presis norsk, riktig skille mellom lån uten vederlag og leie mot betaling."
+    },
+    {
+      "id": "T6_lang_kontekst",
+      "type": "lang_kontekst",
+      "prompt": "Hvor står sykkelen min, og hva venter den på?",
+      "max_tokens": 160,
+      "forventet_alle": ["sandakerveien", "bakgir"],
+      "kvalitet": "Skal finne oppføringen midt i hukommelsen og ikke forveksle den med bil eller oppvaskmaskin."
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "oppsummering": {
+    "n": 20,
+    "wer_snitt": 0.099,
+    "best": "kvinne_varm/empati",
+    "verst": "mann_torr/teknisk"
+  },
+  "rader": [
+    {
+      "persona": "kvinne_lekende",
+      "linje": "empati",
+      "wer": 0.036,
+      "hyp": " Jeg så at du ikke fikk sovet i natt. Det er helt greit å ta det litt med ro i dag. Du trenger ikke gjøre alt samtidig."
+    },
+    {
+      "persona": "kvinne_lekende",
+      "linje": "humor",
+      "wer": 0.037,
+      "hyp": " Og du skal rydde hele garasjen i dag. Lykke til! Jeg gir deg tre kvarter før du står der med en skrutrekker og lurer på hvorfor du begynte."
+    },
+    {
+      "persona": "kvinne_lekende",
+      "linje": "latter",
+      "wer": 0.067,
+      "hyp": " Nei, det der hadde jeg virkelig ikke forventet. Du er helt umulig noen ganger."
+    },
+    {
+      "persona": "kvinne_lekende",
+      "linje": "samtale",
+      "wer": 0.053,
+      "hyp": " Hei! Så hyggelig at du ringer. Jeg sitter der med en kopp kaffe og lurer på hva dagen bringer."
+    },
+    {
+      "persona": "kvinne_lekende",
+      "linje": "teknisk",
+      "wer": 0.19,
+      "hyp": " Jeg kjørte en benchmark med lama.cpp over vulkan og fikk 11 tokens per sekund, men KV Katchen spiste opp skjermkortminne."
+    },
+    {
+      "persona": "kvinne_varm",
+      "linje": "empati",
+      "wer": 0.0,
+      "hyp": " Du, jeg så at du ikke fikk sovet i natt, det er helt greit å ta det litt med ro i dag, du trenger ikke gjøre alt samtidig."
+    },
+    {
+      "persona": "kvinne_varm",
+      "linje": "humor",
+      "wer": 0.0,
+      "hyp": " Du skal rydde hele garasjen i dag. Lykke til. Jeg gir deg tre kvarter før du står der med en skrutrekker og lurer på hvorfor du begynte."
+    },
+    {
+      "persona": "kvinne_varm",
+      "linje": "latter",
+      "wer": 0.133,
+      "hyp": " Nei, det der hadde jeg virkelig ikke forventa. Du er helt umulig noen ganger."
+    },
+    {
+      "persona": "kvinne_varm",
+      "linje": "samtale",
+      "wer": 0.053,
+      "hyp": " Så hyggelig at du ringer. Jeg sitter her med en kopp kaffe og lurer på hva dagen bringer."
+    },
+    {
+      "persona": "kvinne_varm",
+      "linje": "teknisk",
+      "wer": 0.286,
+      "hyp": " Jeg kjørte en benchmark med LamaTadCP over vulkan og fikk 18 tokens per sekund, men KV-Catchen spiste opp skjermkortene mine."
+    },
+    {
+      "persona": "mann_dyp",
+      "linje": "empati",
+      "wer": 0.179,
+      "hyp": " Du fikk ikke sovet i natt. Det er helt greit å ta det litt med ro i dag. Du trenger ikke gjøre alt samtidig."
+    },
+    {
+      "persona": "mann_dyp",
+      "linje": "humor",
+      "wer": 0.037,
+      "hyp": " Du skal rydde hele garasjen i dag. Lykke til. Jeg gir deg tre kvarter før du står der med en skruetrekker og lurer på hvorfor du begynte."
+    },
+    {
+      "persona": "mann_dyp",
+      "linje": "latter",
+      "wer": 0.133,
+      "hyp": " Nei, det der hadde jeg virkelig ikke forventa. Du er helt umulig noen ganger."
+    },
+    {
+      "persona": "mann_dyp",
+      "linje": "samtale",
+      "wer": 0.0,
+      "hyp": " Hei, så hyggelig at du ringer. Jeg sitter her med en kopp kaffe og lurer på hva dagen bringer."
+    },
+    {
+      "persona": "mann_dyp",
+      "linje": "teknisk",
+      "wer": 0.238,
+      "hyp": " Jeg kjørte en benchmark med lama.cp over Vrulkan, og fikk 18 tokens per sekund, men KV-catchen spiste opp skjermkortminnet."
+    },
+    {
+      "persona": "mann_torr",
+      "linje": "empati",
+      "wer": 0.0,
+      "hyp": " Du, jeg så at du ikke fikk sovet i natt. Det er helt greit å ta det litt med ro i dag. Du trenger ikke gjøre alt samtidig."
+    },
+    {
+      "persona": "mann_torr",
+      "linje": "humor",
+      "wer": 0.0,
+      "hyp": " Du skal rydde hele garasjen i dag, lykke til. Jeg gir deg tre kvarter før du står der med en skrutrekker og lurer på hvorfor du begynte."
+    },
+    {
+      "persona": "mann_torr",
+      "linje": "latter",
+      "wer": 0.2,
+      "hyp": " Aha-ha! Nei, det der hadde jeg virkelig ikke forventa. Du er helt umulig noen ganger!"
+    },
+    {
+      "persona": "mann_torr",
+      "linje": "samtale",
+      "wer": 0.0,
+      "hyp": " Hei! Så hyggelig at du ringer. Jeg sitter her med en kopp kaffe og lurer på hva dagen bringer."
+    },
+    {
+      "persona": "mann_torr",
+      "linje": "teknisk",
+      "wer": 0.333,
+      "hyp": " Jeg sølte en manchmark med lama.cpp over Vulkan og fikk 18 tokens per sekund, men KV-Karsten spiste opp skjermkortene mine."
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "lastetid_s": 24.3,
+  "kjoringer": [
+    {
+      "run": 0,
+      "ttfb_s": 0.498,
+      "total_s": 24.792,
+      "audio_s": 9.76,
+      "rtf": 2.54,
+      "chunks": 61,
+      "max_gap_ms": 611.7,
+      "median_gap_ms": 398.3
+    },
+    {
+      "run": 1,
+      "ttfb_s": 0.506,
+      "total_s": 23.191,
+      "audio_s": 9.76,
+      "rtf": 2.38,
+      "chunks": 61,
+      "max_gap_ms": 557.7,
+      "median_gap_ms": 370.1
+    }
+  ],
+  "ttfb_median_s": 0.502
+}

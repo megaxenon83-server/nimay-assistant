@@ -1,0 +1,440 @@
+package no.nimay.app.voice
+
+import android.Manifest
+import android.app.Application
+import android.content.pm.PackageManager
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import no.nimay.app.BuildConfig
+import no.nimay.app.audio.MicEngine
+import no.nimay.app.audio.Pcm
+import no.nimay.app.audio.TtsPlayer
+import no.nimay.app.audio.WavDecoder
+import no.nimay.app.data.HttpNimayRepository
+import no.nimay.app.data.NimayRepository
+import no.nimay.app.data.SpeakResult
+import no.nimay.app.data.Voice
+
+/**
+ * Fasene i talemodus (utdrag av DESIGN.md §8.3). Hver fase bærer sitt eget
+ * datagrunnlag, slik at en fase uten måling ikke kan tegnes med falsk
+ * fremdrift. Fasebytter skjer bare på hendelser: mikrofon åpnet, HTTP-kall
+ * ferdig, første lydbuffer skrevet, avspilling ferdig.
+ */
+sealed interface VoicePhase {
+    data object Idle : VoicePhase
+    data object Listening : VoicePhase
+    data class Thinking(val note: String) : VoicePhase
+    data class Speaking(val text: String) : VoicePhase
+
+    /** Backend er ikke tilgjengelig. En modus, ikke en feil (DESIGN.md �12). */
+    data class Offline(val detail: String) : VoicePhase
+
+    data class Failed(val title: String, val detail: String) : VoicePhase
+}
+
+data class AecStatus(
+    val available: Boolean = false,
+    val enabled: Boolean = false,
+    val noiseSuppressor: Boolean = false,
+    val source: String = "VOICE_COMMUNICATION",
+    val measured: Boolean = false,
+)
+
+data class BackendStatus(
+    val reachable: Boolean = false,
+    val modelLoaded: Boolean? = null,
+    val message: String = "Sjekker …",
+)
+
+data class VoiceUiState(
+    val phase: VoicePhase = VoicePhase.Idle,
+    val amplitude: Float = 0f,
+    val levels: List<Float> = List(BAR_COUNT) { 0f },
+    val caption: String = "",
+    val detail: String = "Klar. Trykk for å snakke.",
+    val aec: AecStatus = AecStatus(),
+    val backend: BackendStatus = BackendStatus(),
+    val voices: List<Voice> = emptyList(),
+    val selectedVoiceId: String? = null,
+    val sessionName: String? = null,
+    val sessionRole: String? = null,
+    val loginBusy: Boolean = false,
+    val loginError: String? = null,
+) {
+    companion object {
+        const val BAR_COUNT = 5
+    }
+}
+
+class VoiceViewModel(application: Application) : AndroidViewModel(application) {
+
+    private val repository = HttpNimayRepository(BuildConfig.NIMAY_API_BASE)
+    private val mic = MicEngine(application)
+    private val player = TtsPlayer()
+    private val sessionPrefs =
+        application.getSharedPreferences("voice_session", android.content.Context.MODE_PRIVATE)
+
+    private val _state = MutableStateFlow(VoiceUiState())
+    val state: StateFlow<VoiceUiState> = _state.asStateFlow()
+
+    private var speakJob: Job? = null
+    private var session = 0
+    private var smoothedLevel = 0f
+
+    /**
+     * Uten ASR i fase 2 finnes det ingen transkripsjon å sende. Setningen under
+     * er derfor en fast demo-setning, og UI-et sier det eksplisitt. Den brukes
+     * bare til å bevise at TTS-kjeden (HTTP → WAV → AudioTrack → nivå) virker.
+     */
+    private val demoText =
+        "Hei! Dette er Nimay. Stemmen kommer fra Voice Studio på datamaskinen."
+
+    init {
+        // Tokenet (ikke PIN-en) kan ligge igjen fra forrige økt.
+        repository.token = sessionPrefs.getString("token", null)
+        _state.update {
+            it.copy(
+                sessionName = sessionPrefs.getString("navn", null),
+                sessionRole = sessionPrefs.getString("rolle", null),
+            )
+        }
+        viewModelScope.launch {
+            while (isActive) {
+                refreshBackend()
+                delay(if (_state.value.backend.reachable) 20_000 else 5_000)
+            }
+        }
+    }
+
+    private suspend fun refreshBackend() {
+        val health = repository.health()
+        val voices = if (health.reachable) {
+            try {
+                repository.voices()
+            } catch (t: Throwable) {
+                emptyList()
+            }
+        } else {
+            emptyList()
+        }
+        _state.update { current ->
+            current.copy(
+                backend = BackendStatus(
+                    reachable = health.reachable,
+                    modelLoaded = health.modelLoaded,
+                    message = health.message,
+                ),
+                voices = voices,
+                selectedVoiceId = current.selectedVoiceId
+                    ?: voices.firstOrNull { it.id == "kvinne_varm" }?.id
+                    ?: voices.firstOrNull()?.id,
+            )
+        }
+    }
+
+    /** Innlogging mot Voice Studio. PIN-en lagres aldri; bare tokenet. */
+    fun login(navn: String, pin: String) {
+        if (navn.isBlank() || pin.isBlank()) {
+            _state.update { it.copy(loginError = "Fyll inn både navn og PIN.") }
+            return
+        }
+        _state.update { it.copy(loginBusy = true, loginError = null) }
+        viewModelScope.launch {
+            when (val result = repository.login(navn.trim(), pin)) {
+                is no.nimay.app.data.LoginResult.Failure -> _state.update {
+                    it.copy(loginBusy = false, loginError = result.message)
+                }
+
+                is no.nimay.app.data.LoginResult.Success -> {
+                    sessionPrefs.edit()
+                        .putString("token", result.token)
+                        .putString("navn", result.name)
+                        .putString("rolle", result.role)
+                        .apply()
+                    _state.update {
+                        it.copy(
+                            loginBusy = false,
+                            loginError = null,
+                            sessionName = result.name,
+                            sessionRole = result.role,
+                        )
+                    }
+                    refreshBackend()
+                }
+            }
+        }
+    }
+
+    fun clearLoginError() {
+        _state.update { it.copy(loginError = null) }
+    }
+
+    fun selectVoice(id: String) {
+        _state.update { it.copy(selectedVoiceId = id) }
+    }
+
+    /** Trykk på den store knappen. Oppførsel avhenger av fasen — aldri av en timer. */
+    fun onTalkPressed() {
+        when (_state.value.phase) {
+            is VoicePhase.Idle, is VoicePhase.Failed -> startListening()
+            is VoicePhase.Listening -> stopListeningAndSpeak()
+            is VoicePhase.Speaking -> abortSpeaking()
+            is VoicePhase.Thinking -> abortThinking()
+            is VoicePhase.Offline -> startListening()
+        }
+    }
+
+    fun onPermissionDenied() {
+        _state.update {
+            it.copy(
+                phase = VoicePhase.Failed(
+                    "Mikrofon-tillatelse mangler",
+                    "Nimay trenger mikrofonen for å lytte. Du kan gi tilgang i " +
+                        "Innstillinger → Apper → Nimay → Tillatelser.",
+                ),
+                detail = "Ingen opptak startet.",
+            )
+        }
+    }
+
+    fun reset() {
+        _state.update {
+            it.copy(
+                phase = VoicePhase.Idle,
+                detail = "Klar. Trykk for å snakke.",
+                amplitude = 0f,
+                levels = List(VoiceUiState.BAR_COUNT) { 0f },
+            )
+        }
+    }
+
+    /**
+     * Kalles når talemodus forlates. Mikrofonen skal aldri fortsette å ta opp
+     * når skjermen er borte — det er både et personvernkrav og et batterikrav.
+     */
+    fun onLeaveScreen() {
+        mic.stop()
+        speakJob?.cancel()
+        speakJob = null
+        player.abort()
+        session++
+        smoothedLevel = 0f
+        if (_state.value.phase !is VoicePhase.Idle) reset()
+    }
+
+    private fun startListening() {
+        val context = getApplication<Application>()
+        val granted = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.RECORD_AUDIO,
+        ) == PackageManager.PERMISSION_GRANTED
+        if (!granted) {
+            onPermissionDenied()
+            return
+        }
+        session++
+        val started = mic.start(
+            onLevel = { level -> pushLevel(level) },
+            onError = { message -> fail("Mikrofonen stoppet", message) },
+        )
+        if (!started) return
+
+        val aec = mic.aecInfo
+        _state.update {
+            it.copy(
+                phase = VoicePhase.Listening,
+                aec = AecStatus(
+                    available = aec.available,
+                    enabled = aec.enabled,
+                    noiseSuppressor = aec.noiseSuppressor,
+                    source = aec.source,
+                    measured = true,
+                ),
+                detail = buildString {
+                    append("Mikrofonen er på")
+                    append(if (aec.enabled) " · AEC på" else " · AEC ikke tilgjengelig")
+                    append(" · ${aec.source}")
+                },
+                caption = "",
+                amplitude = 0f,
+                levels = List(VoiceUiState.BAR_COUNT) { 0f },
+            )
+        }
+    }
+
+    private fun stopListeningAndSpeak() {
+        mic.stop()
+        smoothedLevel = 0f
+        val mySession = ++session
+
+        if (!_state.value.backend.reachable) {
+            _state.update {
+                it.copy(
+                    phase = VoicePhase.Offline("Voice Studio svarer ikke på 10.0.2.2:8088."),
+                    detail = "Voice Studio svarer ikke · sjekk at voice_server.py kjører",
+                    amplitude = 0f,
+                    levels = List(VoiceUiState.BAR_COUNT) { 0f },
+                    caption = "",
+                )
+            }
+            return
+        }
+
+        if (_state.value.sessionName == null) {
+            fail(
+                "Ikke innlogget på Voice Studio",
+                "Logg inn med navn og PIN i Innstillinger → Avansert. Uten innlogging " +
+                    "kan ikke appen hente stemmer eller be om tale.",
+            )
+            return
+        }
+
+        _state.update {
+            it.copy(
+                phase = VoicePhase.Thinking(
+                    "Uten ASR i fase 2: en fast setning sendes til Voice Studio. " +
+                        "Ingen transkripsjon vises før ASR er koblet på."
+                ),
+                detail = "Venter på Voice Studio …",
+                amplitude = 0f,
+                levels = List(VoiceUiState.BAR_COUNT) { 0f },
+                caption = "",
+            )
+        }
+
+        speakJob = viewModelScope.launch {
+            val voiceId = _state.value.selectedVoiceId
+                ?: _state.value.voices.firstOrNull()?.id
+                ?: "nora"
+            when (val result = repository.speak(demoText, voiceId)) {
+                is SpeakResult.Failure -> {
+                    if (mySession == session) {
+                        fail("Fikk ikke svar fra Voice Studio", result.message)
+                    }
+                }
+
+                is SpeakResult.Audio -> {
+                    val pcm: Pcm? = WavDecoder.parse(result.wav)
+                    if (pcm == null) {
+                        if (mySession == session) {
+                            fail(
+                                "Fikk ikke lyd fra Voice Studio",
+                                "Svaret var ikke 16-bit PCM WAV (${result.wav.size} byte).",
+                            )
+                        }
+                        return@launch
+                    }
+                    if (mySession != session) return@launch
+
+                    _state.update {
+                        it.copy(
+                            phase = VoicePhase.Thinking("Lyd mottatt. Starter avspilling."),
+                            detail = "Lyd mottatt · ${pcm.durationMs / 1000.0} s · ${pcm.sampleRate} Hz",
+                            caption = demoText,
+                        )
+                    }
+
+                    val error = withContext(Dispatchers.IO) {
+                        player.play(
+                            pcm = pcm,
+                            onFirstBuffer = {
+                                if (mySession == session) {
+                                    _state.update {
+                                        it.copy(
+                                            phase = VoicePhase.Speaking(demoText),
+                                            detail = "Snakker · ${pcm.durationMs / 1000.0} s · ${pcm.sampleRate} Hz",
+                                        )
+                                    }
+                                }
+                            },
+                            onLevel = { level -> if (mySession == session) pushLevel(level) },
+                        )
+                    }
+
+                    if (mySession != session) return@launch
+                    if (error == null) {
+                        smoothedLevel = 0f
+                        _state.update {
+                            it.copy(
+                                phase = VoicePhase.Idle,
+                                amplitude = 0f,
+                                levels = List(VoiceUiState.BAR_COUNT) { 0f },
+                                detail = "Ferdig · trykk for å snakke",
+                            )
+                        }
+                    } else if (error != "Avbrutt") {
+                        fail("Avspilling feilet", error)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun abortSpeaking() {
+        player.abort()
+        speakJob?.cancel()
+        speakJob = null
+        session++
+        smoothedLevel = 0f
+        _state.update {
+            it.copy(
+                phase = VoicePhase.Idle,
+                detail = "Avbrutt · trykk for å snakke",
+                amplitude = 0f,
+                levels = List(VoiceUiState.BAR_COUNT) { 0f },
+            )
+        }
+    }
+
+    private fun abortThinking() {
+        speakJob?.cancel()
+        speakJob = null
+        session++
+        reset()
+    }
+
+    private fun fail(title: String, detail: String) {
+        mic.stop()
+        smoothedLevel = 0f
+        _state.update {
+            it.copy(
+                phase = VoicePhase.Failed(title, detail),
+                detail = detail,
+                amplitude = 0f,
+                levels = List(VoiceUiState.BAR_COUNT) { 0f },
+            )
+        }
+    }
+
+    private fun pushLevel(level: Float) {
+        // 80 ms attack / 220 ms release ved ca. 25 oppdateringer i sekundet.
+        val alpha = if (level > smoothedLevel) 0.5f else 0.15f
+        smoothedLevel += (level - smoothedLevel) * alpha
+        val value = smoothedLevel
+        _state.update {
+            it.copy(
+                amplitude = value,
+                levels = it.levels.drop(1) + value,
+            )
+        }
+    }
+
+    override fun onCleared() {
+        speakJob?.cancel()
+        player.abort()
+        mic.stop()
+        super.onCleared()
+    }
+}

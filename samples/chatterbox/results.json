@@ -1,0 +1,184 @@
+{
+  "modell": "Chatterbox Multilingual V3 (MIT)",
+  "device": "cuda",
+  "torch": "2.6.0+cu126",
+  "sample_rate": 24000,
+  "lastetid_s": 47.08,
+  "oppvarming_s": 20.34,
+  "exaggeration": 0.7,
+  "setninger": [
+    {
+      "id": "no01_hverdag",
+      "scenario": "1 hverdagssamtale",
+      "tekst": "Hei! Så bra at du ringte. Jeg har akkurat satt på kaffen, og det er helt stille i huset. Hva har du lyst til å gjøre i dag?",
+      "fil": "samples\\chatterbox\\no01_hverdag.wav",
+      "gen_s": 52.908,
+      "audio_s": 6.08,
+      "rtf": 8.702,
+      "peak_gb": 3.476,
+      "ram_mb": 2469.1
+    },
+    {
+      "id": "no02_latter",
+      "scenario": "2 latter",
+      "tekst": "Haha, nei, det der hadde jeg virkelig ikke forventet! Du er helt umulig noen ganger.",
+      "fil": "samples\\chatterbox\\no02_latter.wav",
+      "gen_s": 129.565,
+      "audio_s": 5.16,
+      "rtf": 25.11,
+      "peak_gb": 3.399,
+      "ram_mb": 2474.1
+    },
+    {
+      "id": "no03_humor",
+      "scenario": "3 humor",
+      "tekst": "Så du at du skulle rydde hele garasjen i dag? Lykke til. Jeg gir deg tre kvarter før du står der med en skrutrekker og lurer på hvorfor du begynte.",
+      "fil": "samples\\chatterbox\\no03_humor.wav",
+      "gen_s": 6.807,
+      "audio_s": 7.12,
+      "rtf": 0.956,
+      "peak_gb": 3.507,
+      "ram_mb": 2481.1
+    },
+    {
+      "id": "no04_overraskelse",
+      "scenario": "4 overraskelse",
+      "tekst": "Oi! Klarte du faktisk å få hele greia til å kjøre på Arc B580? Det var jo skikkelig kult.",
+      "fil": "samples\\chatterbox\\no04_overraskelse.wav",
+      "gen_s": 6.11,
+      "audio_s": 5.76,
+      "rtf": 1.061,
+      "peak_gb": 3.43,
+      "ram_mb": 2478.2
+    },
+    {
+      "id": "no05_entusiasme",
+      "scenario": "5 entusiasme",
+      "tekst": "Ja! Nå er den endelig ferdig! Vi har jobbet med dette i tre uker, og alt fungerer på første forsøk. Det er helt fantastisk!",
+      "fil": "samples\\chatterbox\\no05_entusiasme.wav",
+      "gen_s": 7.24,
+      "audio_s": 7.12,
+      "rtf": 1.017,
+      "peak_gb": 3.47,
+      "ram_mb": 2486.6
+    },
+    {
+      "id": "no06_rolig",
+      "scenario": "6 rolig/omsorgsfull",
+      "tekst": "Du, jeg så at du ikke fikk sovet i natt. Det er helt greit å ta det litt med ro i dag. Du trenger ikke gjøre alt samtidig.",
+      "fil": "samples\\chatterbox\\no06_rolig.wav",
+      "gen_s": 5.897,
+      "audio_s": 5.84,
+      "rtf": 1.01,
+      "peak_gb": 3.481,
+      "ram_mb": 2483.8
+    },
+    {
+      "id": "no07_alvorlig",
+      "scenario": "7 alvorlig",
+      "tekst": "Jeg må si dette tydelig: sikkerhetskopien av bildet feilet i natt, og den siste gode kopien er fra forrige søndag. Vi bør ordne det før vi gjør noe annet.",
+      "fil": "samples\\chatterbox\\no07_alvorlig.wav",
+      "gen_s": 7.526,
+      "audio_s": 7.12,
+      "rtf": 1.057,
+      "peak_gb": 3.519,
+      "ram_mb": 2489.5
+    },
+    {
+      "id": "no08_teknisk",
+      "scenario": "8 teknisk forklaring",
+      "tekst": "Problemet var at modellen ble lastet inn i halv presisjon, men vektene var i hel presisjon. Da tok den dobbelt så mye minne og falt tilbake til prosessoren etter noen sekunder.",
+      "fil": "samples\\chatterbox\\no08_teknisk.wav",
+      "gen_s": 9.043,
+      "audio_s": 9.0,
+      "rtf": 1.005,
+      "peak_gb": 3.529,
+      "ram_mb": 2500.1
+    },
+    {
+      "id": "no09_navn",
+      "scenario": "9 navn og steder",
+      "tekst": "På torsdag skal Nikolai til Kjelsås, og May Britt kommer innom fra Asker etter jobb. Vi må innom Ski også, for å hente pakken.",
+      "fil": "samples\\chatterbox\\no09_navn.wav",
+      "gen_s": 6.751,
+      "audio_s": 6.16,
+      "rtf": 1.096,
+      "peak_gb": 3.485,
+      "ram_mb": 2494.7
+    },
+    {
+      "id": "no10_blandet",
+      "scenario": "10 norsk+engelsk teknisk",
+      "tekst": "Jeg kjørte en benchmark med llama.cpp over Vulkan, og fikk omtrent atten tokens per sekund. Men KV-cachen spiste opp skjermkortminnet, så jeg måtte senke context length til fire tusen.",
+      "fil": "samples\\chatterbox\\no10_blandet.wav",
+      "gen_s": 10.276,
+      "audio_s": 9.76,
+      "rtf": 1.053,
+      "peak_gb": 3.551,
+      "ram_mb": 2517.7
+    },
+    {
+      "id": "no11_avbrytelse",
+      "scenario": "11 avbrytelse/kort replikk",
+      "tekst": "Vent litt, mente du at du skulle handle før du dro hjem, eller etterpå?",
+      "fil": "samples\\chatterbox\\no11_avbrytelse.wav",
+      "gen_s": 5.77,
+      "audio_s": 5.56,
+      "rtf": 1.038,
+      "peak_gb": 3.398,
+      "ram_mb": 2500.2
+    },
+    {
+      "id": "no12_lang",
+      "scenario": "12 lengre sammenhengende",
+      "tekst": "Her er planen for kvelden. Først tar vi oppvasken, så lager vi middag sammen. Etter det setter vi oss ned og ser gjennom kalenderen for neste uke. Du har tre avtaler på tirsdag, og jeg tror det er lurt å flytte den ene til onsdag, så blir det litt luft mellom slagene. Så kan vi heller ta en tidlig kveld, for du sa selv at du var sliten.",
+      "fil": "samples\\chatterbox\\no12_lang.wav",
+      "gen_s": 16.031,
+      "audio_s": 15.6,
+      "rtf": 1.028,
+      "peak_gb": 3.867,
+      "ram_mb": 2558.4
+    },
+    {
+      "id": "no13_uttale",
+      "scenario": "13 uttale-feller",
+      "tekst": "Kjell kjøpte skjorte og sju kilo sjokolade i Skien. Han sa: jeg skjønner ikke hvorfor skjermen skurrer når jeg skrur den av og på.",
+      "fil": "samples\\chatterbox\\no13_uttale.wav",
+      "gen_s": 6.61,
+      "audio_s": 5.92,
+      "rtf": 1.117,
+      "peak_gb": 3.505,
+      "ram_mb": 2511.9
+    },
+    {
+      "id": "no14_tall",
+      "scenario": "14 tall, dato, klokke, pris",
+      "tekst": "Møtet er fredag 12. desember klokka 14.30. Det koster 1 249 kroner, og du får 15 prosent rabatt hvis du bestiller før 3. november.",
+      "fil": "samples\\chatterbox\\no14_tall.wav",
+      "gen_s": 9.801,
+      "audio_s": 9.24,
+      "rtf": 1.061,
+      "peak_gb": 3.484,
+      "ram_mb": 2525.8
+    },
+    {
+      "id": "no15_sporsmal",
+      "scenario": "15 spørsmål med intonasjon",
+      "tekst": "Har du husket å ta med deg handleposen? Og vet du om butikken er åpen nå, eller stenger den om ti minutter?",
+      "fil": "samples\\chatterbox\\no15_sporsmal.wav",
+      "gen_s": 5.661,
+      "audio_s": 5.04,
+      "rtf": 1.123,
+      "peak_gb": 3.437,
+      "ram_mb": 2505.5
+    }
+  ],
+  "oppsummering": {
+    "n": 15,
+    "gen_median_s": 7.24,
+    "gen_p95_s": 52.908,
+    "gen_max_s": 129.565,
+    "rtf_median": 1.057,
+    "peak_gb_max": 3.867
+  }
+}

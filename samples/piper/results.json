@@ -1,0 +1,181 @@
+{
+  "modell": "piper no_NO-talesyntese-medium (MIT, CPU)",
+  "device": "cpu",
+  "sample_rate": 22050,
+  "lastetid_s": 4.07,
+  "setninger": [
+    {
+      "id": "no01_hverdag",
+      "scenario": "1 hverdagssamtale",
+      "tekst": "Hei! Så bra at du ringte. Jeg har akkurat satt på kaffen, og det er helt stille i huset. Hva har du lyst til å gjøre i dag?",
+      "fil": "samples\\piper\\no01_hverdag.wav",
+      "gen_s": 2.907,
+      "audio_s": 7.059,
+      "rtf": 0.412,
+      "peak_gb": 0.0,
+      "ram_mb": 241.1
+    },
+    {
+      "id": "no02_latter",
+      "scenario": "2 latter",
+      "tekst": "Haha, nei, det der hadde jeg virkelig ikke forventet! Du er helt umulig noen ganger.",
+      "fil": "samples\\piper\\no02_latter.wav",
+      "gen_s": 0.265,
+      "audio_s": 4.389,
+      "rtf": 0.06,
+      "peak_gb": 0.0,
+      "ram_mb": 240.7
+    },
+    {
+      "id": "no03_humor",
+      "scenario": "3 humor",
+      "tekst": "Så du at du skulle rydde hele garasjen i dag? Lykke til. Jeg gir deg tre kvarter før du står der med en skrutrekker og lurer på hvorfor du begynte.",
+      "fil": "samples\\piper\\no03_humor.wav",
+      "gen_s": 0.352,
+      "audio_s": 7.163,
+      "rtf": 0.049,
+      "peak_gb": 0.0,
+      "ram_mb": 276.0
+    },
+    {
+      "id": "no04_overraskelse",
+      "scenario": "4 overraskelse",
+      "tekst": "Oi! Klarte du faktisk å få hele greia til å kjøre på Arc B580? Det var jo skikkelig kult.",
+      "fil": "samples\\piper\\no04_overraskelse.wav",
+      "gen_s": 0.316,
+      "audio_s": 6.211,
+      "rtf": 0.051,
+      "peak_gb": 0.0,
+      "ram_mb": 276.0
+    },
+    {
+      "id": "no05_entusiasme",
+      "scenario": "5 entusiasme",
+      "tekst": "Ja! Nå er den endelig ferdig! Vi har jobbet med dette i tre uker, og alt fungerer på første forsøk. Det er helt fantastisk!",
+      "fil": "samples\\piper\\no05_entusiasme.wav",
+      "gen_s": 0.375,
+      "audio_s": 7.488,
+      "rtf": 0.05,
+      "peak_gb": 0.0,
+      "ram_mb": 276.2
+    },
+    {
+      "id": "no06_rolig",
+      "scenario": "6 rolig/omsorgsfull",
+      "tekst": "Du, jeg så at du ikke fikk sovet i natt. Det er helt greit å ta det litt med ro i dag. Du trenger ikke gjøre alt samtidig.",
+      "fil": "samples\\piper\\no06_rolig.wav",
+      "gen_s": 0.378,
+      "audio_s": 6.246,
+      "rtf": 0.06,
+      "peak_gb": 0.0,
+      "ram_mb": 276.0
+    },
+    {
+      "id": "no07_alvorlig",
+      "scenario": "7 alvorlig",
+      "tekst": "Jeg må si dette tydelig: sikkerhetskopien av bildet feilet i natt, og den siste gode kopien er fra forrige søndag. Vi bør ordne det før vi gjør noe annet.",
+      "fil": "samples\\piper\\no07_alvorlig.wav",
+      "gen_s": 0.432,
+      "audio_s": 7.43,
+      "rtf": 0.058,
+      "peak_gb": 0.0,
+      "ram_mb": 299.0
+    },
+    {
+      "id": "no08_teknisk",
+      "scenario": "8 teknisk forklaring",
+      "tekst": "Problemet var at modellen ble lastet inn i halv presisjon, men vektene var i hel presisjon. Da tok den dobbelt så mye minne og falt tilbake til prosessoren etter noen sekunder.",
+      "fil": "samples\\piper\\no08_teknisk.wav",
+      "gen_s": 0.471,
+      "audio_s": 8.359,
+      "rtf": 0.056,
+      "peak_gb": 0.0,
+      "ram_mb": 299.5
+    },
+    {
+      "id": "no09_navn",
+      "scenario": "9 navn og steder",
+      "tekst": "På torsdag skal Nikolai til Kjelsås, og May Britt kommer innom fra Asker etter jobb. Vi må innom Ski også, for å hente pakken.",
+      "fil": "samples\\piper\\no09_navn.wav",
+      "gen_s": 0.269,
+      "audio_s": 6.385,
+      "rtf": 0.042,
+      "peak_gb": 0.0,
+      "ram_mb": 299.1
+    },
+    {
+      "id": "no10_blandet",
+      "scenario": "10 norsk+engelsk teknisk",
+      "tekst": "Jeg kjørte en benchmark med llama.cpp over Vulkan, og fikk omtrent atten tokens per sekund. Men KV-cachen spiste opp skjermkortminnet, så jeg måtte senke context length til fire tusen.",
+      "fil": "samples\\piper\\no10_blandet.wav",
+      "gen_s": 0.228,
+      "audio_s": 9.95,
+      "rtf": 0.023,
+      "peak_gb": 0.0,
+      "ram_mb": 300.1
+    },
+    {
+      "id": "no11_avbrytelse",
+      "scenario": "11 avbrytelse/kort replikk",
+      "tekst": "Vent litt, mente du at du skulle handle før du dro hjem, eller etterpå?",
+      "fil": "samples\\piper\\no11_avbrytelse.wav",
+      "gen_s": 0.21,
+      "audio_s": 3.042,
+      "rtf": 0.069,
+      "peak_gb": 0.0,
+      "ram_mb": 298.3
+    },
+    {
+      "id": "no12_lang",
+      "scenario": "12 lengre sammenhengende",
+      "tekst": "Her er planen for kvelden. Først tar vi oppvasken, så lager vi middag sammen. Etter det setter vi oss ned og ser gjennom kalenderen for neste uke. Du har tre avtaler på tirsdag, og jeg tror det er lurt å flytte den ene til onsdag, så blir det litt luft mellom slagene. Så kan vi heller ta en tidlig kveld, for du sa selv at du var sliten.",
+      "fil": "samples\\piper\\no12_lang.wav",
+      "gen_s": 0.935,
+      "audio_s": 15.882,
+      "rtf": 0.059,
+      "peak_gb": 0.0,
+      "ram_mb": 304.7
+    },
+    {
+      "id": "no13_uttale",
+      "scenario": "13 uttale-feller",
+      "tekst": "Kjell kjøpte skjorte og sju kilo sjokolade i Skien. Han sa: jeg skjønner ikke hvorfor skjermen skurrer når jeg skrur den av og på.",
+      "fil": "samples\\piper\\no13_uttale.wav",
+      "gen_s": 0.361,
+      "audio_s": 6.745,
+      "rtf": 0.054,
+      "peak_gb": 0.0,
+      "ram_mb": 325.1
+    },
+    {
+      "id": "no14_tall",
+      "scenario": "14 tall, dato, klokke, pris",
+      "tekst": "Møtet er fredag 12. desember klokka 14.30. Det koster 1 249 kroner, og du får 15 prosent rabatt hvis du bestiller før 3. november.",
+      "fil": "samples\\piper\\no14_tall.wav",
+      "gen_s": 0.389,
+      "audio_s": 9.532,
+      "rtf": 0.041,
+      "peak_gb": 0.0,
+      "ram_mb": 329.8
+    },
+    {
+      "id": "no15_sporsmal",
+      "scenario": "15 spørsmål med intonasjon",
+      "tekst": "Har du husket å ta med deg handleposen? Og vet du om butikken er åpen nå, eller stenger den om ti minutter?",
+      "fil": "samples\\piper\\no15_sporsmal.wav",
+      "gen_s": 0.257,
+      "audio_s": 5.387,
+      "rtf": 0.048,
+      "peak_gb": 0.0,
+      "ram_mb": 329.6
+    }
+  ],
+  "oppsummering": {
+    "n": 15,
+    "gen_median_s": 0.361,
+    "gen_p95_s": 0.935,
+    "gen_max_s": 2.907,
+    "rtf_median": 0.054,
+    "peak_gb_max": 0.0
+  }
+}

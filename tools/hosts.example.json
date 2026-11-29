@@ -1,0 +1,15 @@
+{
+  "_kommentar": "Kopier denne filen til hosts.json og fyll inn dine egne maskiner. hosts.json er gitignorert fordi den inneholder lokale IP-adresser og stier.",
+  "server": {
+    "host": "192.168.1.10",
+    "user": "ditt-brukernavn",
+    "key": "C:\\Users\\deg\\.ssh\\nimay",
+    "role": "Debian-server for lette tjenester"
+  },
+  "b580": {
+    "host": "192.168.1.20",
+    "user": "ditt-brukernavn",
+    "key": "C:\\Users\\deg\\.ssh\\nimay",
+    "role": "Windows-maskin med Intel Arc B580"
+  }
+}

@@ -1,0 +1,514 @@
+{
+  "speakers": [
+    {
+      "created_at": 1795909221.0,
+      "disabled_controls": [],
+      "embedding_dim": 192,
+      "has_preview": true,
+      "id": "default_853b30a7338f306e",
+      "is_default": true,
+      "label": "AmericanFemale",
+      "original_name": "AmericanFemale.mp3",
+      "scope": "default",
+      "source_type": "audio",
+      "speaker_modes": [
+        "reference",
+        "embedding"
+      ],
+      "transcript": null
+    },
+    {
+      "created_at": 1795909221.0,
+      "disabled_controls": [],
+      "embedding_dim": 192,
+      "has_preview": true,
+      "id": "default_7fe076568a17f68e",
+      "is_default": true,
+      "label": "AmericanMale",
+      "original_name": "AmericanMale.mp3",
+      "scope": "default",
+      "source_type": "audio",
+      "speaker_modes": [
+        "reference",
+        "embedding"
+      ],
+      "transcript": null
+    },
+    {
+      "created_at": 1795909221.0,
+      "disabled_controls": [],
+      "embedding_dim": 192,
+      "has_preview": true,
+      "id": "default_f76cf78a50cf8496",
+      "is_default": true,
+      "label": "Ananya hi F 1",
+      "original_name": "Ananya_hi_F_1.wav",
+      "scope": "default",
+      "source_type": "audio",
+      "speaker_modes": [
+        "reference",
+        "embedding"
+      ],
+      "transcript": null
+    },
+    {
+      "created_at": 1795909221.0,
+      "disabled_controls": [],
+      "embedding_dim": 192,
+      "has_preview": true,
+      "id": "default_849a62ace1f85759",
+      "is_default": true,
+      "label": "Arjun hi M 1",
+      "original_name": "Arjun_hi_M_1.wav",
+      "scope": "default",
+      "source_type": "audio",
+      "speaker_modes": [
+        "reference",
+        "embedding"
+      ],
+      "transcript": null
+    },
+    {
+      "created_at": 1795909221.0,
+      "disabled_controls": [],
+      "embedding_dim": 192,
+      "has_preview": true,
+      "id": "default_43a38d87b562b77a",
+      "is_default": true,
+      "label": "BritishFemale",
+      "original_name": "BritishFemale.mp3",
+      "scope": "default",
+      "source_type": "audio",
+      "speaker_modes": [
+        "reference",
+        "embedding"
+      ],
+      "transcript": null
+    },
+    {
+      "created_at": 1795909221.0,
+      "disabled_controls": [],
+      "embedding_dim": 192,
+      "has_preview": true,
+      "id": "default_26fb443b7759bce0",
+      "is_default": true,
+      "label": "Chaitanya te M 1",
+      "original_name": "Chaitanya_te_M_1.wav",
+      "scope": "default",
+      "source_type": "audio",
+      "speaker_modes": [
+        "reference",
+        "embedding"
+      ],
+      "transcript": null
+    },
+    {
+      "created_at": 1795909221.0,
+      "disabled_controls": [],
+      "embedding_dim": 192,
+      "has_preview": true,
+      "id": "default_2c5123a959875341",
+      "is_default": true,
+      "label": "Cillian en Irish M 1",
+      "original_name": "Cillian_en-Irish_M_1.wav",
+      "scope": "default",
+      "source_type": "audio",
+      "speaker_modes": [
+        "reference",
+        "embedding"
+      ],
+      "transcript": null
+    },
+    {
+      "created_at": 1795909221.0,
+      "disabled_controls": [],
+      "embedding_dim": 192,
+      "has_preview": true,
+      "id": "default_517319c805b927e9",
+      "is_default": true,
+      "label": "Gaspard fr M 1",
+      "original_name": "Gaspard_fr_M_1.mp3",
+      "scope": "default",
+      "source_type": "audio",
+      "speaker_modes": [
+        "reference",
+        "embedding"
+      ],
+      "transcript": null
+    },
+    {
+      "created_at": 1795909221.0,
+      "disabled_controls": [],
+      "embedding_dim": 192,
+      "has_preview": true,
+      "id": "default_792987ff6236e50d",
+      "is_default": true,
+      "label": "Ginevra it F 1",
+      "original_name": "Ginevra_it_F_1.mp3",
+      "scope": "default",
+      "source_type": "audio",
+      "speaker_modes": [
+        "reference",
+        "embedding"
+      ],
+      "transcript": null
+    },
+    {
+      "created_at": 1795909221.0,
+      "disabled_controls": [],
+      "embedding_dim": 192,
+      "has_preview": true,
+      "id": "default_d8a9b688b64e638d",
+      "is_default": true,
+      "label": "Haoran zh energetic M 1",
+      "original_name": "Haoran_zh-energetic_M_1.mp3",
+      "scope": "default",
+      "source_type": "audio",
+      "speaker_modes": [
+        "reference",
+        "embedding"
+      ],
+      "transcript": null
+    },
+    {
+      "created_at": 1795909221.0,
+      "disabled_controls": [],
+      "embedding_dim": 192,
+      "has_preview": true,
+      "id": "default_b78b28baf5c31a1d",
+      "is_default": true,
+      "label": "Imogen en British F 1",
+      "original_name": "Imogen_en-British_F_1.wav",
+      "scope": "default",
+      "source_type": "audio",
+      "speaker_modes": [
+        "reference",
+        "embedding"
+      ],
+      "transcript": null
+    },
+    {
+      "created_at": 1795909221.0,
+      "disabled_controls": [],
+      "embedding_dim": 192,
+      "has_preview": true,
+      "id": "default_c95cf57259ed7313",
+      "is_default": true,
+      "label": "Jett en energetic M 1",
+      "original_name": "Jett_en-energetic_M_1.wav",
+      "scope": "default",
+      "source_type": "audio",
+      "speaker_modes": [
+        "reference",
+        "embedding"
+      ],
+      "transcript": null
+    },
+    {
+      "created_at": 1795909221.0,
+      "disabled_controls": [],
+      "embedding_dim": 192,
+      "has_preview": true,
+      "id": "default_e11f53895cad62fa",
+      "is_default": true,
+      "label": "Leonor pt F 1",
+      "original_name": "Leonor_pt_F_1.wav",
+      "scope": "default",
+      "source_type": "audio",
+      "speaker_modes": [
+        "reference",
+        "embedding"
+      ],
+      "transcript": null
+    },
+    {
+      "created_at": 1795909221.0,
+      "disabled_controls": [],
+      "embedding_dim": 192,
+      "has_preview": true,
+      "id": "default_09d206a5b067ae71",
+      "is_default": true,
+      "label": "Liesel de F 1",
+      "original_name": "Liesel_de_F_1.mp3",
+      "scope": "default",
+      "source_type": "audio",
+      "speaker_modes": [
+        "reference",
+        "embedding"
+      ],
+      "transcript": null
+    },
+    {
+      "created_at": 1795909221.0,
+      "disabled_controls": [],
+      "embedding_dim": 192,
+      "has_preview": true,
+      "id": "default_ccb71e6596453e72",
+      "is_default": true,
+      "label": "Lorenzo it M 1",
+      "original_name": "Lorenzo_it_M_1.mp3",
+      "scope": "default",
+      "source_type": "audio",
+      "speaker_modes": [
+        "reference",
+        "embedding"
+      ],
+      "transcript": null
+    },
+    {
+      "created_at": 1795909221.0,
+      "disabled_controls": [],
+      "embedding_dim": 192,
+      "has_preview": true,
+      "id": "default_eaee7325255d4783",
+      "is_default": true,
+      "label": "Meilin zh energetic F 1",
+      "original_name": "Meilin_zh-energetic_F_1.wav",
+      "scope": "default",
+      "source_type": "audio",
+      "speaker_modes": [
+        "reference",
+        "embedding"
+      ],
+      "transcript": null
+    },
+    {
+      "created_at": 1795909221.0,
+      "disabled_controls": [],
+      "embedding_dim": 192,
+      "has_preview": true,
+      "id": "default_aa6e36b246dc01f9",
+      "is_default": true,
+      "label": "Minjun ko M 1",
+      "original_name": "Minjun_ko_M_1.wav",
+      "scope": "default",
+      "source_type": "audio",
+      "speaker_modes": [
+        "reference",
+        "embedding"
+      ],
+      "transcript": null
+    },
+    {
+      "created_at": 1795909221.0,
+      "disabled_controls": [],
+      "embedding_dim": 192,
+      "has_preview": true,
+      "id": "default_40a3ba1017bfb68a",
+      "is_default": true,
+      "label": "Morgana en witch F 1",
+      "original_name": "Morgana_en-witch_F_1.mp3",
+      "scope": "default",
+      "source_type": "audio",
+      "speaker_modes": [
+        "reference",
+        "embedding"
+      ],
+      "transcript": null
+    },
+    {
+      "created_at": 1795909221.0,
+      "disabled_controls": [],
+      "embedding_dim": 192,
+      "has_preview": true,
+      "id": "default_87250baa043e5bba",
+      "is_default": true,
+      "label": "Rodrigo es M 1",
+      "original_name": "Rodrigo_es_M_1.wav",
+      "scope": "default",
+      "source_type": "audio",
+      "speaker_modes": [
+        "reference",
+        "embedding"
+      ],
+      "transcript": null
+    },
+    {
+      "created_at": 1795909221.0,
+      "disabled_controls": [],
+      "embedding_dim": 192,
+      "has_preview": true,
+      "id": "default_3765f0d1140c05c0",
+      "is_default": true,
+      "label": "Rupert en British M 1",
+      "original_name": "Rupert_en-British_M_1.wav",
+      "scope": "default",
+      "source_type": "audio",
+      "speaker_modes": [
+        "reference",
+        "embedding"
+      ],
+      "transcript": null
+    },
+    {
+      "created_at": 1795909221.0,
+      "disabled_controls": [],
+      "embedding_dim": 192,
+      "has_preview": true,
+      "id": "default_c5e098c322aae901",
+      "is_default": true,
+      "label": "Sakura en anime F 1",
+      "original_name": "Sakura_en-anime_F_1.wav",
+      "scope": "default",
+      "source_type": "audio",
+      "speaker_modes": [
+        "reference",
+        "embedding"
+      ],
+      "transcript": null
+    },
+    {
+      "created_at": 1795909221.0,
+      "disabled_controls": [],
+      "embedding_dim": 192,
+      "has_preview": true,
+      "id": "default_de4d191ca7574982",
+      "is_default": true,
+      "label": "Savannah en American F 1",
+      "original_name": "Savannah_en-American_F_1.mp3",
+      "scope": "default",
+      "source_type": "audio",
+      "speaker_modes": [
+        "reference",
+        "embedding"
+      ],
+      "transcript": null
+    },
+    {
+      "created_at": 1795909221.0,
+      "disabled_controls": [],
+      "embedding_dim": 192,
+      "has_preview": true,
+      "id": "default_b7a257a5b1478493",
+      "is_default": true,
+      "label": "Seoyeon ko F 1",
+      "original_name": "Seoyeon_ko_F_1.wav",
+      "scope": "default",
+      "source_type": "audio",
+      "speaker_modes": [
+        "reference",
+        "embedding"
+      ],
+      "transcript": null
+    },
+    {
+      "created_at": 1795909221.0,
+      "disabled_controls": [],
+      "embedding_dim": 192,
+      "has_preview": true,
+      "id": "default_c3bb44b62cf13a5c",
+      "is_default": true,
+      "label": "Sravya te F 1",
+      "original_name": "Sravya_te_F_1.wav",
+      "scope": "default",
+      "source_type": "audio",
+      "speaker_modes": [
+        "reference",
+        "embedding"
+      ],
+      "transcript": null
+    },
+    {
+      "created_at": 1795909221.0,
+      "disabled_controls": [],
+      "embedding_dim": 192,
+      "has_preview": true,
+      "id": "default_3c00e421e684f949",
+      "is_default": true,
+      "label": "Thaddeus en announcervoice M 1",
+      "original_name": "Thaddeus_en-announcervoice_M_1.mp3",
+      "scope": "default",
+      "source_type": "audio",
+      "speaker_modes": [
+        "reference",
+        "embedding"
+      ],
+      "transcript": null
+    },
+    {
+      "created_at": 1795909221.0,
+      "disabled_controls": [],
+      "embedding_dim": 192,
+      "has_preview": true,
+      "id": "default_4562e98e005b69cc",
+      "is_default": true,
+      "label": "Thiago pt M 1",
+      "original_name": "Thiago_pt_M_1.wav",
+      "scope": "default",
+      "source_type": "audio",
+      "speaker_modes": [
+        "reference",
+        "embedding"
+      ],
+      "transcript": null
+    },
+    {
+      "created_at": 1795909221.0,
+      "disabled_controls": [],
+      "embedding_dim": 192,
+      "has_preview": true,
+      "id": "default_940eaff39a929da0",
+      "is_default": true,
+      "label": "Willow en asrm F 1",
+      "original_name": "Willow_en-asrm_F_1.wav",
+      "scope": "default",
+      "source_type": "audio",
+      "speaker_modes": [
+        "reference",
+        "embedding"
+      ],
+      "transcript": null
+    },
+    {
+      "created_at": 1795909221.0,
+      "disabled_controls": [],
+      "embedding_dim": 192,
+      "has_preview": true,
+      "id": "default_ec650ef042ed1f14",
+      "is_default": true,
+      "label": "Wolfgang de M 1",
+      "original_name": "Wolfgang_de_M_1.mp3",
+      "scope": "default",
+      "source_type": "audio",
+      "speaker_modes": [
+        "reference",
+        "embedding"
+      ],
+      "transcript": null
+    },
+    {
+      "created_at": 1795909221.0,
+      "disabled_controls": [],
+      "embedding_dim": 192,
+      "has_preview": true,
+      "id": "default_34370fd91e3484ef",
+      "is_default": true,
+      "label": "Wyatt en American M 1",
+      "original_name": "Wyatt_en-American_M_1.ogg",
+      "scope": "default",
+      "source_type": "audio",
+      "speaker_modes": [
+        "reference",
+        "embedding"
+      ],
+      "transcript": null
+    },
+    {
+      "created_at": 1795909221.0,
+      "disabled_controls": [],
+      "embedding_dim": 192,
+      "has_preview": true,
+      "id": "default_43e790fc116fd62a",
+      "is_default": true,
+      "label": "Ximena es F 1",
+      "original_name": "Ximena_es_F_1.wav",
+      "scope": "default",
+      "source_type": "audio",
+      "speaker_modes": [
+        "reference",
+        "embedding"
+      ],
+      "transcript": null
+    }
+  ]
+}

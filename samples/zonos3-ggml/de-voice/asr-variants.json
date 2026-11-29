@@ -1,0 +1,42 @@
+[
+  {
+    "id": "01-hilsen",
+    "voice": "de",
+    "extra": {},
+    "hyp": "Hei, jeg heter Nimay, og jeg snakker norsk. Nå skal vi se om dette fungerer.",
+    "wer": 0.0,
+    "audio_s": 6.0
+  },
+  {
+    "id": "02-overrasket",
+    "voice": "de",
+    "extra": {},
+    "hyp": "Ha-ha, nei, DD, hadde jeg virkelig ikke forventet.",
+    "wer": 0.4444,
+    "audio_s": 3.933
+  },
+  {
+    "id": "03-entusiastisk",
+    "voice": "de",
+    "extra": {},
+    "hyp": "Oi, klarte du faktisk å få hele greia til å kjøre på Agby 580? Det var jo skikkelig kult!",
+    "wer": 0.1053,
+    "audio_s": 7.667
+  },
+  {
+    "id": "04-sporsmal",
+    "voice": "de",
+    "extra": {},
+    "hyp": "Vent litt, mente du at du skulle handle før du dro hjem, eller etterpå?",
+    "wer": 0.0,
+    "audio_s": 5.133
+  },
+  {
+    "id": "05-tall",
+    "voice": "de",
+    "extra": {},
+    "hyp": "Motet er fredag tolvte desember klokka fjorten tretti. Det koster tusen to hundre og førtini kroner.",
+    "wer": 0.6154,
+    "audio_s": 7.467
+  }
+]

@@ -1,0 +1,100 @@
+{
+  "engine": "voxcpm2",
+  "lastetid_s": 15.92,
+  "setninger": 5,
+  "veggklokke_sum_s": 45.21,
+  "audio_sum_s": 51.36,
+  "rtf_samlet": 0.88,
+  "verste_s": 16.42,
+  "fallbacks": 0,
+  "rader": [
+    {
+      "id": "p11_kort",
+      "tegn": 71,
+      "budsjetter": [
+        71
+      ],
+      "veggklokke_s": 3.99,
+      "sum_gen_s": 3.99,
+      "audio_s": 4.48,
+      "rtf": 0.89,
+      "segmenter": 1,
+      "fallback": false,
+      "retries": 0,
+      "ikke_ok": 0,
+      "notater": []
+    },
+    {
+      "id": "p12_lang",
+      "tegn": 338,
+      "budsjetter": [
+        36,
+        54,
+        68,
+        109,
+        69
+      ],
+      "veggklokke_s": 16.42,
+      "sum_gen_s": 16.42,
+      "audio_s": 18.8,
+      "rtf": 0.87,
+      "segmenter": 5,
+      "fallback": false,
+      "retries": 0,
+      "ikke_ok": 0,
+      "notater": []
+    },
+    {
+      "id": "p10_blandet",
+      "tegn": 184,
+      "budsjetter": [
+        86,
+        87
+      ],
+      "veggklokke_s": 14.0,
+      "sum_gen_s": 14.0,
+      "audio_s": 16.22,
+      "rtf": 0.86,
+      "segmenter": 2,
+      "fallback": false,
+      "retries": 0,
+      "ikke_ok": 0,
+      "notater": []
+    },
+    {
+      "id": "p13_uttale",
+      "tegn": 130,
+      "budsjetter": [
+        55,
+        76
+      ],
+      "veggklokke_s": 6.6,
+      "sum_gen_s": 6.6,
+      "audio_s": 7.42,
+      "rtf": 0.89,
+      "segmenter": 2,
+      "fallback": false,
+      "retries": 0,
+      "ikke_ok": 0,
+      "notater": []
+    },
+    {
+      "id": "kontroll_kort",
+      "tegn": 60,
+      "budsjetter": [
+        24,
+        31,
+        42
+      ],
+      "veggklokke_s": 4.2,
+      "sum_gen_s": 4.2,
+      "audio_s": 4.44,
+      "rtf": 0.95,
+      "segmenter": 3,
+      "fallback": false,
+      "retries": 0,
+      "ikke_ok": 0,
+      "notater": []
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+[
+  {
+    "model": "gpt-oss:20b",
+    "rows": [
+      {
+        "prompt": "samtale",
+        "ttft_s": 0.971,
+        "total_s": 1.288,
+        "tokens": 152,
+        "tok_per_s": 126.2,
+        "svar": "Hei! En rask og enkel middag kan være pasta med tomatsaus og litt parmesan. Du kan også lage en omelett med grønnsaker og ost. Trenger du en handleliste til dette?"
+      },
+      {
+        "prompt": "verktoy",
+        "ttft_s": 0.0,
+        "total_s": 1.508,
+        "tokens": 190,
+        "tok_per_s": 132.6,
+        "svar": ""
+      },
+      {
+        "prompt": "resonnement",
+        "ttft_s": 1.015,
+        "total_s": 1.179,
+        "tokens": 146,
+        "tok_per_s": 132.2,
+        "svar": "Du bør dra hjemmefra kl. **13:20** for å være der fem minutter før avtalen."
+      },
+      {
+        "prompt": "norsk",
+        "ttft_s": 0.839,
+        "total_s": 1.095,
+        "tokens": 136,
+        "tok_per_s": 132.5,
+        "svar": "'Å ligge' beskriver en posisjon eller tilstand, mens 'å legge seg' er verbet for å gå ned i en liggende stilling."
+      }
+    ]
+  },
+  {
+    "model": "qwen3:4b",
+    "rows": [
+      {
+        "prompt": "samtale",
+        "ttft_s": 16.404,
+        "total_s": 16.605,
+        "tokens": 2688,
+        "tok_per_s": 164.1,
+        "svar": "Hei! Hvis du er litt sliten, kan jeg foreslå pølsebrød. Det er enkelt å lage!"
+      },
+      {
+        "prompt": "verktoy",
+        "ttft_s": 14.555,
+        "total_s": 14.662,
+        "tokens": 2471,
+        "tok_per_s": 169.9,
+        "svar": "Melk, brød og kaffe er lagt til på din handleliste."
+      },
+      {
+        "prompt": "resonnement",
+        "ttft_s": 5.473,
+        "total_s": 5.578,
+        "tokens": 916,
+        "tok_per_s": 168.3,
+        "svar": "Du bør dra hjemmefra kl. 13:20."
+      },
+      {
+        "prompt": "norsk",
+        "ttft_s": 19.651,
+        "total_s": 19.813,
+        "tokens": 3212,
+        "tok_per_s": 162.7,
+        "svar": "Å ligge er å være i en stilling, mens å legge seg er å gjøre seg til denne stillingen."
+      }
+    ]
+  },
+  {
+    "model": "qwen2.5:3b",
+    "rows": [
+      {
+        "prompt": "samtale",
+        "ttft_s": 0.033,
+        "total_s": 0.173,
+        "tokens": 28,
+        "tok_per_s": 201.1,
+        "svar": "Hei! Kanskje en solgte gröt med bananeer? Det er lett å lage og smakelig!"
+      },
+      {
+        "prompt": "verktoy",
+        "ttft_s": 0.065,
+        "total_s": 0.235,
+        "tokens": 31,
+        "tok_per_s": 200.6,
+        "svar": "Okay, legger til melk, brød og kaffe på din handleliste: \n- Melk\n- Brød\n- Kaffe"
+      },
+      {
+        "prompt": "resonnement",
+        "ttft_s": 0.035,
+        "total_s": 0.218,
+        "tokens": 38,
+        "tok_per_s": 207.4,
+        "svar": "Du bør dra hjemmet for å være fem minutter før din avtale. Dette betyr at du bør dra senere om 13.25."
+      },
+      {
+        "prompt": "norsk",
+        "ttft_s": 0.043,
+        "total_s": 0.228,
+        "tokens": 38,
+        "tok_per_s": 204.6,
+        "svar": "'Å ligge' og 'å legge seg' er i praksis liksamt, vi bruker de på like måte og betyr å siheet seg."
+      }
+    ]
+  }
+]

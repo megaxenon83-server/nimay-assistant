@@ -1,0 +1,65 @@
+{
+  "summary": {
+    "model": "NbAiLab/nb-whisper-large",
+    "n": 5,
+    "wer_mean": 0.5646,
+    "cer_mean": 0.4204
+  },
+  "rows": [
+    {
+      "id": "01-hilsen",
+      "ref": "Hei! Jeg heter Nimay, og jeg snakker norsk. Nå skal vi se om dette fungerer.",
+      "hyp": "Hei, Jeg heter Nimai. Oh yes, snakker norsk. Fiks. Do.",
+      "wer": 0.6667,
+      "cer": 0.4483,
+      "audio_s": 7.0,
+      "rms": 0.0835,
+      "peak": 0.622,
+      "clipped_frac": 0.0
+    },
+    {
+      "id": "02-overrasket",
+      "ref": "Haha, nei, det der hadde jeg virkelig ikke forventet!",
+      "hyp": "Nei, det der hadde jeg virkelig ikke forventet.",
+      "wer": 0.1111,
+      "cer": 0.0952,
+      "audio_s": 5.067,
+      "rms": 0.0901,
+      "peak": 0.659,
+      "clipped_frac": 0.0
+    },
+    {
+      "id": "03-entusiastisk",
+      "ref": "Oi! Klarte du faktisk å få hele greia til å kjøre på Arc B580? Det var jo skikkelig kult.",
+      "hyp": "Oi, klattedue faktisk frøy, aigria til lakker, arkb 500 og oddie. It's entall.",
+      "wer": 0.8421,
+      "cer": 0.5294,
+      "audio_s": 9.667,
+      "rms": 0.1055,
+      "peak": 0.858,
+      "clipped_frac": 0.0
+    },
+    {
+      "id": "04-sporsmal",
+      "ref": "Vent litt, mente du at du skulle handle før du dro hjem, eller etterpå?",
+      "hyp": "Vent litt, mente du, at du skulle handle for you to dra hjem el etterpå.",
+      "wer": 0.3571,
+      "cer": 0.1636,
+      "audio_s": 7.0,
+      "rms": 0.1873,
+      "peak": 0.926,
+      "clipped_frac": 0.0
+    },
+    {
+      "id": "05-tall",
+      "ref": "Motet er fredag 12. desember klokka 14.30. Det koster 1 249 kroner.",
+      "hyp": "Moteer Fredag, tolvte desember klokka fjorten tretti Dei koster tusen til hundre og fjortini kroner.",
+      "wer": 0.8462,
+      "cer": 0.8654,
+      "audio_s": 9.867,
+      "rms": 0.0696,
+      "peak": 0.619,
+      "clipped_frac": 0.0
+    }
+  ]
+}

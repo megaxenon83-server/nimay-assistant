@@ -1,0 +1,174 @@
+{
+  "timesteps": 10,
+  "sample_rate": 48000,
+  "personas": [
+    {
+      "persona": "kvinne_varm",
+      "norsk": "varm kvinne, 30-årene, rolig",
+      "beskrivelse": "(A warm Norwegian woman in her thirties, friendly and calm, speaking natural Norwegian bokmål)",
+      "linjer": [
+        {
+          "tag": "samtale",
+          "fil": "samples\\personas\\kvinne_varm\\samtale.wav",
+          "gen_s": 5.95,
+          "audio_s": 5.92,
+          "rtf": 1.01
+        },
+        {
+          "tag": "humor",
+          "fil": "samples\\personas\\kvinne_varm\\humor.wav",
+          "gen_s": 7.64,
+          "audio_s": 6.72,
+          "rtf": 1.14
+        },
+        {
+          "tag": "latter",
+          "fil": "samples\\personas\\kvinne_varm\\latter.wav",
+          "gen_s": 7.89,
+          "audio_s": 4.8,
+          "rtf": 1.64
+        },
+        {
+          "tag": "empati",
+          "fil": "samples\\personas\\kvinne_varm\\empati.wav",
+          "gen_s": 6.11,
+          "audio_s": 5.92,
+          "rtf": 1.03
+        },
+        {
+          "tag": "teknisk",
+          "fil": "samples\\personas\\kvinne_varm\\teknisk.wav",
+          "gen_s": 8.79,
+          "audio_s": 8.8,
+          "rtf": 1.0
+        }
+      ]
+    },
+    {
+      "persona": "kvinne_lekende",
+      "norsk": "ung kvinne, lekende og rask",
+      "beskrivelse": "(A young Norwegian woman, playful and quick, smiling voice, light and energetic, speaking natural Norwegian)",
+      "linjer": [
+        {
+          "tag": "samtale",
+          "fil": "samples\\personas\\kvinne_lekende\\samtale.wav",
+          "gen_s": 5.47,
+          "audio_s": 5.44,
+          "rtf": 1.01
+        },
+        {
+          "tag": "humor",
+          "fil": "samples\\personas\\kvinne_lekende\\humor.wav",
+          "gen_s": 7.12,
+          "audio_s": 7.68,
+          "rtf": 0.93
+        },
+        {
+          "tag": "latter",
+          "fil": "samples\\personas\\kvinne_lekende\\latter.wav",
+          "gen_s": 4.18,
+          "audio_s": 4.32,
+          "rtf": 0.97
+        },
+        {
+          "tag": "empati",
+          "fil": "samples\\personas\\kvinne_lekende\\empati.wav",
+          "gen_s": 8.57,
+          "audio_s": 8.48,
+          "rtf": 1.01
+        },
+        {
+          "tag": "teknisk",
+          "fil": "samples\\personas\\kvinne_lekende\\teknisk.wav",
+          "gen_s": 7.35,
+          "audio_s": 7.52,
+          "rtf": 0.98
+        }
+      ]
+    },
+    {
+      "persona": "mann_dyp",
+      "norsk": "mann, 40-årene, dyp og rolig",
+      "beskrivelse": "(A Norwegian man in his forties, deep warm voice, relaxed and confident, speaking natural Norwegian bokmål)",
+      "linjer": [
+        {
+          "tag": "samtale",
+          "fil": "samples\\personas\\mann_dyp\\samtale.wav",
+          "gen_s": 5.14,
+          "audio_s": 5.12,
+          "rtf": 1.0
+        },
+        {
+          "tag": "humor",
+          "fil": "samples\\personas\\mann_dyp\\humor.wav",
+          "gen_s": 6.08,
+          "audio_s": 6.4,
+          "rtf": 0.95
+        },
+        {
+          "tag": "latter",
+          "fil": "samples\\personas\\mann_dyp\\latter.wav",
+          "gen_s": 3.78,
+          "audio_s": 3.84,
+          "rtf": 0.99
+        },
+        {
+          "tag": "empati",
+          "fil": "samples\\personas\\mann_dyp\\empati.wav",
+          "gen_s": 7.02,
+          "audio_s": 7.04,
+          "rtf": 1.0
+        },
+        {
+          "tag": "teknisk",
+          "fil": "samples\\personas\\mann_dyp\\teknisk.wav",
+          "gen_s": 8.01,
+          "audio_s": 8.16,
+          "rtf": 0.98
+        }
+      ]
+    },
+    {
+      "persona": "mann_torr",
+      "norsk": "mann, 30-årene, tørr humor",
+      "beskrivelse": "(A Norwegian man in his thirties, dry humour, understated and slightly ironic, speaking natural Norwegian)",
+      "linjer": [
+        {
+          "tag": "samtale",
+          "fil": "samples\\personas\\mann_torr\\samtale.wav",
+          "gen_s": 6.23,
+          "audio_s": 6.24,
+          "rtf": 1.0
+        },
+        {
+          "tag": "humor",
+          "fil": "samples\\personas\\mann_torr\\humor.wav",
+          "gen_s": 6.49,
+          "audio_s": 6.88,
+          "rtf": 0.94
+        },
+        {
+          "tag": "latter",
+          "fil": "samples\\personas\\mann_torr\\latter.wav",
+          "gen_s": 4.48,
+          "audio_s": 4.32,
+          "rtf": 1.04
+        },
+        {
+          "tag": "empati",
+          "fil": "samples\\personas\\mann_torr\\empati.wav",
+          "gen_s": 5.61,
+          "audio_s": 6.08,
+          "rtf": 0.92
+        },
+        {
+          "tag": "teknisk",
+          "fil": "samples\\personas\\mann_torr\\teknisk.wav",
+          "gen_s": 8.28,
+          "audio_s": 8.8,
+          "rtf": 0.94
+        }
+      ]
+    }
+  ]
+}

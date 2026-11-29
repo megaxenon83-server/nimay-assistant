@@ -1,0 +1,42 @@
+[
+  {
+    "id": "01-hilsen",
+    "voice": "kvinne_varm",
+    "extra": {},
+    "hyp": "Hei! Jeg heter Nimai, og jeg snakker norsk. Nå skal vi se om dette fungerer.",
+    "wer": 0.0667,
+    "audio_s": 7.4
+  },
+  {
+    "id": "02-overrasket",
+    "voice": "kvinne_varm",
+    "extra": {},
+    "hyp": "Aha, nei, det der hadde jeg virkelig ikke forventet.",
+    "wer": 0.1111,
+    "audio_s": 3.933
+  },
+  {
+    "id": "03-entusiastisk",
+    "voice": "kvinne_varm",
+    "extra": {},
+    "hyp": "Oi, klarte du faktisk å få hele greia til å kjøre på ark B 580? Det var jo skikkelig kult.",
+    "wer": 0.1579,
+    "audio_s": 9.067
+  },
+  {
+    "id": "04-sporsmal",
+    "voice": "kvinne_varm",
+    "extra": {},
+    "hyp": "Vent litt, mente du at du skulle handle før du dro hjem, eller etterpå?",
+    "wer": 0.0,
+    "audio_s": 5.333
+  },
+  {
+    "id": "05-tall",
+    "voice": "kvinne_varm",
+    "extra": {},
+    "hyp": "Mottet er fredag 12. desember klokka 14.30. Det koster 1240 kroner.",
+    "wer": 0.2308,
+    "audio_s": 8.6
+  }
+]
