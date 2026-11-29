@@ -1,0 +1,97 @@
+name: Release
+
+# Prosjektregel: hver patch skal gi en ny release, og ALLE apper skal legges ved
+# i hver release - også de som ikke er endret. Brukeren skal alltid kunne laste
+# ned en komplett, fungerende versjon fra én side.
+#
+# Utlosere:
+#   * push av en tag som starter med v (f.eks. v0.1.1)
+#   * manuelt fra Actions-fanen (workflow_dispatch)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Versjon uten v, f.eks. 0.1.1'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Les versjon
+        id: ver
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "version=${{ github.event.inputs.version }}" >> $GITHUB_OUTPUT
+          else
+            echo "version=${GITHUB_REF_NAME#v}" >> $GITHUB_OUTPUT
+          fi
+
+      - name: JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Bygg Android-APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --console=plain --no-daemon
+
+      - name: Pakk Windows-tjeneren
+        run: |
+          set -e
+          V="${{ steps.ver.outputs.version }}"
+          mkdir -p dist .stage/nimay-server
+          cp -r nimay .stage/nimay-server/
+          find .stage -name '__pycache__' -type d -exec rm -rf {} +
+          cp -r installer/* .stage/nimay-server/
+          rm -f .stage/nimay-server/build-installer.ps1
+          cp README.md LICENSE .stage/nimay-server/
+          cp -r docs .stage/nimay-server/
+          cp tools/hosts.example.json .stage/nimay-server/ || true
+          cd .stage/nimay-server && zip -qr "../../dist/Nimay-Server-${V}-windows.zip" .
+          cd ../..
+          cp android/app/build/outputs/apk/debug/app-debug.apk "dist/Nimay-Android-${V}-debug.apk"
+          cd dist
+          sha256sum Nimay-* > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Publiser release med alle apper
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.ver.outputs.version }}
+          name: Nimay ${{ steps.ver.outputs.version }}
+          generate_release_notes: true
+          body: |
+            ## Nimay ${{ steps.ver.outputs.version }}
+
+            Alle apper ligger vedlagt i denne releasen, også de som ikke er endret.
+
+            | App | Fil |
+            |---|---|
+            | Android | `Nimay-Android-${{ steps.ver.outputs.version }}-debug.apk` |
+            | Windows-tjener | `Nimay-Server-${{ steps.ver.outputs.version }}-windows.zip` |
+
+            Windows-tjeneren laster ned PyTorch og VoxCPM2 (~13 GB) ved første oppsett.
+            Alt kjører lokalt – ingen sky, ingen API-nøkler.
+
+            Sjekksummer: `SHA256SUMS.txt`.
+          files: |
+            dist/Nimay-Android-${{ steps.ver.outputs.version }}-debug.apk
+            dist/Nimay-Server-${{ steps.ver.outputs.version }}-windows.zip
+            dist/SHA256SUMS.txt
+          fail_on_unmatched_files: true
