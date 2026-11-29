@@ -344,6 +344,23 @@ def create_app(store: VoiceStore, auth: Auth, tts: Optional[TtsService] = None,
     return app
 
 
+def _port_in_use(port: int) -> bool:
+    """Sjekker om noen allerede lytter pa porten, for vi laster en 6 GB modell."""
+    import socket
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.settimeout(0.5)
+        return s.connect_ex(("127.0.0.1", port)) == 0
+
+
+def _running_nimay(port: int) -> bool:
+    try:
+        import urllib.request
+        with urllib.request.urlopen("http://127.0.0.1:%d/api/health" % port, timeout=2) as r:
+            return b'"status":"ok"' in r.read(200)
+    except Exception:
+        return False
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=8088)
@@ -353,6 +370,21 @@ def main():
                     help="vis paringskode og QR ved oppstart")
     args = ap.parse_args()
 
+    # --- forhåndssjekk: ikke start en ekstra tjener som stjeler VRAM ---
+    if _port_in_use(args.port):
+        if _running_nimay(args.port):
+            print("", flush=True)
+            print("  Nimay kjorer ALLEREDE pa port %d." % args.port, flush=True)
+            print("  Du trenger ikke starte den igjen - apne http://127.0.0.1:%d/api/health" % args.port, flush=True)
+            print("  eller bruk 'schtasks /Run /TN \"Nimay Server\"' hvis du vil restarte.", flush=True)
+            print("", flush=True)
+            raise SystemExit(2)
+        print("", flush=True)
+        print("  Port %d er opptatt av et annet program." % args.port, flush=True)
+        print("  Stopp det, eller velg en annen port med --port.", flush=True)
+        print("", flush=True)
+        raise SystemExit(2)
+
     import uvicorn
     store = VoiceStore()
     auth = Auth()
@@ -360,7 +392,20 @@ def main():
     if pin:
         print("[voice-server] FORSTE OPPSTART - eier-PIN: %s (lagres ikke i klartekst)" % pin,
               flush=True)
-    tts = TtsService(args.device) if args.preload else None
+    try:
+        tts = TtsService(args.device) if args.preload else None
+    except RuntimeError as exc:
+        msg = str(exc)
+        if "OUT_OF_RESOURCES" in msg or "out of memory" in msg.lower():
+            print("", flush=True)
+            print("  Kunne ikke laste stemmemodellen: ikke nok ledig GPU-minne.", flush=True)
+            print("  VoxCPM2 trenger ca. 6,5 GB. Sjekk hva som bruker skjermkortet:", flush=True)
+            print("    ollama ps            (losser ingen modeller av seg selv)", flush=True)
+            print("    Get-Counter '\\GPU Process Memory(*)\\Dedicated Usage'", flush=True)
+            print("  Lukk andre AI-programmer og prov igjen.", flush=True)
+            print("", flush=True)
+            raise SystemExit(3)
+        raise
     pair = Pairing()
     app = create_app(store, auth, tts, args.device, pair, args.port)
     print("[voice-server] %d stemmer, modell %s, modellversjon %s"

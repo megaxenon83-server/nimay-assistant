@@ -1,0 +1,14 @@
+﻿{
+    "tag":  "q8-gpu4",
+    "mode":  "gpu",
+    "wall_s":  191.3,
+    "samples":  235,
+    "vram_max_mb":  5785.7,
+    "vram_avg_mb":  4848.5,
+    "gpu_pct_max":  175,
+    "gpu_pct_avg":  83,
+    "gpu_other_max_mb":  1846.4,
+    "gpu_other_avg_mb":  1177.5,
+    "ram_max_mb":  1692.4,
+    "ram_avg_mb":  1650.1
+}

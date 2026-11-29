@@ -1,0 +1,15 @@
+no01_hverdag	Hei! Så bra at du ringte. Jeg har akkurat satt på kaffen, og det er helt stille i huset. Hva har du lyst til å gjøre i dag?
+no02_latter	Haha, nei, det der hadde jeg virkelig ikke forventet! Du er helt umulig noen ganger.
+no03_humor	Så du at du skulle rydde hele garasjen i dag? Lykke til. Jeg gir deg tre kvarter før du står der med en skrutrekker og lurer på hvorfor du begynte.
+no04_overraskelse	Oi! Klarte du faktisk å få hele greia til å kjøre på Arc B580? Det var jo skikkelig kult.
+no05_entusiasme	Ja! Nå er den endelig ferdig! Vi har jobbet med dette i tre uker, og alt fungerer på første forsøk. Det er helt fantastisk!
+no06_rolig	Du, jeg så at du ikke fikk sovet i natt. Det er helt greit å ta det litt med ro i dag. Du trenger ikke gjøre alt samtidig.
+no07_alvorlig	Jeg må si dette tydelig: sikkerhetskopien av bildet feilet i natt, og den siste gode kopien er fra forrige søndag. Vi bør ordne det før vi gjør noe annet.
+no08_teknisk	Problemet var at modellen ble lastet inn i halv presisjon, men vektene var i hel presisjon. Da tok den dobbelt så mye minne og falt tilbake til prosessoren etter noen sekunder.
+no09_navn	På torsdag skal Nikolai til Kjelsås, og May Britt kommer innom fra Asker etter jobb. Vi må innom Ski også, for å hente pakken.
+no10_blandet	Jeg kjørte en benchmark med llama.cpp over Vulkan, og fikk omtrent atten tokens per sekund. Men KV-cachen spiste opp skjermkortminnet, så jeg måtte senke context length til fire tusen.
+no11_avbrytelse	Vent litt, mente du at du skulle handle før du dro hjem, eller etterpå?
+no12_lang	Her er planen for kvelden. Først tar vi oppvasken, så lager vi middag sammen. Etter det setter vi oss ned og ser gjennom kalenderen for neste uke. Du har tre avtaler på tirsdag, og jeg tror det er lurt å flytte den ene til onsdag, så blir det litt luft mellom slagene. Så kan vi heller ta en tidlig kveld, for du sa selv at du var sliten.
+no13_uttale	Kjell kjøpte skjorte og sju kilo sjokolade i Skien. Han sa: jeg skjønner ikke hvorfor skjermen skurrer når jeg skrur den av og på.
+no14_tall	Møtet er fredag 12. desember klokka 14.30. Det koster 1 249 kroner, og du får 15 prosent rabatt hvis du bestiller før 3. november.
+no15_sporsmal	Har du husket å ta med deg handleposen? Og vet du om butikken er åpen nå, eller stenger den om ti minutter?

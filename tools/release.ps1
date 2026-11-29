@@ -63,6 +63,8 @@ if (-not $HoppOverBygg) {
     Copy-Item (Join-Path $Root 'README.md'), (Join-Path $Root 'LICENSE') $stage -Force
     robocopy (Join-Path $Root 'docs') (Join-Path $stage 'docs') /E /NFL /NDL /NJH /NJS | Out-Null
     Copy-Item (Join-Path $Root 'tools\hosts.example.json') $stage -Force -ErrorAction SilentlyContinue
+    # ta med hjelpeverktoyene (release, oppdatering, pinnrotering) men aldri hosts.json
+    robocopy (Join-Path $Root 'tools') (Join-Path $stage 'tools') /E /NFL /NDL /NJH /NJS /XF hosts.json *.log | Out-Null
     $zip = Join-Path $Dist "Nimay-Server-$Versjon-windows.zip"
     Remove-Item $zip -ErrorAction SilentlyContinue
     Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip -CompressionLevel Optimal

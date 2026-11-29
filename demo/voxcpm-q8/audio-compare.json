@@ -1,0 +1,179 @@
+{
+  "summary": {
+    "n": 15,
+    "q8_total_s": 126.56,
+    "bf16_total_s": 124.96,
+    "duration_ratio_mean": 1.088,
+    "duration_ratio_min": 0.754,
+    "duration_ratio_max": 1.55,
+    "q8_rms_mean": 0.0788,
+    "bf16_rms_mean": 0.0759
+  },
+  "setninger": [
+    {
+      "id": "no01_hverdag",
+      "q8_s": 6.72,
+      "bf16_s": 8.32,
+      "dur_ratio": 0.808,
+      "q8_rms": 0.0529,
+      "bf16_rms": 0.0876,
+      "q8_peak": 0.363,
+      "bf16_peak": 0.97,
+      "sr": 48000
+    },
+    {
+      "id": "no02_latter",
+      "q8_s": 4.96,
+      "bf16_s": 3.2,
+      "dur_ratio": 1.55,
+      "q8_rms": 0.1067,
+      "bf16_rms": 0.0653,
+      "q8_peak": 0.866,
+      "bf16_peak": 0.488,
+      "sr": 48000
+    },
+    {
+      "id": "no03_humor",
+      "q8_s": 8.64,
+      "bf16_s": 7.04,
+      "dur_ratio": 1.227,
+      "q8_rms": 0.0369,
+      "bf16_rms": 0.0109,
+      "q8_peak": 0.334,
+      "bf16_peak": 0.123,
+      "sr": 48000
+    },
+    {
+      "id": "no04_overraskelse",
+      "q8_s": 5.76,
+      "bf16_s": 5.76,
+      "dur_ratio": 1.0,
+      "q8_rms": 0.0983,
+      "bf16_rms": 0.1136,
+      "q8_peak": 0.698,
+      "bf16_peak": 0.788,
+      "sr": 48000
+    },
+    {
+      "id": "no05_entusiasme",
+      "q8_s": 8.16,
+      "bf16_s": 7.2,
+      "dur_ratio": 1.133,
+      "q8_rms": 0.0885,
+      "bf16_rms": 0.0843,
+      "q8_peak": 0.879,
+      "bf16_peak": 0.664,
+      "sr": 48000
+    },
+    {
+      "id": "no06_rolig",
+      "q8_s": 7.2,
+      "bf16_s": 5.28,
+      "dur_ratio": 1.364,
+      "q8_rms": 0.0911,
+      "bf16_rms": 0.0764,
+      "q8_peak": 0.559,
+      "bf16_peak": 0.545,
+      "sr": 48000
+    },
+    {
+      "id": "no07_alvorlig",
+      "q8_s": 11.2,
+      "bf16_s": 9.6,
+      "dur_ratio": 1.167,
+      "q8_rms": 0.0641,
+      "bf16_rms": 0.0505,
+      "q8_peak": 0.701,
+      "bf16_peak": 0.317,
+      "sr": 48000
+    },
+    {
+      "id": "no08_teknisk",
+      "q8_s": 10.56,
+      "bf16_s": 11.84,
+      "dur_ratio": 0.892,
+      "q8_rms": 0.0452,
+      "bf16_rms": 0.0693,
+      "q8_peak": 0.414,
+      "bf16_peak": 0.671,
+      "sr": 48000
+    },
+    {
+      "id": "no09_navn",
+      "q8_s": 8.96,
+      "bf16_s": 8.16,
+      "dur_ratio": 1.098,
+      "q8_rms": 0.0702,
+      "bf16_rms": 0.1037,
+      "q8_peak": 0.56,
+      "bf16_peak": 0.9,
+      "sr": 48000
+    },
+    {
+      "id": "no10_blandet",
+      "q8_s": 12.8,
+      "bf16_s": 11.68,
+      "dur_ratio": 1.096,
+      "q8_rms": 0.084,
+      "bf16_rms": 0.0779,
+      "q8_peak": 0.697,
+      "bf16_peak": 0.816,
+      "sr": 48000
+    },
+    {
+      "id": "no11_avbrytelse",
+      "q8_s": 4.32,
+      "bf16_s": 3.52,
+      "dur_ratio": 1.227,
+      "q8_rms": 0.0767,
+      "bf16_rms": 0.0805,
+      "q8_peak": 0.593,
+      "bf16_peak": 0.474,
+      "sr": 48000
+    },
+    {
+      "id": "no12_lang",
+      "q8_s": 17.12,
+      "bf16_s": 20.8,
+      "dur_ratio": 0.823,
+      "q8_rms": 0.1091,
+      "bf16_rms": 0.0812,
+      "q8_peak": 0.879,
+      "bf16_peak": 0.926,
+      "sr": 48000
+    },
+    {
+      "id": "no13_uttale",
+      "q8_s": 7.2,
+      "bf16_s": 7.84,
+      "dur_ratio": 0.918,
+      "q8_rms": 0.1138,
+      "bf16_rms": 0.0835,
+      "q8_peak": 0.787,
+      "bf16_peak": 0.952,
+      "sr": 48000
+    },
+    {
+      "id": "no14_tall",
+      "q8_s": 8.32,
+      "bf16_s": 11.04,
+      "dur_ratio": 0.754,
+      "q8_rms": 0.0431,
+      "bf16_rms": 0.0905,
+      "q8_peak": 0.297,
+      "bf16_peak": 0.831,
+      "sr": 48000
+    },
+    {
+      "id": "no15_sporsmal",
+      "q8_s": 4.64,
+      "bf16_s": 3.68,
+      "dur_ratio": 1.261,
+      "q8_rms": 0.1016,
+      "bf16_rms": 0.0638,
+      "q8_peak": 0.647,
+      "bf16_peak": 0.5,
+      "sr": 48000
+    }
+  ]
+}

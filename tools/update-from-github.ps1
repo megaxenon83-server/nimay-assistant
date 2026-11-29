@@ -56,8 +56,21 @@ $tmp = Join-Path $env:TEMP ("nimay-" + [guid]::NewGuid().ToString('N').Substring
 Log "laster ned $($asset.name) ($([math]::Round($asset.size / 1MB, 1)) MB)"
 Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $tmp -Headers $headers -TimeoutSec 600
 
+# Tjeneren kjorer fra samme mappe. Den ma stoppes for vi bytter ut filene,
+# ellers er filene last og Move-Item feiler.
+$wasRunning = $false
+$running = Get-CimInstance Win32_Process -Filter "Name='python.exe'" |
+    Where-Object { $_.CommandLine -like '*voice_server*' }
+if ($running) {
+    $wasRunning = $true
+    Log "stopper kjorende tjener for a bytte filer"
+    schtasks /End /TN "Nimay Server" 2>&1 | Out-Null
+    $running | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+    Start-Sleep -Seconds 3
+}
+
 $backup = "$InstallDir.bak"
-if (Test-Path $backup) { Remove-Item $backup -Recurse -Force }
+if (Test-Path $backup) { Remove-Item $backup -Recurse -Force -ErrorAction SilentlyContinue }
 if (Test-Path $InstallDir) { Move-Item $InstallDir $backup }
 
 New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
@@ -66,23 +79,10 @@ Remove-Item $tmp -Force
 Set-Content -Path $VersionFile -Value $latest -Encoding ascii
 Log "oppdatert til $latest"
 
-if ($Restart) {
-    $running = Get-CimInstance Win32_Process -Filter "Name='python.exe'" |
-        Where-Object { $_.CommandLine -like '*voice_server*' }
-    if ($running) {
-        Log "restarter stemmetjeneren"
-        $running | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
-        Start-Sleep -Seconds 2
-    }
-    $py = Join-Path $InstallDir 'envs\voice\Scripts\python.exe'
-    if (Test-Path $py) {
-        Start-Process -FilePath $py `
-            -ArgumentList '-m', 'nimay.voice_server', '--port', '8088', '--preload', '--pair-on-start' `
-            -WorkingDirectory $InstallDir -WindowStyle Hidden
-        Log "tjeneren er startet igjen"
-    } else {
-        Log "Python-miljoet mangler i $InstallDir - kjor setup-nimay.ps1"
-    }
+if ($Restart -or $wasRunning) {
+    Log "starter tjeneren igjen"
+    schtasks /Run /TN "Nimay Server" 2>&1 | Out-Null
+    Log "tjeneren er startet (modellen bruker ca. 90 s pa a laste)"
 }
 
 Log "ferdig"

@@ -1,0 +1,51 @@
+{
+  "oppsummering": {
+    "modell": "NbAiLab/nb-whisper-large",
+    "n": 5,
+    "wer_snitt": 0.2094,
+    "cer_snitt": 0.1078,
+    "lastetid_s": 10.89
+  },
+  "rader": [
+    {
+      "id": "no01_hverdag",
+      "ref": "Hei! Så bra at du ringte. Jeg har akkurat satt på kaffen, og det er helt stille i huset. Hva har du lyst til å gjøre i dag?",
+      "hyp": "Hei! Så bra at du ringte. Jegg har akkurat satt prekaffen. Og det er helt stille i huset. Hva har du lyst til i dag?",
+      "wer": 0.1786,
+      "cer": 0.0989,
+      "asr_s": 1.83
+    },
+    {
+      "id": "no02_latter",
+      "ref": "Haha, nei, det der hadde jeg virkelig ikke forventet! Du er helt umulig noen ganger.",
+      "hyp": "Ha-ha, nei! Det der hadde jeg virkelig ikke forventa. Du er helt umulig noen ganger.",
+      "wer": 0.2,
+      "cer": 0.0303,
+      "asr_s": 0.99
+    },
+    {
+      "id": "no03_humor",
+      "ref": "Så du at du skulle rydde hele garasjen i dag? Lykke til. Jeg gir deg tre kvarter før du står der med en skrutrekker og lurer på hvorfor du begynte.",
+      "hyp": "Du skulle rydde hele garasjen i dag. Lykke til. Jeg gir deg tre kvarter. Far, du står der med en skrutrekker og lurer på hvorfor du begynte.",
+      "wer": 0.1333,
+      "cer": 0.0609,
+      "asr_s": 1.51
+    },
+    {
+      "id": "no04_overraskelse",
+      "ref": "Oi! Klarte du faktisk å få hele greia til å kjøre på Arc B580? Det var jo skikkelig kult.",
+      "hyp": "Oi. Klarte du faktisk øens von Hele-greia til Kjør RP ARK B580? Det var skikkelig kult.",
+      "wer": 0.3684,
+      "cer": 0.1912,
+      "asr_s": 1.23
+    },
+    {
+      "id": "no05_entusiasme",
+      "ref": "Ja! Nå er den endelig ferdig! Vi har jobbet med dette i tre uker, og alt fungerer på første forsøk. Det er helt fantastisk!",
+      "hyp": "Ja, Nennesund er den endelig ferdig, vi har jobbet med dette i tre uker, og alt fungerer for største forsink. Det er helt fantastisk.",
+      "wer": 0.1667,
+      "cer": 0.1579,
+      "asr_s": 1.39
+    }
+  ]
+}

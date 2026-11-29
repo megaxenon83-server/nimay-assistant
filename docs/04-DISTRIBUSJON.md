@@ -168,3 +168,38 @@ Dette henger sammen med GitHub-spørsmålet:
 | Kode-signering (ellers SmartScreen-advarsel) | Middels |
 | Auto-oppdatering av kode og modeller | Lav |
 | Avinstallering som spør om stemmeprofiler skal beholdes | Lav |
+
+---
+
+## 9. Tjeneren kjorer pa B580 (oppdatert 29.11.2026)
+
+Voice Studio kjorer na pa `DESKTOP-O016JMG` – **192.168.50.3:8088** – med VoxCPM2 pa Intel Arc via PyTorch XPU. RTX 4080-maskinen brukes bare til utvikling.
+
+| Detalj | Verdi |
+|---|---|
+| Adresse (LAN) | `http://192.168.50.3:8088` |
+| Tailscale | `http://100.105.157.25:8088` (node `desktop-o016jmg`) |
+| Kaldstart | **90–96 s** (XPU laster 6,5 GB modell + oppvarming) |
+| Varm responstid | ~1,4 s per setning |
+| Oppstart | Planlagt oppgave «Nimay Server», kjorer ved innlogging og ved maskinstart |
+| Kode | `F:\nimay\app` (oppdateres automatisk fra GitHub hvert 30. min) |
+
+### To fallgruver som kostet tid
+
+1. **Brannmuren.** Porten lyttet lokalt, men svarte ikke pa LAN. Løsningen var en regel for privat/domene-profil:
+   ```powershell
+   netsh advfirewall firewall add rule name="Nimay Server (8088)" dir=in action=allow protocol=TCP localport=8088 profile=private
+   ```
+   Uten denne virker alt lokalt og ingenting fra telefonen.
+
+2. **To tjenere pa samme GPU.** En gammel instans holdt 5,9 GB, den nye trengte 6,5 GB, og resultatet var `UR_RESULT_ERROR_OUT_OF_RESOURCES` – en feilmelding som ikke sier hva som er galt. Tjeneren sjekker na porten for den laster modellen og sier tydelig fra (`v0.3.1`).
+
+### Restart og paring
+
+```powershell
+# restart (laster modellen pa nytt, ca. 90 s)
+schtasks /End /TN "Nimay Server"; schtasks /Run /TN "Nimay Server"
+
+# ny paringskode mot B580
+tools\pair-now.ps1 -Pin <eier-PIN> -Base http://192.168.50.3:8088
+```
