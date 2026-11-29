@@ -135,6 +135,40 @@ def direkte_aapne(tekst: str):
     return url, "Åpner %s." % domene
 
 
+_ALARM = re.compile(
+    r"(?:sett|still|lag|lag\s+en)\s+(?:en\s+)?alarm\s+(?:pa\s+|til\s+)?(?:klokka\s+|kl\.?\s*)?"
+    r"(\d{1,2})(?:[:.](\d{2}))?",
+    re.IGNORECASE,
+)
+_ALARM_ORD = re.compile(
+    r"(?:sett|still|lag|lag\s+en)\s+(?:en\s+)?alarm\s+(?:pa\s+|til\s+)?(?:klokka\s+|kl\.?\s*)?"
+    r"([a-zæøå]+)",
+    re.IGNORECASE,
+)
+_TIMER = {
+    "ett": 1, "to": 2, "tre": 3, "fire": 4, "fem": 5, "seks": 6, "sju": 7, "syv": 7,
+    "åtte": 8, "atte": 8, "ni": 9, "ti": 10, "elleve": 11, "tolv": 12,
+}
+
+
+def direkte_alarm(tekst: str):
+    """Returnerer (tid, svar) hvis brukeren ber om en alarm med klokkeslett."""
+    t = (tekst or "").strip()
+    m = _ALARM.search(t)
+    if m:
+        time = int(m.group(1))
+        minutt = int(m.group(2) or 0)
+        if 0 <= time <= 23 and 0 <= minutt <= 59:
+            return "%02d:%02d" % (time, minutt), "Alarmen er satt til %02d:%02d." % (time, minutt)
+    m = _ALARM_ORD.search(t)
+    if m:
+        ord_ = m.group(1).lower()
+        if ord_ in _TIMER:
+            time = _TIMER[ord_]
+            return "%02d:00" % time, "Alarmen er satt til %02d:00." % time
+    return None
+
+
 class Brain:
     """Tynn klient mot en OpenAI-kompatibel lokalmodell."""
 
@@ -399,8 +433,14 @@ class Brain:
         return msgs
 
     def svar(self, tekst: str, historikk: Optional[List[dict]] = None,
-             maks_runder: int = 3) -> Dict[str, Any]:
+             maks_runder: int = 4) -> Dict[str, Any]:
         """Ett svar, med opptil `maks_runder` verktoykall."""
+        alarm = direkte_alarm(tekst)
+        if alarm is not None:
+            self.siste_handling = {"type": "alarm", "tid": alarm[0]}
+            return {"svar": alarm[1], "verktoy": ["sett_alarm"],
+                    "modell": "regel", "sekunder": 0.0}
+
         aapne = direkte_aapne(tekst)
         if aapne is not None:
             self.siste_handling = {"type": "aapne_url", "url": aapne[0]}
@@ -476,8 +516,28 @@ class Brain:
                 msgs.append({"role": "tool", "tool_call_id": k.get("id", navn),
                              "content": resultat})
 
+        # Modellen brukte alle rundene pa verktoy. Da ber vi om et svar uten
+        # verktoy, slik at brukeren alltid far noe - aldri en tom hånd.
+        try:
+            msgs.append({
+                "role": "system",
+                "content": "Svar na med det du har funnet. Ikke bruk verktoy. Vær kort.",
+            })
+            with _post(self.base_url + "/chat/completions",
+                       {"model": self.model, "messages": msgs, "temperature": 0.35,
+                        "stream": False, "think": False, "keep_alive": "30m"},
+                       self.timeout) as r:
+                data = json.loads(r.read().decode("utf-8"))
+            mld = (data.get("choices") or [{}])[0].get("message") or {}
+            svar = (mld.get("content") or "").strip()
+        except Exception:  # noqa: BLE001
+            svar = ""
+        if not svar:
+            svar = "Jeg fant ikke et klart svar. Kan du sporre litt mer presist?"
+        if forord:
+            svar = " ".join(forord + [svar]).strip()
         return {
-            "svar": "Beklager, jeg rotet meg bort i verktoyene. Kan du si det en gang til?",
+            "svar": svar,
             "verktoy": brukt,
             "modell": self.model,
             "sekunder": round(time.time() - start, 2),
