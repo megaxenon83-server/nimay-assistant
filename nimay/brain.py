@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import time
 import urllib.error
 import urllib.request
@@ -46,12 +47,63 @@ class BrainError(RuntimeError):
     pass
 
 
+# Ord som tyder pa at brukeren ber om en handling, ikke stiller et sporsmal.
+HANDLINGSMONSTER = [
+    r"\blegg\b",
+    r"\bsett\b",
+    r"\bminn meg\b",
+    r"\bhusk\b",
+    r"\bfjern\b",
+    r"\bslett\b",
+    r"\btom (handlelisten|lista)\b",
+    r"\bhandleliste\b",
+]
+
+
+def ser_ut_som_handling(tekst: str) -> bool:
+    import re as _re
+    t = (tekst or "").lower()
+    return any(_re.search(m, t) for m in HANDLINGSMONSTER)
+
+
 def _post(url: str, payload: dict, timeout: float, stream: bool = False):
     data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
     req = urllib.request.Request(url, data=data, method="POST")
     req.add_header("Content-Type", "application/json")
     req.add_header("Accept", "text/event-stream" if stream else "application/json")
     return urllib.request.urlopen(req, timeout=timeout)
+
+
+# Den vanligste kommandoen i en familie: legg noe pa handlelisten.
+# Vi lar ikke en 4B-modell avgjore om den skal kalle verktoyet - vi gjor det selv,
+# og svarer kort. Da kan assistenten aldri pastaa at den har lagt noe til uten a ha gjort det.
+_LEGG_TIL = re.compile(
+    r"(?:legg|sett|tilføy|tilfoy)\s+(?:til\s+)?(.+?)\s+(?:på|pa|paa|til)\s+handlelist",
+    re.IGNORECASE,
+)
+
+
+def direkte_handleliste(tekst: str, family) -> Optional[str]:
+    """Returnerer et ferdig svar hvis teksten er en klar 'legg X pa handlelisten'."""
+    t = (tekst or "").strip()
+    if not t or t.endswith("?") or family is None:
+        return None
+    lav = t.lower()
+    if lav.startswith(("skal jeg", "kan du", "kan dere", "bor jeg", "hva")):
+        return None
+    m = _LEGG_TIL.search(t)
+    if not m:
+        return None
+    raa = m.group(1)
+    varer = [v.strip(" .!,") for v in re.split(r",|\s+og\s+|\s+\+\s+", raa) if v.strip(" .!,")]
+    if not varer:
+        return None
+    nye = family.legg_til(varer)
+    if nye:
+        if len(nye) == 1:
+            return "La til %s på handlelisten." % nye[0]
+        return "La til %s og %s på handlelisten." % (", ".join(nye[:-1]), nye[-1])
+    return "De står allerede på handlelisten."
 
 
 class Brain:
@@ -215,23 +267,29 @@ class Brain:
     def svar(self, tekst: str, historikk: Optional[List[dict]] = None,
              maks_runder: int = 3) -> Dict[str, Any]:
         """Ett svar, med opptil `maks_runder` verktoykall."""
+        direkte = direkte_handleliste(tekst, self.family)
+        if direkte is not None:
+            return {"svar": direkte, "verktoy": ["legg_til_handleliste"],
+                    "modell": "regel", "sekunder": 0.0}
+
         msgs = self._meldinger(historikk, tekst)
         verktoy = self.verktoydefinisjoner()
         brukt: List[str] = []
         start = time.time()
 
-        for _ in range(maks_runder):
+        tving_forst = False
+        for runde in range(maks_runder):
             payload = {
                 "model": self.model,
                 "messages": msgs,
-                "temperature": 0.6,
+                "temperature": 0.35,
                 "stream": False,
                 "think": False,
                 "keep_alive": "30m",
             }
             if verktoy:
                 payload["tools"] = verktoy
-                payload["tool_choice"] = "auto"
+                payload["tool_choice"] = "required" if tving_forst else "auto"
             try:
                 with _post(self.base_url + "/chat/completions", payload, self.timeout) as r:
                     data = json.loads(r.read().decode("utf-8"))
@@ -244,6 +302,12 @@ class Brain:
             mld = valg.get("message") or {}
             kall = mld.get("tool_calls") or []
             if not kall:
+                # Modellen svarte med tekst. Ber brukeren om en handling, gjor vi
+                # ett forsok til der verktoykall er pakrevd - ellers kunne den
+                # pastatt at den la noe pa handlelisten uten aa gjore det.
+                if verktoy and not brukt and not tving_forst and ser_ut_som_handling(tekst):
+                    tving_forst = True
+                    continue
                 return {
                     "svar": (mld.get("content") or "").strip(),
                     "verktoy": brukt,
