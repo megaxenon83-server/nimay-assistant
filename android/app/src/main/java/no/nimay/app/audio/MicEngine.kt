@@ -47,12 +47,16 @@ class MicEngine(private val context: Context) {
     private var noise: NoiseSuppressor? = null
     private var thread: Thread? = null
     private val running = AtomicBoolean(false)
+
+    /** Lyden som er tatt opp siden forrige start, klar for tale-til-tekst. */
+    private val opptak = java.util.ArrayList<Short>(16_000 * 20)
     private val mainHandler = Handler(Looper.getMainLooper())
     private var errorSink: ((String) -> Unit)? = null
 
     val isRunning: Boolean get() = running.get()
 
     fun start(onLevel: (Float) -> Unit, onError: (String) -> Unit): Boolean {
+        synchronized(opptak) { opptak.clear() }
         if (running.get()) return true
 
         val minBuffer = AudioRecord.getMinBufferSize(
@@ -135,6 +139,9 @@ class MicEngine(private val context: Context) {
                     val read = rec.read(buffer, 0, buffer.size)
                     if (read > 0) {
                         onLevel(levelOf(buffer, read))
+            if (read > 0 && opptak.size < 16_000 * 30) {
+                for (i in 0 until read) opptak.add(buffer[i])
+            }
                     } else if (read < 0) {
                         postError("Mikrofonlesing feilet (kode $read).")
                         break
@@ -159,6 +166,17 @@ class MicEngine(private val context: Context) {
             start()
         }
         return true
+    }
+
+    /** Stopper og returnerer det som ble tatt opp. */
+    fun stopAndTake(): ShortArray {
+        stop()
+        synchronized(opptak) {
+            val arr = ShortArray(opptak.size)
+            for (i in opptak.indices) arr[i] = opptak[i]
+            opptak.clear()
+            return arr
+        }
     }
 
     fun stop() {

@@ -34,6 +34,7 @@ from .auth import Session, _hash  # noqa: E402
 from .brain import Brain, BrainError  # noqa: E402
 from .family import Family  # noqa: E402
 from .pairing import Pairing, local_addresses, pairing_uri, qr_png  # noqa: E402
+from .stt import Stt, SttError  # noqa: E402
 from .schemas import AccountIn, ChatIn, HandlelisteIn, LoginIn, PairClaimIn, PreviewIn, SpeakIn, VoiceIn  # noqa: E402
 from .tts import VoxCPMEngine, split_sentences, token_budget  # noqa: E402
 from .voices import VoiceProfile, VoiceStore  # noqa: E402
@@ -116,7 +117,7 @@ def _mfcc_vector(path: Path) -> np.ndarray:
 def create_app(store: VoiceStore, auth: Auth, tts: Optional[TtsService] = None,
                device: Optional[str] = None, pairing: Optional[Pairing] = None,
                port: int = 8088):
-    from fastapi import Depends, FastAPI, Header, HTTPException
+    from fastapi import Body, Depends, FastAPI, Header, HTTPException
     from fastapi.responses import HTMLResponse, JSONResponse, Response, StreamingResponse
 
     app = FastAPI(title="Nimay Voice Studio", version="0.5.0")
@@ -124,6 +125,7 @@ def create_app(store: VoiceStore, auth: Auth, tts: Optional[TtsService] = None,
     pair = pairing or Pairing()
     fam = Family()
     brain = Brain(family=fam)
+    stt = Stt()
 
     def svc() -> TtsService:
         nonlocal service
@@ -269,6 +271,21 @@ def create_app(store: VoiceStore, auth: Auth, tts: Optional[TtsService] = None,
             "minner": [m["tekst"] for m in fam.minner(10)],
         }
         return st
+
+    @app.get("/api/stt")
+    def stt_status(s=Depends(session)):
+        return stt.status()
+
+    @app.post("/api/stt")
+    def stt_transcribe(lyd: bytes = Body(...), s=Depends(session)):
+        # Synkron rute: FastAPI kjorer den i en traad, slik at en treg
+        # transkribering ikke blokkerer resten av tjeneren.
+        if not lyd:
+            raise HTTPException(400, "tom lyd")
+        try:
+            return stt.transcribe(lyd)
+        except SttError as exc:
+            raise HTTPException(503, str(exc)) from exc
 
     @app.post("/api/chat")
     def chat(body: ChatIn, s=Depends(session)):

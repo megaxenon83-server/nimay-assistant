@@ -44,6 +44,9 @@ interface NimayRepository {
 
     /** GET /api/family/state — handleliste, paminnelser og minner. */
     suspend fun familyState(): FamilyState
+
+    /** POST /api/stt — sender innspilt lyd og far tilbake det som ble sagt. */
+    suspend fun transcribe(wav: ByteArray): SttResult
 }
 
 data class ChatTurn(val role: String, val content: String)
@@ -66,6 +69,11 @@ data class BrainStatus(
     val models: List<String> = emptyList(),
     val error: String = "",
 )
+
+sealed interface SttResult {
+    data class Success(val text: String, val seconds: Double = 0.0) : SttResult
+    data class Failure(val message: String) : SttResult
+}
 
 data class FamilyState(
     val shopping: List<String> = emptyList(),

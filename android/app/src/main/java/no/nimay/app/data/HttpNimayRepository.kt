@@ -303,6 +303,36 @@ class HttpNimayRepository(
         }
     }
 
+    override suspend fun transcribe(wav: ByteArray): SttResult = withContext(Dispatchers.IO) {
+        try {
+            val request = authed(
+                Request.Builder()
+                    .url("$baseUrl/api/stt")
+                    .post(wav.toRequestBody("audio/wav".toMediaType()))
+            ).build()
+            client.newCall(request).execute().use { response ->
+                val body = response.body?.string().orEmpty()
+                if (!response.isSuccessful) {
+                    SttResult.Failure(
+                        when (response.code) {
+                            401 -> "Ikke innlogget."
+                            503 -> "Talegjenkjenningen er ikke klar p\u00e5 tjeneren."
+                            else -> "Tjeneren svarte HTTP ${response.code}."
+                        }
+                    )
+                } else {
+                    val json = JSONObject(body)
+                    SttResult.Success(
+                        text = json.optString("tekst").trim(),
+                        seconds = json.optDouble("sekunder", 0.0),
+                    )
+                }
+            }
+        } catch (t: Throwable) {
+            SttResult.Failure(t.message ?: t::class.java.simpleName)
+        }
+    }
+
     private fun authed(builder: Request.Builder): Request.Builder =
         token?.let { builder.header("Authorization", "Bearer $it") } ?: builder
 }

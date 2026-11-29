@@ -32,8 +32,8 @@ android {
         applicationId = "no.nimay.app"
         minSdk = 31
         targetSdk = 35
-        versionCode = 11
-        versionName = "0.5.2"
+        versionCode = 12
+        versionName = "0.6.0"
         // Voice Studio kjorer pa vertsmaskinen; 10.0.2.2 er verten fra emulatoren.
         buildConfigField("String", "NIMAY_API_BASE", "\"http://10.0.2.2:8088\"")
     }

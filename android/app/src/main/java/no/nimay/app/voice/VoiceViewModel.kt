@@ -19,6 +19,7 @@ import kotlinx.coroutines.withContext
 import no.nimay.app.BuildConfig
 import no.nimay.app.audio.MicEngine
 import no.nimay.app.audio.Pcm
+import no.nimay.app.audio.WavEncoder
 import no.nimay.app.audio.TtsPlayer
 import no.nimay.app.audio.WavDecoder
 import no.nimay.app.data.BrainStatus
@@ -28,6 +29,7 @@ import no.nimay.app.data.FamilyState
 import no.nimay.app.data.HttpNimayRepository
 import no.nimay.app.data.NimayRepository
 import no.nimay.app.data.SpeakResult
+import no.nimay.app.data.SttResult
 import no.nimay.app.data.Voice
 
 /**
@@ -84,6 +86,7 @@ data class VoiceUiState(
     val family: FamilyState = FamilyState(),
     val autoSpeak: Boolean = true,
     val speaking: Boolean = false,
+    val kontinuerlig: Boolean = true,
 ) {
     companion object {
         const val BAR_COUNT = 5
@@ -113,6 +116,12 @@ class VoiceViewModel(application: Application) : AndroidViewModel(application) {
 
     private var speakJob: Job? = null
     private var session = 0
+
+    // Enkel talegjenkjenning pa energiniva: vi vet at brukeren har begynt a
+    // snakke, og at det har vaert stille lenge nok til at setningen er ferdig.
+    private var snakket = false
+    private var sisteTale = 0L
+    private var opptakStart = 0L
     private var smoothedLevel = 0f
 
     /**
@@ -474,6 +483,8 @@ class VoiceViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
         session++
+        snakket = false
+        sisteTale = 0L
         val started = mic.start(
             onLevel = { level -> pushLevel(level) },
             onError = { message -> fail("Mikrofonen stoppet", message) },
@@ -504,111 +515,90 @@ class VoiceViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun stopListeningAndSpeak() {
-        mic.stop()
-        smoothedLevel = 0f
-        val mySession = ++session
+        val mySession = session
+        val opptak = mic.stopAndTake()
 
-        if (!_state.value.backend.reachable) {
+        if (opptak.size < 8_000) {
             _state.update {
                 it.copy(
-                    phase = VoicePhase.Offline("Voice Studio svarer ikke på 10.0.2.2:8088."),
-                    detail = "Voice Studio svarer ikke · sjekk at voice_server.py kjører",
+                    phase = VoicePhase.Idle,
+                    detail = "Jeg hørte ingenting. Si det en gang til.",
                     amplitude = 0f,
                     levels = List(VoiceUiState.BAR_COUNT) { 0f },
-                    caption = "",
                 )
             }
-            return
-        }
-
-        if (_state.value.sessionName == null) {
-            fail(
-                "Ikke innlogget på Voice Studio",
-                "Logg inn med navn og PIN i Innstillinger → Avansert. Uten innlogging " +
-                    "kan ikke appen hente stemmer eller be om tale.",
-            )
+            startListeningIgjen(mySession)
             return
         }
 
         _state.update {
             it.copy(
-                phase = VoicePhase.Thinking(
-                    "Uten ASR i fase 2: en fast setning sendes til Voice Studio. " +
-                        "Ingen transkripsjon vises før ASR er koblet på."
-                ),
-                detail = "Venter på Voice Studio …",
+                phase = VoicePhase.Thinking("Tolker det du sa …"),
+                detail = "Tolker tale …",
                 amplitude = 0f,
                 levels = List(VoiceUiState.BAR_COUNT) { 0f },
-                caption = "",
             )
         }
 
         speakJob = viewModelScope.launch {
-            val voiceId = _state.value.selectedVoiceId
-                ?: _state.value.voices.firstOrNull()?.id
-                ?: "nora"
-            when (val result = repository.speak(demoText, voiceId)) {
-                is SpeakResult.Failure -> {
-                    if (mySession == session) {
-                        fail("Fikk ikke svar fra Voice Studio", result.message)
-                    }
-                }
-
-                is SpeakResult.Audio -> {
-                    val pcm: Pcm? = WavDecoder.parse(result.wav)
-                    if (pcm == null) {
-                        if (mySession == session) {
-                            fail(
-                                "Fikk ikke lyd fra Voice Studio",
-                                "Svaret var ikke 16-bit PCM WAV (${result.wav.size} byte).",
-                            )
-                        }
-                        return@launch
-                    }
-                    if (mySession != session) return@launch
-
-                    _state.update {
-                        it.copy(
-                            phase = VoicePhase.Thinking("Lyd mottatt. Starter avspilling."),
-                            detail = "Lyd mottatt · ${pcm.durationMs / 1000.0} s · ${pcm.sampleRate} Hz",
-                            caption = demoText,
-                        )
-                    }
-
-                    val error = withContext(Dispatchers.IO) {
-                        player.play(
-                            pcm = pcm,
-                            onFirstBuffer = {
-                                if (mySession == session) {
-                                    _state.update {
-                                        it.copy(
-                                            phase = VoicePhase.Speaking(demoText),
-                                            detail = "Snakker · ${pcm.durationMs / 1000.0} s · ${pcm.sampleRate} Hz",
-                                        )
-                                    }
-                                }
-                            },
-                            onLevel = { level -> if (mySession == session) pushLevel(level) },
-                        )
-                    }
-
-                    if (mySession != session) return@launch
-                    if (error == null) {
-                        smoothedLevel = 0f
-                        _state.update {
-                            it.copy(
-                                phase = VoicePhase.Idle,
-                                amplitude = 0f,
-                                levels = List(VoiceUiState.BAR_COUNT) { 0f },
-                                detail = "Ferdig · trykk for å snakke",
-                            )
-                        }
-                    } else if (error != "Avbrutt") {
-                        fail("Avspilling feilet", error)
-                    }
+            val wav = WavEncoder.encode(opptak, MicEngine.SAMPLE_RATE)
+            val tekst = when (val r = repository.transcribe(wav)) {
+                is SttResult.Success -> r.text
+                is SttResult.Failure -> {
+                    if (mySession == session) fail("Fikk ikke tydet lyden", r.message)
+                    return@launch
                 }
             }
+            if (mySession != session) return@launch
+
+            if (tekst.isBlank()) {
+                _state.update {
+                    it.copy(
+                        phase = VoicePhase.Idle,
+                        detail = "Jeg hørte ingen ord. Si det en gang til.",
+                        amplitude = 0f,
+                        levels = List(VoiceUiState.BAR_COUNT) { 0f },
+                    )
+                }
+                startListeningIgjen(mySession)
+                return@launch
+            }
+
+            _state.update { it.copy(caption = tekst, detail = "Du sa: $tekst") }
+            sendChat(tekst)
+
+            var ventet = 0
+            while (ventet < 400 && (_state.value.chatBusy || _state.value.speaking)) {
+                delay(150)
+                ventet++
+            }
+            if (mySession == session) {
+                _state.update {
+                    it.copy(
+                        phase = VoicePhase.Idle,
+                        detail = "Klar – snakk når du vil",
+                        amplitude = 0f,
+                        levels = List(VoiceUiState.BAR_COUNT) { 0f },
+                    )
+                }
+                startListeningIgjen(mySession)
+            }
         }
+    }
+
+    /** Lytter igjen av seg selv når samtalen går kontinuerlig. */
+    private fun startListeningIgjen(seksjon: Int) {
+        if (!_state.value.kontinuerlig || seksjon != session) return
+        viewModelScope.launch {
+            delay(600)
+            if (seksjon == session && _state.value.kontinuerlig && !mic.isRunning) startListening()
+        }
+    }
+
+    fun setKontinuerlig(value: Boolean) {
+        sessionPrefs.edit().putBoolean("kontinuerlig", value).apply()
+        _state.update { it.copy(kontinuerlig = value) }
+        if (!value) mic.stop()
     }
 
     private fun abortSpeaking() {
@@ -657,6 +647,40 @@ class VoiceViewModel(application: Application) : AndroidViewModel(application) {
                 amplitude = value,
                 levels = it.levels.drop(1) + value,
             )
+        }
+
+        val naa = System.currentTimeMillis()
+
+        // Avbryt Nimay hvis brukeren begynner a snakke mens hun snakker.
+        if (_state.value.speaking && level > 0.10f) {
+            player.abort()
+            speakJob?.cancel()
+            speakJob = null
+            _state.update { it.copy(speaking = false) }
+            session++
+            startListening()
+            return
+        }
+
+        if (!mic.isRunning) return
+
+        if (level > 0.05f) {
+            if (!snakket) {
+                snakket = true
+                opptakStart = naa
+            }
+            sisteTale = naa
+            return
+        }
+
+        if (!snakket) return
+
+        val stille = naa - sisteTale
+        val snakketLenge = naa - opptakStart
+        // Setningen er ferdig, eller vi har holdt pa for lenge.
+        if (stille > 900 || snakketLenge > 15_000) {
+            snakket = false
+            stopListeningAndSpeak()
         }
     }
 
