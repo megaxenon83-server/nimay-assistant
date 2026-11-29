@@ -104,6 +104,8 @@ class VoiceViewModel(application: Application) : AndroidViewModel(application) {
     init {
         // Tokenet (ikke PIN-en) kan ligge igjen fra forrige økt.
         repository.token = sessionPrefs.getString("token", null)
+        // Adressen kan være LAN eller Tailscale, avhengig av hvor man sist var.
+        sessionPrefs.getString("base_url", null)?.let { repository.setBaseUrl(it) }
         _state.update {
             it.copy(
                 sessionName = sessionPrefs.getString("navn", null),
@@ -179,6 +181,65 @@ class VoiceViewModel(application: Application) : AndroidViewModel(application) {
 
     fun clearLoginError() {
         _state.update { it.copy(loginError = null) }
+    }
+
+    /**
+     * QR-paring: leser koden fra kameraet (eller manuelt), finner en adresse som
+     * svarer, og bytter engangskoden mot et token. PIN sendes aldri over nettverket.
+     */
+    fun pairFromQr(raw: String) {
+        val parsed = no.nimay.app.data.QrPairing.parse(raw)
+        if (parsed == null) {
+            _state.update {
+                it.copy(loginError = "Fant ingen gyldig Nimay-kode i QR-bildet.")
+            }
+            return
+        }
+        _state.update { it.copy(loginBusy = true, loginError = null) }
+        viewModelScope.launch {
+            // Velg første adresse som faktisk svarer: LAN hjemme, Tailscale ute.
+            var chosen: String? = null
+            for (candidate in parsed.candidates) {
+                if (repository.ping(candidate)) {
+                    chosen = candidate
+                    break
+                }
+            }
+            if (chosen == null) {
+                _state.update {
+                    it.copy(
+                        loginBusy = false,
+                        loginError = "Fant tjeneren ikke. Er Nimay Server startet, og er telefonen på samme nett eller Tailscale?",
+                    )
+                }
+                return@launch
+            }
+            repository.setBaseUrl(chosen)
+            val deviceName = android.os.Build.MODEL ?: "telefon"
+            when (val result = repository.pair(parsed.code, deviceName)) {
+                is no.nimay.app.data.PairResult.Failure -> _state.update {
+                    it.copy(loginBusy = false, loginError = result.message)
+                }
+
+                is no.nimay.app.data.PairResult.Success -> {
+                    sessionPrefs.edit()
+                        .putString("token", result.token)
+                        .putString("navn", result.name)
+                        .putString("rolle", result.role)
+                        .putString("base_url", result.baseUrl)
+                        .apply()
+                    _state.update {
+                        it.copy(
+                            loginBusy = false,
+                            loginError = null,
+                            sessionName = result.name,
+                            sessionRole = result.role,
+                        )
+                    }
+                    refreshBackend()
+                }
+            }
+        }
     }
 
     fun selectVoice(id: String) {

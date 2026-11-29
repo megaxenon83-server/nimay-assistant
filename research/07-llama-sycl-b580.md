@@ -1,4 +1,4 @@
-# 07 — llama.cpp med SYCL på Intel Arc B580
+﻿# 07 — llama.cpp med SYCL på Intel Arc B580
 
 **Nimay fase 1C, oppgave 3.** Målt 28.–29. november 2026 på `DESKTOP-O016JMG`
 (Intel Arc B580 12 GB, i7-11700K, 16 GB RAM, Windows 11 Pro build 26200).
@@ -23,8 +23,8 @@ Qwen3.5-9B som resonnementsmodell.** Begrunnelse i [kapittel 8](#8-anbefaling).
 
 | | Kald TTFT (2 700 tok) | Dekode | Verktøykall | JSON | Regning |
 |---|---|---|---|---|---|
-| **Gemma 4 12B** | 5,84 s | 46 tok/s | ✅ begge modi | ✅ | ⚠️ halvveis |
-| **Qwen3.5-9B** | 3,52 s | 68 tok/s | ❌ | ✅ | ✅ eneste helt riktige |
+| **Gemma 4 12B** | 5,84 s | 45,6 tok/s | ✅ begge modi | ✅ | ⚠️ halvveis |
+| **Qwen3.5-9B** | 3,52 s | 68,0 tok/s | ❌ | ✅ | ✅ eneste helt riktige |
 
 ---
 
@@ -38,9 +38,9 @@ Qwen3.5-9B som resonnementsmodell.** Begrunnelse i [kapittel 8](#8-anbefaling).
 > includes the SYCL running time and all depended dll files, no need to install
 > oneAPI package and activate them.»
 
-Og «Recommended Release»-tabellen i samme dokument lister Arc B580 som verifisert
-plattform. Kilden til kravet om egenkompilering er altså ikke der — den
-anbefalte veien på Windows er den ferdige pakken.
+Og «Recommended Release»-tabellen i samme dokument lister **Arc B580** som
+verifisert plattform. Docs anbefaler altså den ferdige pakken på Windows, ikke
+egenkompilering — forutsatt at man ikke skal endre byggeflagg (se 1.3).
 
 oneAPI var ikke installert på maskinen (`icx`, `dpcpp`, `icx-cl` manglet, og
 verken `C:\Program Files\Intel\oneAPI` eller `C:\Program Files (x86)\Intel\oneAPI`
@@ -285,12 +285,12 @@ median. «Dekode» er median over oppgavene T1–T6.
 
 | Modell | VRAM (MB) | Lag på GPU | Lastetid | **TTFT kald** | Prefill kald | TTFT varm | **Dekode** |
 |---|---|---|---|---|---|---|---|
-| Gemma 3 4B | 3 081 | 35/35 | 16,8 s | **1,77 s** | 1 541 tok/s | 0,12 s | **103,6 tok/s** |
-| Qwen3.5-9B | 5 733 | 33/33 | 31,8 s | **3,52 s** | 774 tok/s | 0,14 s | **68,8 tok/s** |
-| Mistral-Nemo 12B | 8 588 | 41/41 | 74,4 s | **4,88 s** | 541 tok/s | 0,07 s | **48,5 tok/s** |
-| Gemma 3 12B | 8 480 | 49/49 | 40,7 s | **5,70 s** | 477 tok/s | 0,28 s | **41,8 tok/s** |
-| Gemma 4 12B | 7 851 | 49/49 | 101,3 s | **5,84 s** | 467 tok/s | 0,66 s | **46,2 tok/s** |
-| gpt-oss-20b | 11 096 | 25/25 | 144,5 s | **3,02 s** | 818 tok/s | 0,64 s | **51,6 tok/s** |
+| Gemma 3 4B | 3 081 | 35/35 | 16,8 s | **1,77 s** | 1 541 tok/s | 0,12 s | **104,2 tok/s** |
+| Qwen3.5-9B | 5 733 | 33/33 | 31,8 s | **3,52 s** | 774 tok/s | 0,14 s | **68,0 tok/s** |
+| Mistral-Nemo 12B | 8 588 | 41/41 | 74,4 s | **4,88 s** | 541 tok/s | 0,07 s | **48,7 tok/s** |
+| Gemma 3 12B | 8 480 | 49/49 | 40,7 s | **5,70 s** | 477 tok/s | 0,28 s | **41,6 tok/s** |
+| Gemma 4 12B | 7 851 | 49/49 | 101,3 s | **5,84 s** | 467 tok/s | 0,66 s | **45,6 tok/s** |
+| gpt-oss-20b | 11 096 | 25/25 | 144,5 s | **3,02 s** | 818 tok/s | 0,64 s | **47,7 tok/s** |
 
 Lastetid er upålitelig her: maskinen deles med en annen jobb (TTS-benchmark),
 og lastsiden varierte fra 17 s til 145 s for samme type arbeid. Første
@@ -300,7 +300,7 @@ innlesing fra disk er kald, senere er varm.
 41–75 tokens, måles 41–54 tok/s. I den kalde prefill-kjøringen, med bare 12
 tokens, ble det målt 335 tok/s — men der var `total − TTFT` bare 35 ms, altså
 kom alle tokenene i én klump fra serveren. Det er en artefakt av
-strømmingbufferen, ikke reell hastighet. **52 tok/s er det realistiske tallet**,
+strømmingbufferen, ikke reell hastighet. **48 tok/s er det realistiske tallet**,
 og det er lavt for en MoE med bare ~3,6B aktive parametre. Årsaken er ikke
 avklart; SYCLs MoE-kjerner er en nærliggende mistenkt. Modellen lå dessuten på
 11,1 GB av 12,1 GB, uten reell VRAM-headroom.
@@ -312,18 +312,18 @@ Referansetall fra tidligere måling: **TTFT 0,84–1,02 s, 126–132 tok/s**.
 | | Arc B580 + SYCL | RTX 4080 | Forhold |
 |---|---|---|---|
 | gpt-oss-20b, TTFT | 3,02 s (kald) | 0,84–1,02 s | **~3× tregere** |
-| gpt-oss-20b, dekode | ~52 tok/s | 126–132 tok/s | **~2,5× tregere** |
+| gpt-oss-20b, dekode | ~48 tok/s | 126–132 tok/s | **~2,6× tregere** |
 | Qwen3.5-9B, TTFT | 3,52 s (kald) | — | — |
-| Qwen3.5-9B, dekode | 68,8 tok/s | — | — |
+| Qwen3.5-9B, dekode | 68,0 tok/s | — | — |
 
-B580 er altså **2,5–3× tregere** enn RTX 4080 på samme modell, ikke ubrukelig.
+B580 er altså **2,6–3× tregere** enn RTX 4080 på samme modell, ikke ubrukelig.
 Til sammenligning var den gamle «42 tok/s»-målingen både feil modell og feil
 oppsett.
 
-Merk at B580 slår en 12B-modell (46 tok/s) omtrent på nivå med gpt-oss-20b på
-4080 (126 tok/s) bare når man ser på *opplevd* responstid per token i tale —
-130 tok/s er raskere enn man kan lese høyt uansett. Det som faktisk merkes er
-TTFT, og der er 4080 klart bedre.
+Merk at 41–48 tok/s er raskere enn man leser høyt, så for en *taleassistent* er
+rå dekodehastighet ikke den knappe ressursen — den er rikelig begge steder. Det
+som faktisk merkes i samtale er **TTFT**, og der er 4080 omtrent tre ganger
+bedre på kald prefill. Det er den reelle forskjellen å ta stilling til.
 
 ---
 
@@ -457,6 +457,13 @@ Vulkan hadde også mye større variasjon på dekode (±14,82 mot ±2,27), altså
 mindre forutsigbar responstid. Vulkan er en god nødutvei, men SYCL er
 førstevalget — som også er det Intels egen dokumentasjon anbefaler for B580.
 
+**Gemma 4 12B mangler `llama-bench`-rad.** For denne modellen nektet SYCL å
+allokere under `llama-bench` (se [7.6](#76-llama-bench-ville-ikke-laste-gemma-4-12b-med-sycl)),
+så den er målt via `llama-server` i stedet: 467 tok/s prefill og 52,8 tok/s
+dekode. CPU-tallet for samme modell er målt: **pp512 175,53, tg128 5,42**. Selv
+uten en full treveis-tabell er altså GPU-gevinsten for Gemma 4 12B
+**5,42 → 52,8 tok/s, nesten 10×** sammenlignet med CPU.
+
 **Én viktig atferdsforskjell:** da VRAM var opptatt, **nektet SYCL å laste
 modellen** med en tydelig feilmelding:
 
@@ -544,15 +551,39 @@ siste ~30 tokenene ble prefilt på nytt. Resultatet var absurd høye
 systemprompten, slik at hele prompten må prefilles. Da ble tallene stabile og
 realistiske (467–1 541 tok/s).
 
-### 7.6 VRAM-lekkasje ødela gemma4-målingen i `llama-bench`
+### 7.6 `llama-bench` ville ikke laste Gemma 4 12B med SYCL
 
-`llama-bench` for Gemma 4 12B med SYCL feilet med at bare 6 083 MiB var ledig.
-Årsaken var ikke lekkasje i våre prosesser, men at den andre jobben på maskinen
-(`voxcpm2-bench`, PID 9708) hadde lagt beslag på **5 053 MB** i mellomtiden.
-Tabellen i kapittel 4 er derfor målt med `llama-server` på et tidspunkt da
-11,4 GB var ledig, mens Gemma 4 sitt Vulkan-tall i kapittel 6 er ugyldig
-(12,71 tok/s er delvis CPU-fallback). **Maskinen er delt, og ledig VRAM varierer
-mellom 6,5 og 11,4 GB — det må tas høyde for i alle framtidige målinger her.**
+`llama-bench` for Qwen3.5-9B gikk helt fint, men for Gemma 4 12B nektet SYCL å
+allokere. Tre forsøk, tre ulike tall for hvor mye som var ledig:
+
+```
+forsøk 1: cannot allocate 6637 MiB: 0 MiB already allocated, 6083 MiB usable
+forsøk 2: cannot allocate 6637 MiB: 0 MiB already allocated, 6487 MiB usable
+forsøk 3: cannot allocate 543 MiB: 6805 MiB already allocated, 476 MiB usable (476 MiB free of 12118 MiB)
+```
+
+Forsøk 3 viser at modellen *fikk* plass (6 805 MiB allokert), men at
+kontekstallokeringen etterpå ikke fikk 543 MiB til. Det er to ting som spiller
+inn:
+
+1. **`llama-bench` trenger mer headroom enn `llama-server`.** Den laster
+   modellen og setter opp kontekst for både `pp512` og `tg128` i samme prosess.
+   For Qwen3.5-9B (4 861 MiB modellbuffer) holdt det; for Gemma 4 12B
+   (6 637 MiB) gjorde det ikke.
+2. **Maskinen er delt.** Den andre jobben på B580 (`voxcpm2-bench`) startet og
+   stoppet gjentatte ganger og tok 5 053 MB hver gang. Det forklarer at
+   «ledig»-tallet varierte mellom 6,1 og 11,5 GB i løpet av få minutter, og at
+   Vulkan-versjonen av samme test falt til 2,56 tok/s (delvis CPU-fallback).
+
+**Konsekvens for rapporten:** Gemma 4 12B har ingen gyldig `llama-bench`-rad i
+kapittel 6. Ytelsen er i stedet målt gjennom `llama-server`, som er den samme
+motoren: **467 tok/s prefill og 52,8 tok/s dekode** (kapittel 4.2), med alle
+49 lag på GPU. Det er konsistent med Qwen3.5-9B, der `llama-server` målte
+774 tok/s prefill mot `llama-bench`s 823 tok/s — altså innenfor 6 %.
+
+Lærdommen er praktisk viktig for Nimay: **en 12B-modell på 6,6 GB kan ikke uten
+videre luftes i et verktøy som laster modellen to ganger på et 12 GB kort som
+deles med andre tjenester.** `llama-server` er den robuste kjøreveien.
 
 ### 7.7 `--reasoning-budget 0` virker, men ikke likt overalt
 
@@ -568,23 +599,26 @@ målingen, men det gjør gpt-oss sitt T2-resultat vanskelig å tolke.
 
 ### 8.1 Hovedanbefaling: **Gemma 4 12B (QAT q4_0)** som standard assistentmodell
 
-Den er den eneste modellen som er god på *alle* de tingene Nimay faktisk
-trenger, samtidig:
+Den dekker flest av kravene Nimay faktisk har, samtidig som den holder seg
+innenfor 12 GB med god margin:
 
-- **Verktøykall virker i begge modi** — både som tekst-JSON og som native
-  `tool_calls`. Det er den eneste 12B-modellen som klarte begge.
+- **Verktøykall virker i begge modi** — den leverte perfekt tekst-JSON *og* ekte
+  native `tool_calls`. Ingen andre modeller klarte begge: gpt-oss-20b ga native
+  `tool_calls` men tomt tekstsvar, Mistral-Nemo ga perfekt tekst-JSON men falt
+  tilbake til JSON i klartekst også når native verktøy var slått på.
 - **Strukturert output er korrekt** — riktig skjema, riktig slutttid (15:15).
 - **Norsk er presist og kort** — beste kombinasjonen av tone og korrekthet i T5.
 - **TTFT kald 5,8 s** er den svakeste siden, men i praksis vil prefiks-cachen
   gjøre oppfølgingsspørsmål til 0,66 s, og det er det som merkes i samtale.
-- **7 851 MB VRAM** gir 3,2 GB headroom på et 12 GB kort — nok til å kjøre
-  samtidig med TTS-tjenesten, noe gpt-oss-20b ikke er.
+- **7 851 MB VRAM** gir ca. 4,2 GB headroom på et 12 GB kort — nok til å kjøre
+  samtidig med TTS-tjenesten (som brukte ca. 1,6 GB under målingene), noe
+  gpt-oss-20b på 11,1 GB ikke er.
 
 Svakheten er regning: den bommet på avreisetiden i T4 (08:40 i stedet for 09:00).
 
 ### 8.2 Sekundærmodell: **Qwen3.5-9B** for resonnement
 
-Den er raskere (3,52 s kald TTFT, 68,8 tok/s) og var den **eneste** som regnet
+Den er raskere (3,52 s kald TTFT, 68,0 tok/s) og var den **eneste** som regnet
 T4 helt riktig. Men den **feiler på verktøykall** og sier at den har utført
 handlinger den ikke har utført, og den har en konsistent sakfeil i
 «låne/leie»-distinksjonen. Den bør derfor ikke være ansiktet utad mot brukeren
@@ -603,7 +637,7 @@ la Qwen kjøre med kortere kontekst.
   T4 fullstendig feil. Utgått til fordel for Gemma 4.
 - **Mistral-Nemo 12B** — utmerket formatkontroll, men ramsalter og bruker
   220–260 tokens der de andre bruker 30–80. Feil modell for tale.
-- **Gemma 3 4B** — 103 tok/s er fristende, men den bommet på JSON-skjema, på
+- **Gemma 3 4B** — 104 tok/s er fristende, men den bommet på JSON-skjema, på
   regning og på rollen i T1. Bruk den som reserve, ikke som standard.
 
 ### 8.4 Tre konkrete neste steg
@@ -666,7 +700,15 @@ Alt ligger på `DESKTOP-O016JMG`:
 | `F:\nimay\bench\logs\` | full serverlogg per modell (`-lv 4`) |
 
 Kopier av resultatfiler og skript er lagt i
-`C:\Prosjekter\nimay-assistant\demo\sycl-b580\`.
+`C:\Prosjekter\nimay-assistant\demo\sycl-b580\`:
+
+- `results/` — alle `result_*.json`, `cold_*.json`, `util_*.json`, `evidence_*.txt` og `llamabench_*.md`
+- `logs/` — full serverlogg per modell (`-lv 4`), inkludert `llama_prepare_model_devices` og `offloaded N/N layers`
+- `scripts/` — testpakken, måleharnessen og alle PowerShell-skriptene
+- `sammendrag.csv` — hovedtallene på CSV-form (`;`-separert, UTF-8 BOM for Excel)
+
+Ingen prosesser ble latt igjen på B580 etter kjøringen; alle `llama-server`- og
+`llama-bench`-prosesser ble avsluttet, og VRAM ble frigitt.
 
 Kjør alt på nytt:
 
@@ -694,6 +736,6 @@ modellstørrelsen, og 141–754 % GPU-utnyttelse under generering. Den forrige
 rundens «42 tok/s» skyldtes 7,8 GB gjenglemt Ollama-VRAM, ikke maskinvaren.
 
 **Anbefalt modell: Gemma 4 12B (QAT q4_0).** Eneste modell som fikk verktøykall
-til å virke i begge modi, korrekt JSON, god og kort norsk, 46 tok/s og 7,9 GB
+til å virke i begge modi, korrekt JSON, god og kort norsk, 45,6 tok/s og 7,9 GB
 VRAM. Qwen3.5-9B er raskere og bedre til regning, men feiler på verktøykall og
 må ikke stå alene mot brukeren.

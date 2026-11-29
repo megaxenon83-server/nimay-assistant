@@ -1,0 +1,38 @@
+{
+  "model_id": "gpt-oss-20b",
+  "vram_mb": 11225.8,
+  "gpu_total_mb": 12233.2,
+  "ttft_cold_median_s": 3.016,
+  "ttft_cold_min_s": 2.994,
+  "prefill_tokens_per_s_median": 818.0,
+  "decode_tokens_per_s_median": 334.9,
+  "runs": [
+    {
+      "i": 0,
+      "ttft_s": 10.251518499999293,
+      "total_s": 10.291476799999145,
+      "prompt_tokens": 2466,
+      "completion_tokens": 12,
+      "prefill_tokens_per_s": 240.5497292913406,
+      "tokens_per_s": 300.3130763832339
+    },
+    {
+      "i": 1,
+      "ttft_s": 3.016356199999791,
+      "total_s": 3.0519139999996696,
+      "prompt_tokens": 2467,
+      "completion_tokens": 12,
+      "prefill_tokens_per_s": 817.8742285145803,
+      "tokens_per_s": 337.47869665842546
+    },
+    {
+      "i": 2,
+      "ttft_s": 2.9943882999996276,
+      "total_s": 3.0302207999993698,
+      "prompt_tokens": 2467,
+      "completion_tokens": 12,
+      "prefill_tokens_per_s": 823.8744454085353,
+      "tokens_per_s": 334.8915091072729
+    }
+  ]
+}

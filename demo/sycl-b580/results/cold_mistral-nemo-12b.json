@@ -1,0 +1,38 @@
+{
+  "model_id": "mistral-nemo-12b",
+  "vram_mb": 8586.2,
+  "gpu_total_mb": 9597.6,
+  "ttft_cold_median_s": 4.878,
+  "ttft_cold_min_s": 4.861,
+  "prefill_tokens_per_s_median": 541.0,
+  "decode_tokens_per_s_median": 53.8,
+  "runs": [
+    {
+      "i": 0,
+      "ttft_s": 4.861159099998986,
+      "total_s": 5.109703599999193,
+      "prompt_tokens": 2641,
+      "completion_tokens": 13,
+      "prefill_tokens_per_s": 543.2860652515058,
+      "tokens_per_s": 52.304516897332896
+    },
+    {
+      "i": 1,
+      "ttft_s": 4.877636499999426,
+      "total_s": 5.063550299999406,
+      "prompt_tokens": 2641,
+      "completion_tokens": 10,
+      "prefill_tokens_per_s": 541.4507620648466,
+      "tokens_per_s": 53.78836858802877
+    },
+    {
+      "i": 2,
+      "ttft_s": 4.88148209999963,
+      "total_s": 5.0669703999992635,
+      "prompt_tokens": 2639,
+      "completion_tokens": 10,
+      "prefill_tokens_per_s": 540.6144990268837,
+      "tokens_per_s": 53.911756159389896
+    }
+  ]
+}

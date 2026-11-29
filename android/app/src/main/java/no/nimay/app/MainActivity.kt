@@ -101,6 +101,7 @@ private fun NimayApp(settings: AppSettings, haptics: NimayHaptics) {
                         onToggleHaptics = {},
                         onLogin = { navn, pin -> voiceViewModel.login(navn, pin) },
                         onDismissLoginError = { voiceViewModel.clearLoginError() },
+                        onPair = { raw -> voiceViewModel.pairFromQr(raw) },
                     )
                 }
                 composable("voice") {

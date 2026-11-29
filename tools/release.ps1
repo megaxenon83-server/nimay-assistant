@@ -42,9 +42,11 @@ New-Item -ItemType Directory -Force -Path $Dist | Out-Null
 if (-not $HoppOverBygg) {
     $gradlew = Join-Path $Root 'android\gradlew.bat'
     if (Test-Path $gradlew) {
-        Write-Host "Bygger Android-APK ..."
+        Write-Host "Bygger signert Android-APK (release) ..."
+        $env:JAVA_HOME = 'C:\Prosjekter\nimay-assistant\.tools\jdk\jdk-21.0.13.1+2'
+        $env:PATH = "$env:JAVA_HOME\bin;$env:PATH"
         Push-Location (Join-Path $Root 'android')
-        & .\gradlew.bat assembleDebug --console=plain -q
+        & .\gradlew.bat assembleRelease --console=plain -q
         $rc = $LASTEXITCODE
         Pop-Location
         if ($rc -ne 0) { throw "Android-bygget feilet (kode $rc)" }
@@ -65,15 +67,15 @@ if (-not $HoppOverBygg) {
     Remove-Item $zip -ErrorAction SilentlyContinue
     Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip -CompressionLevel Optimal
 
-    $apkSrc = Join-Path $Root 'android\app\build\outputs\apk\debug\app-debug.apk'
+    $apkSrc = Join-Path $Root 'android\app\build\outputs\apk\release\app-release.apk'
     if (Test-Path $apkSrc) {
-        Copy-Item $apkSrc (Join-Path $Dist "Nimay-Android-$Versjon-debug.apk") -Force
+        Copy-Item $apkSrc (Join-Path $Dist "Nimay-Android-$Versjon.apk") -Force
     }
 }
 
 # --- 2. Alle apper skal med, hver gang ---
 $assets = @()
-$apk = Get-ChildItem $Dist -Filter "Nimay-Android-$Versjon-debug.apk" -ErrorAction SilentlyContinue
+$apk = Get-ChildItem $Dist -Filter "Nimay-Android-$Versjon.apk" -ErrorAction SilentlyContinue
 $zip = Get-ChildItem $Dist -Filter "Nimay-Server-$Versjon-windows.zip" -ErrorAction SilentlyContinue
 if (-not $apk) { throw "Android-APK mangler for $Versjon - hver release skal inneholde alle apper" }
 $assets += $apk
@@ -100,7 +102,7 @@ $Notat
 
 | App | Fil | Merknad |
 |---|---|---|
-| Android | ``Nimay-Android-$Versjon-debug.apk`` | Krever Android 12+ (minSdk 31). Ukjent kilde ma tillates. |
+| Android | ``Nimay-Android-$Versjon.apk`` | Signert med prosjektets faste nokkel, sa den kan oppdateres over tidligere versjoner. Krever Android 12+. |
 | Windows-tjener | ``Nimay-Server-$Versjon-windows.zip`` | Pakk ut, kjor ``setup-nimay.ps1`` en gang, deretter ``NimayServer.cmd``. |
 
 Windows-tjeneren laster ned PyTorch og VoxCPM2 (~13 GB) ved forste oppsett.

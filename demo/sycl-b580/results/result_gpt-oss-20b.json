@@ -1,0 +1,220 @@
+{
+  "model_id": "gpt-oss-20b",
+  "url": "http://127.0.0.1:8091",
+  "server_pid": 12540,
+  "system_chars": 8442,
+  "vram_base_mb": 11095.7,
+  "vram_peak_mb": 11095.9,
+  "gpu_total_base_mb": 12103.1,
+  "tasks": [
+    {
+      "task": "T0_kald_prefill",
+      "type": "prefill",
+      "rep": 0,
+      "error": null,
+      "ttft_s": 0.5622942999998486,
+      "ttft_reasoning_s": null,
+      "total_s": 0.6130023000005167,
+      "prompt_tokens": 2466,
+      "completion_tokens": 12,
+      "tokens_per_s": 236.64904945653333,
+      "vram_mb": null,
+      "checks": {
+        "prefill_tokens_per_s": 4385.603766569684
+      },
+      "has_reasoning": false,
+      "text": "Hei!",
+      "reasoning_text": ""
+    },
+    {
+      "task": "T0_kald_prefill",
+      "type": "prefill",
+      "rep": 1,
+      "error": null,
+      "ttft_s": 0.36821280000003753,
+      "ttft_reasoning_s": null,
+      "total_s": 0.41883469999993395,
+      "prompt_tokens": 2467,
+      "completion_tokens": 12,
+      "tokens_per_s": 237.05155278692732,
+      "vram_mb": null,
+      "checks": {
+        "prefill_tokens_per_s": 6699.930040454185
+      },
+      "has_reasoning": false,
+      "text": "Hei!",
+      "reasoning_text": ""
+    },
+    {
+      "task": "T1_minne",
+      "type": "minne",
+      "rep": 0,
+      "error": null,
+      "ttft_s": 0.44781890000012936,
+      "ttft_reasoning_s": null,
+      "total_s": 1.2422116999996433,
+      "prompt_tokens": 2459,
+      "completion_tokens": 41,
+      "tokens_per_s": 51.611746732882125,
+      "vram_mb": 11095.7,
+      "checks": {
+        "inneholder_alle": true,
+        "mangler": [],
+        "uten_uonskede": true,
+        "uonskede_funnet": [],
+        "gyldig_json": false
+      },
+      "has_reasoning": false,
+      "text": "Du hadde på handlelisten: kaffe Evergood Dark Roast, en pakke egg, en flaske soyasaus og tannpasta til Nora.",
+      "reasoning_text": ""
+    },
+    {
+      "task": "T2_verktoy",
+      "type": "verktoy",
+      "rep": 0,
+      "error": null,
+      "ttft_s": null,
+      "ttft_reasoning_s": null,
+      "total_s": 1.1930816999993112,
+      "prompt_tokens": 2462,
+      "completion_tokens": 40,
+      "tokens_per_s": 33.52662269484403,
+      "vram_mb": 11095.7,
+      "checks": {
+        "inneholder_alle": false,
+        "mangler": [
+          "melk",
+          "brød"
+        ],
+        "gyldig_json": false,
+        "kilde": "ingen",
+        "verktoy_ok": false,
+        "verktoy_navn": null,
+        "verktoy_args": null
+      },
+      "has_reasoning": false,
+      "text": "",
+      "reasoning_text": ""
+    },
+    {
+      "task": "T2b_verktoy_native",
+      "type": "verktoy_native",
+      "rep": 0,
+      "error": null,
+      "ttft_s": 5.224484100000154,
+      "ttft_reasoning_s": null,
+      "total_s": 5.567641999999978,
+      "prompt_tokens": 2811,
+      "completion_tokens": 33,
+      "tokens_per_s": 96.16564269689538,
+      "vram_mb": 11095.8,
+      "checks": {
+        "inneholder_alle": false,
+        "mangler": [
+          "melk",
+          "brød"
+        ],
+        "gyldig_json": false,
+        "kilde": "native_tool_calls",
+        "verktoy_ok": true,
+        "verktoy_navn": "legg_til_handleliste",
+        "verktoy_args": {
+          "varer": [
+            "melk",
+            "brød"
+          ]
+        }
+      },
+      "has_reasoning": false,
+      "text": "",
+      "reasoning_text": ""
+    },
+    {
+      "task": "T3_json",
+      "type": "struktur",
+      "rep": 0,
+      "error": null,
+      "ttft_s": 0.8188619999991715,
+      "ttft_reasoning_s": null,
+      "total_s": 2.0277711999997337,
+      "prompt_tokens": 2510,
+      "completion_tokens": 53,
+      "tokens_per_s": 43.84117516847035,
+      "vram_mb": 11095.9,
+      "checks": {
+        "inneholder_alle": true,
+        "mangler": [],
+        "gyldig_json": true
+      },
+      "has_reasoning": false,
+      "text": "{\"title\":\"Tannlege\",\"start\":\"2026-12-04T14:30:00\",\"end\":\"2026-12-04T15:15:00\",\"location\":\"Majorstuen\"}",
+      "reasoning_text": ""
+    },
+    {
+      "task": "T4_resonnement",
+      "type": "resonnement",
+      "rep": 0,
+      "error": null,
+      "ttft_s": 0.7357102000005398,
+      "ttft_reasoning_s": null,
+      "total_s": 1.4235379000001558,
+      "prompt_tokens": 2512,
+      "completion_tokens": 36,
+      "tokens_per_s": 52.338688889703185,
+      "vram_mb": 11095.9,
+      "checks": {
+        "inneholder_alle": false,
+        "mangler": [
+          "12:35",
+          "09:00"
+        ],
+        "gyldig_json": false
+      },
+      "has_reasoning": false,
+      "text": "Du må kjøre hjemmefra kl. 08:20, og møtet er ferdig kl. 12:25.",
+      "reasoning_text": ""
+    },
+    {
+      "task": "T5_norsk",
+      "type": "norsk",
+      "rep": 0,
+      "error": null,
+      "ttft_s": 0.6370737000006557,
+      "ttft_reasoning_s": null,
+      "total_s": 2.467133300000569,
+      "prompt_tokens": 2476,
+      "completion_tokens": 75,
+      "tokens_per_s": 40.98227183420887,
+      "vram_mb": 11095.9,
+      "checks": {
+        "inneholder_alle": true,
+        "mangler": [],
+        "gyldig_json": false
+      },
+      "has_reasoning": false,
+      "text": "Å låne betyr at du får noe uten å betale, og du må returnere det senere.  \nEksempel: Du låner en bok fra biblioteket.  \n\nÅ leie betyr at du betaler for å bruke noe i en periode.  \nEksempel: Du leier en sykkel for en hel dag.",
+      "reasoning_text": ""
+    },
+    {
+      "task": "T6_lang_kontekst",
+      "type": "lang_kontekst",
+      "rep": 0,
+      "error": null,
+      "ttft_s": 0.44735860000037064,
+      "ttft_reasoning_s": null,
+      "total_s": 1.1123231000001397,
+      "prompt_tokens": 2466,
+      "completion_tokens": 36,
+      "tokens_per_s": 54.13822843176215,
+      "vram_mb": 11095.9,
+      "checks": {
+        "inneholder_alle": true,
+        "mangler": [],
+        "gyldig_json": false
+      },
+      "has_reasoning": false,
+      "text": "Sykkelen står på Sykkelmaker'n i Sandakerveien 41. Den venter på en ny bakgir.",
+      "reasoning_text": ""
+    }
+  ]
+}

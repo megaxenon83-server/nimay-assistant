@@ -45,11 +45,35 @@ jobs:
       - name: Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Bygg Android-APK
+      - name: Gjenopprett signeringsnokkel
+        # Nokkelen ligger som base64 i repository secret NIMAY_KEYSTORE_BASE64,
+        # passordet i NIMAY_KEYSTORE_PASSWORD. Samme nokkel ma brukes i alle
+        # framtidige releases, ellers kan ikke brukerne oppdatere appen.
+        env:
+          KEYSTORE_B64: ${{ secrets.NIMAY_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.NIMAY_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::error::Mangler secret NIMAY_KEYSTORE_BASE64 - kan ikke signere release"
+            exit 1
+          fi
+          mkdir -p "$HOME/.nimay"
+          echo "$KEYSTORE_B64" | base64 -d > "$HOME/.nimay/nimay-release.jks"
+          printf 'storeFile=nimay-release.jks\nstorePassword=%s\nkeyAlias=nimay\nkeyPassword=%s\n' \
+            "$KEYSTORE_PASS" "$KEYSTORE_PASS" > "$HOME/.nimay/keystore.properties"
+          chmod 600 "$HOME/.nimay/nimay-release.jks" "$HOME/.nimay/keystore.properties"
+
+      - name: Bygg signert Android-APK
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --console=plain --no-daemon
+          ./gradlew assembleRelease --console=plain --no-daemon
+
+      - name: Verifiser signatur
+        run: |
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          test -f "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK" | head -5
 
       - name: Pakk Windows-tjeneren
         run: |
@@ -65,7 +89,7 @@ jobs:
           cp tools/hosts.example.json .stage/nimay-server/ || true
           cd .stage/nimay-server && zip -qr "../../dist/Nimay-Server-${V}-windows.zip" .
           cd ../..
-          cp android/app/build/outputs/apk/debug/app-debug.apk "dist/Nimay-Android-${V}-debug.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "dist/Nimay-Android-${V}.apk"
           cd dist
           sha256sum Nimay-* > SHA256SUMS.txt
           cat SHA256SUMS.txt
@@ -83,7 +107,7 @@ jobs:
 
             | App | Fil |
             |---|---|
-            | Android | `Nimay-Android-${{ steps.ver.outputs.version }}-debug.apk` |
+            | Android | `Nimay-Android-${{ steps.ver.outputs.version }}.apk` |
             | Windows-tjener | `Nimay-Server-${{ steps.ver.outputs.version }}-windows.zip` |
 
             Windows-tjeneren laster ned PyTorch og VoxCPM2 (~13 GB) ved første oppsett.
@@ -91,7 +115,7 @@ jobs:
 
             Sjekksummer: `SHA256SUMS.txt`.
           files: |
-            dist/Nimay-Android-${{ steps.ver.outputs.version }}-debug.apk
+            dist/Nimay-Android-${{ steps.ver.outputs.version }}.apk
             dist/Nimay-Server-${{ steps.ver.outputs.version }}-windows.zip
             dist/SHA256SUMS.txt
           fail_on_unmatched_files: true

@@ -1,0 +1,38 @@
+{
+  "model_id": "qwen35-9b",
+  "vram_mb": 5731.6,
+  "gpu_total_mb": 6743.1,
+  "ttft_cold_median_s": 3.518,
+  "ttft_cold_min_s": 3.511,
+  "prefill_tokens_per_s_median": 774.0,
+  "decode_tokens_per_s_median": 77.5,
+  "runs": [
+    {
+      "i": 0,
+      "ttft_s": 3.5110380000005534,
+      "total_s": 3.8194566999991366,
+      "prompt_tokens": 2719,
+      "completion_tokens": 23,
+      "prefill_tokens_per_s": 774.4148596510694,
+      "tokens_per_s": 74.57394768898791
+    },
+    {
+      "i": 1,
+      "ttft_s": 3.518083299999489,
+      "total_s": 3.7632833999996365,
+      "prompt_tokens": 2722,
+      "completion_tokens": 19,
+      "prefill_tokens_per_s": 773.7167565078391,
+      "tokens_per_s": 77.48773348782721
+    },
+    {
+      "i": 2,
+      "ttft_s": 3.53602200000023,
+      "total_s": 3.7805283999987296,
+      "prompt_tokens": 2722,
+      "completion_tokens": 19,
+      "prefill_tokens_per_s": 769.7915906631301,
+      "tokens_per_s": 77.7075773890442
+    }
+  ]
+}

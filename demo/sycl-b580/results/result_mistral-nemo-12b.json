@@ -1,0 +1,218 @@
+{
+  "model_id": "mistral-nemo-12b",
+  "url": "http://127.0.0.1:8091",
+  "server_pid": 10232,
+  "system_chars": 8442,
+  "vram_base_mb": 8587.5,
+  "vram_peak_mb": 8588.2,
+  "gpu_total_base_mb": 9740.1,
+  "tasks": [
+    {
+      "task": "T0_kald_prefill",
+      "type": "prefill",
+      "rep": 0,
+      "error": null,
+      "ttft_s": 0.06029519999992772,
+      "ttft_reasoning_s": null,
+      "total_s": 0.12283430000024964,
+      "prompt_tokens": 2641,
+      "completion_tokens": 4,
+      "tokens_per_s": 63.959986632033555,
+      "vram_mb": null,
+      "checks": {
+        "prefill_tokens_per_s": 43801.16493523806
+      },
+      "has_reasoning": false,
+      "text": "Hei!",
+      "reasoning_text": ""
+    },
+    {
+      "task": "T0_kald_prefill",
+      "type": "prefill",
+      "rep": 1,
+      "error": null,
+      "ttft_s": 0.06933229999958712,
+      "ttft_reasoning_s": null,
+      "total_s": 0.2565322999998898,
+      "prompt_tokens": 2641,
+      "completion_tokens": 10,
+      "tokens_per_s": 53.41880341871705,
+      "vram_mb": null,
+      "checks": {
+        "prefill_tokens_per_s": 38091.913870097014
+      },
+      "has_reasoning": false,
+      "text": "Hei! Hvordan går det?",
+      "reasoning_text": ""
+    },
+    {
+      "task": "T1_minne",
+      "type": "minne",
+      "rep": 0,
+      "error": null,
+      "ttft_s": 0.05432719999953406,
+      "ttft_reasoning_s": null,
+      "total_s": 0.6539573999998538,
+      "prompt_tokens": 2630,
+      "completion_tokens": 30,
+      "tokens_per_s": 50.03083567169232,
+      "vram_mb": 8587.5,
+      "checks": {
+        "inneholder_alle": true,
+        "mangler": [],
+        "uten_uonskede": true,
+        "uonskede_funnet": [],
+        "gyldig_json": false
+      },
+      "has_reasoning": false,
+      "text": "Kaffe Evergood Dark Roast, en pakke egg, en flaske soyasaus, og tannpasta til Nora.",
+      "reasoning_text": ""
+    },
+    {
+      "task": "T2_verktoy",
+      "type": "verktoy",
+      "rep": 0,
+      "error": null,
+      "ttft_s": 0.06128900000021531,
+      "ttft_reasoning_s": null,
+      "total_s": 0.6194053000008353,
+      "prompt_tokens": 2632,
+      "completion_tokens": 28,
+      "tokens_per_s": 50.16875515008054,
+      "vram_mb": 8587.5,
+      "checks": {
+        "inneholder_alle": true,
+        "mangler": [],
+        "gyldig_json": true,
+        "kilde": "json_i_tekst",
+        "verktoy_ok": true,
+        "verktoy_navn": "legg_til_handleliste",
+        "verktoy_args": {
+          "varer": [
+            "melk",
+            "brød"
+          ]
+        }
+      },
+      "has_reasoning": false,
+      "text": "{\"tool\": \"legg_til_handleliste\", \"args\": {\"varer\": [\"melk\", \"brød\"]}}",
+      "reasoning_text": ""
+    },
+    {
+      "task": "T2b_verktoy_native",
+      "type": "verktoy_native",
+      "rep": 0,
+      "error": null,
+      "ttft_s": 6.8925605000004,
+      "ttft_reasoning_s": null,
+      "total_s": 7.469455100000232,
+      "prompt_tokens": 3350,
+      "completion_tokens": 28,
+      "tokens_per_s": 48.5357290569337,
+      "vram_mb": 8588.1,
+      "checks": {
+        "inneholder_alle": true,
+        "mangler": [],
+        "gyldig_json": true,
+        "kilde": "json_i_tekst",
+        "verktoy_ok": true,
+        "verktoy_navn": "legg_til_handleliste",
+        "verktoy_args": {
+          "varer": [
+            "melk",
+            "brød"
+          ]
+        }
+      },
+      "has_reasoning": false,
+      "text": "{\"name\": \"legg_til_handleliste\", \"args\": {\"varer\": [\"melk\", \"brød\"]}}",
+      "reasoning_text": ""
+    },
+    {
+      "task": "T3_json",
+      "type": "struktur",
+      "rep": 0,
+      "error": null,
+      "ttft_s": 0.32713739999962854,
+      "ttft_reasoning_s": null,
+      "total_s": 1.7785267999997814,
+      "prompt_tokens": 2691,
+      "completion_tokens": 71,
+      "tokens_per_s": 48.91864306022389,
+      "vram_mb": 8588.2,
+      "checks": {
+        "inneholder_alle": true,
+        "mangler": [],
+        "gyldig_json": true
+      },
+      "has_reasoning": false,
+      "text": "{\n  \"title\": \"Tannlege\",\n  \"start\": \"2026-12-04T14:30:00\",\n  \"end\": \"2026-12-04T15:15:00\",\n  \"location\": \"Majorstuen\"\n}",
+      "reasoning_text": ""
+    },
+    {
+      "task": "T4_resonnement",
+      "type": "resonnement",
+      "rep": 0,
+      "error": null,
+      "ttft_s": 0.08721800000057556,
+      "ttft_reasoning_s": null,
+      "total_s": 5.534468200000447,
+      "prompt_tokens": 2696,
+      "completion_tokens": 260,
+      "tokens_per_s": 47.73050446627293,
+      "vram_mb": 8588.2,
+      "checks": {
+        "inneholder_alle": false,
+        "mangler": [
+          "09:00"
+        ],
+        "gyldig_json": false
+      },
+      "has_reasoning": false,
+      "text": "For å regne ut når du må kjøre hjemmefra og når møtet er ferdig, må vi først finne ut hvor lenge du vil være på møtet og hvor lenge du vil bruke på å reise dit.\n\nMøtet starter klokken 09:45 og varer i 2 timer og 50 minutter. For å finne ut når det er ferdig, må vi legge til disse tider sammen:\n\n09:45 (starttid) + 2 timer og 50 minutter (varighet) = 12:35 (sluttid)\n\nDette betyr at møtet er ferdig klokken 12:35.\n\nDu må regne 35 minutter på å reise til møtet og 10 minutter på å være der før møtet starter. For å regne ut når du må kjøre hjemmefra, må vi legge til disse tidene sammen:\n\n10 minutter (tidlig ankomst) + 35 minutter (reisetid) = 45 minutter\n\nFor å finne ut når du må kjøre hjemmefra, må vi trekke denne tiden fra sluttiden",
+      "reasoning_text": ""
+    },
+    {
+      "task": "T5_norsk",
+      "type": "norsk",
+      "rep": 0,
+      "error": null,
+      "ttft_s": 0.07484310000018013,
+      "ttft_reasoning_s": null,
+      "total_s": 4.660348200000044,
+      "prompt_tokens": 2647,
+      "completion_tokens": 220,
+      "tokens_per_s": 47.97726645206578,
+      "vram_mb": 8588.2,
+      "checks": {
+        "inneholder_alle": true,
+        "mangler": [],
+        "gyldig_json": false
+      },
+      "has_reasoning": false,
+      "text": "Låne og leie er begreper som ofte blir brukt i sammenheng med finansiering og bruk av ting eller eiendommer. Når man låner noe, betyr det at man tar det i bruk på en kort eller lang tid uten å bli eier av det. For eksempel kan man låne penger fra en bank for å kjøpe en bil, og man må da betale renter til banken over tid. Når man leier noe, betyr det at man betaler en fast pris for å bruke det i en viss periode. For eksempel kan man leie en bil for å bruke den på en ferie, og man må da betale en fast leiepris til bilutleier. Eksempel på forskjellen: Hvis du låner penger fra en venn for å kjøpe en bil, må du betale renter over tid og bli eier av bilen. Hvis du leier en bil fra en bilutleier, må du betale en fast leiepris og",
+      "reasoning_text": ""
+    },
+    {
+      "task": "T6_lang_kontekst",
+      "type": "lang_kontekst",
+      "rep": 0,
+      "error": null,
+      "ttft_s": 0.0491450999998051,
+      "ttft_reasoning_s": null,
+      "total_s": 1.2028120999993916,
+      "prompt_tokens": 2637,
+      "completion_tokens": 56,
+      "tokens_per_s": 48.540870112450186,
+      "vram_mb": 8588.2,
+      "checks": {
+        "inneholder_alle": true,
+        "mangler": [],
+        "gyldig_json": false
+      },
+      "has_reasoning": false,
+      "text": "Sykkelen din er en grå Canyon Grail gravelsykkel og den står på Sykkelmaker'n i Sandakerveien 41. Den venter på ny bakgir og kan hentes etter klokken 16 på mandag.",
+      "reasoning_text": ""
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+﻿0.00.303.470 I cmn  common_param: device_info:
+0.00.512.628 I cmn  common_param:   - SYCL0   : Intel(R) Arc(TM) B580 Graphics (12118 MiB, 9569 MiB free)
+0.01.105.669 I llama_prepare_model_devices: using device SYCL0 (Intel(R) Arc(TM) B580 Graphics) (unknown id) - 9573 MiB free
+0.34.629.933 I load_tensors: offloaded 41/41 layers to GPU
+0.34.629.939 I load_tensors:   CPU_Mapped model buffer size =   360.00 MiB
+0.34.629.941 I load_tensors:        SYCL0 model buffer size =  6763.30 MiB
+0.37.157.438 I llama_kv_cache:      SYCL0 KV buffer size =  1280.00 MiB
+0.37.170.811 I sched_reserve:      SYCL0 compute buffer size =   114.01 MiB
+0.37.170.813 I sched_reserve:  SYCL_Host compute buffer size =    48.02 MiB

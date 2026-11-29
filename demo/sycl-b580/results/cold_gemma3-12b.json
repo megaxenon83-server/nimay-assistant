@@ -1,0 +1,38 @@
+{
+  "model_id": "gemma3-12b",
+  "vram_mb": 8489.8,
+  "gpu_total_mb": 9497.3,
+  "ttft_cold_median_s": 5.703,
+  "ttft_cold_min_s": 5.698,
+  "prefill_tokens_per_s_median": 477.0,
+  "decode_tokens_per_s_median": 43.6,
+  "runs": [
+    {
+      "i": 0,
+      "ttft_s": 5.7183530000002065,
+      "total_s": 6.062291599999298,
+      "prompt_tokens": 2722,
+      "completion_tokens": 15,
+      "prefill_tokens_per_s": 476.01118713725816,
+      "tokens_per_s": 43.612435475516875
+    },
+    {
+      "i": 1,
+      "ttft_s": 5.702828800000134,
+      "total_s": 6.045742700000119,
+      "prompt_tokens": 2721,
+      "completion_tokens": 15,
+      "prefill_tokens_per_s": 477.13162983253784,
+      "tokens_per_s": 43.74275875081371
+    },
+    {
+      "i": 2,
+      "ttft_s": 5.697966300000189,
+      "total_s": 6.041648899999927,
+      "prompt_tokens": 2722,
+      "completion_tokens": 15,
+      "prefill_tokens_per_s": 477.7143030838757,
+      "tokens_per_s": 43.644921215131134
+    }
+  ]
+}

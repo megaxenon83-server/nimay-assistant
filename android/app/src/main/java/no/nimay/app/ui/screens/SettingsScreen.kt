@@ -2,6 +2,9 @@ package no.nimay.app.ui.screens
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.activity.compose.rememberLauncherForActivityResult
+import com.journeyapps.barcodescanner.ScanContract
+import com.journeyapps.barcodescanner.ScanOptions
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -63,10 +66,26 @@ fun SettingsScreen(
     onToggleHaptics: (Boolean) -> Unit,
     onLogin: (String, String) -> Unit,
     onDismissLoginError: () -> Unit,
+    onPair: (String) -> Unit = {},
 ) {
     val colors = NimayTheme.colors
     val scroll = rememberScrollState()
     var showLogin by remember { mutableStateOf(false) }
+
+    // QR-paring: ZXing-embedded apner sitt eget kameravindu. Biblioteket er
+    // Apache-2.0 og krever ikke Google Play-tjenester.
+    val scanLauncher = rememberLauncherForActivityResult(ScanContract()) { result ->
+        result.contents?.let { onPair(it) }
+    }
+    val scanOptions = remember {
+        ScanOptions().apply {
+            setDesiredBarcodeFormats(ScanOptions.QR_CODE)
+            setPrompt("Skann koden fra Nimay Server")
+            setBeepEnabled(false)
+            setOrientationLocked(true)
+            setBarcodeImageEnabled(false)
+        }
+    }
 
     Column(
         Modifier
@@ -180,9 +199,20 @@ fun SettingsScreen(
         ) {
             SettingRow(title = "Modell", value = "Ikke valgt i fase 2")
             SettingRow(
+                title = "Pare med QR-kode",
+                subtitle = "Skann koden Nimay Server viser ved oppstart",
+                value = "Skann",
+                titleColor = colors.rav,
+                onClick = {
+                    onDismissLoginError()
+                    haptics.click()
+                    scanLauncher.launch(scanOptions)
+                },
+            )
+            SettingRow(
                 title = "Voice Studio-konto",
                 subtitle = if (voiceState.sessionName == null) {
-                    "Ikke innlogget · trykk for å logge inn"
+                    "Ikke innlogget · trykk for å logge inn med navn og PIN"
                 } else {
                     "Innlogget som ${voiceState.sessionName} (${voiceState.sessionRole ?: "medlem"})"
                 },

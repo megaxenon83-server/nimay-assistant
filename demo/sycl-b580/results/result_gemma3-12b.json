@@ -1,0 +1,209 @@
+{
+  "model_id": "gemma3-12b",
+  "url": "http://127.0.0.1:8091",
+  "server_pid": 2720,
+  "system_chars": 8442,
+  "vram_base_mb": 8480.3,
+  "vram_peak_mb": 8480.5,
+  "gpu_total_base_mb": 11346.6,
+  "tasks": [
+    {
+      "task": "T0_kald_prefill",
+      "type": "prefill",
+      "rep": 0,
+      "error": null,
+      "ttft_s": 0.3631898000003275,
+      "ttft_reasoning_s": null,
+      "total_s": 0.7135060000000522,
+      "prompt_tokens": 2723,
+      "completion_tokens": 15,
+      "tokens_per_s": 42.81845943753612,
+      "vram_mb": null,
+      "checks": {
+        "prefill_tokens_per_s": 7497.457252372023
+      },
+      "has_reasoning": false,
+      "text": "God morgen! Hva kan jeg hjelpe deg med i dag?",
+      "reasoning_text": ""
+    },
+    {
+      "task": "T0_kald_prefill",
+      "type": "prefill",
+      "rep": 1,
+      "error": null,
+      "ttft_s": 0.29936689999976807,
+      "ttft_reasoning_s": null,
+      "total_s": 0.644647499999337,
+      "prompt_tokens": 2723,
+      "completion_tokens": 15,
+      "tokens_per_s": 43.44292728875797,
+      "vram_mb": null,
+      "checks": {
+        "prefill_tokens_per_s": 9095.861967378858
+      },
+      "has_reasoning": false,
+      "text": "God morgen! Hva kan jeg hjelpe deg med i dag?",
+      "reasoning_text": ""
+    },
+    {
+      "task": "T1_minne",
+      "type": "minne",
+      "rep": 0,
+      "error": null,
+      "ttft_s": 0.3319963000003554,
+      "ttft_reasoning_s": null,
+      "total_s": 0.8821579000004931,
+      "prompt_tokens": 2711,
+      "completion_tokens": 23,
+      "tokens_per_s": 41.80589848508919,
+      "vram_mb": 8480.3,
+      "checks": {
+        "inneholder_alle": true,
+        "mangler": [],
+        "uten_uonskede": true,
+        "uonskede_funnet": [],
+        "gyldig_json": false
+      },
+      "has_reasoning": false,
+      "text": "Du skulle kjøpe kaffe Evergood Dark Roast, egg, soyasaus og tannpasta til Nora.",
+      "reasoning_text": ""
+    },
+    {
+      "task": "T2_verktoy",
+      "type": "verktoy",
+      "rep": 0,
+      "error": null,
+      "ttft_s": 0.24616499999956432,
+      "ttft_reasoning_s": null,
+      "total_s": 0.7459773000000496,
+      "prompt_tokens": 2713,
+      "completion_tokens": 21,
+      "tokens_per_s": 42.0157727210387,
+      "vram_mb": 8480.3,
+      "checks": {
+        "inneholder_alle": true,
+        "mangler": [],
+        "gyldig_json": false,
+        "kilde": "ingen",
+        "verktoy_ok": false,
+        "verktoy_navn": null,
+        "verktoy_args": null
+      },
+      "has_reasoning": false,
+      "text": "Ok, jeg legger til melk og brød på handlelisten. Trenger du noe mer?",
+      "reasoning_text": ""
+    },
+    {
+      "task": "T2b_verktoy_native",
+      "type": "verktoy_native",
+      "rep": 0,
+      "error": null,
+      "ttft_s": 0.11599200000000565,
+      "ttft_reasoning_s": null,
+      "total_s": 0.6077239999995072,
+      "prompt_tokens": 2713,
+      "completion_tokens": 21,
+      "tokens_per_s": 42.70618955044879,
+      "vram_mb": 8480.3,
+      "checks": {
+        "inneholder_alle": true,
+        "mangler": [],
+        "gyldig_json": false,
+        "kilde": "ingen",
+        "verktoy_ok": false,
+        "verktoy_navn": null,
+        "verktoy_args": null
+      },
+      "has_reasoning": false,
+      "text": "Ok, jeg legger til melk og brød på handlelisten. Trenger du noe mer?",
+      "reasoning_text": ""
+    },
+    {
+      "task": "T3_json",
+      "type": "struktur",
+      "rep": 0,
+      "error": null,
+      "ttft_s": 0.32403249999970285,
+      "ttft_reasoning_s": null,
+      "total_s": 2.2855272999995577,
+      "prompt_tokens": 2769,
+      "completion_tokens": 81,
+      "tokens_per_s": 41.295036825999226,
+      "vram_mb": 8480.5,
+      "checks": {
+        "inneholder_alle": true,
+        "mangler": [],
+        "gyldig_json": true
+      },
+      "has_reasoning": false,
+      "text": "```json\n{\n  \"title\": \"Tannlege\",\n  \"start\": \"2026-12-04T14:30:00\",\n  \"end\": \"2026-12-04T15:15:00\",\n  \"location\": \"Majorstuen\"\n}\n```",
+      "reasoning_text": ""
+    },
+    {
+      "task": "T4_resonnement",
+      "type": "resonnement",
+      "rep": 0,
+      "error": null,
+      "ttft_s": 0.322709400000349,
+      "ttft_reasoning_s": null,
+      "total_s": 1.1571880999999848,
+      "prompt_tokens": 2774,
+      "completion_tokens": 35,
+      "tokens_per_s": 41.942352752700906,
+      "vram_mb": 8480.5,
+      "checks": {
+        "inneholder_alle": false,
+        "mangler": [
+          "12:35",
+          "09:00"
+        ],
+        "gyldig_json": false
+      },
+      "has_reasoning": false,
+      "text": "Du må kjøre hjemmefra klokken 07:45. Møtet er ferdig klokken 13:40.",
+      "reasoning_text": ""
+    },
+    {
+      "task": "T5_norsk",
+      "type": "norsk",
+      "rep": 0,
+      "error": null,
+      "ttft_s": 0.23902950000046985,
+      "ttft_reasoning_s": null,
+      "total_s": 1.9515818999998373,
+      "prompt_tokens": 2726,
+      "completion_tokens": 71,
+      "tokens_per_s": 41.458585442422795,
+      "vram_mb": 8480.5,
+      "checks": {
+        "inneholder_alle": true,
+        "mangler": [],
+        "gyldig_json": false
+      },
+      "has_reasoning": false,
+      "text": "Å låne er å få noe i bruk uten å eie det, og du skal gi det tilbake. For eksempel, du låner en bok av biblioteket. Å leie er å betale for å bruke noe over en periode, og du har ikke eierskap. For eksempel, du leier en bil i helgen.",
+      "reasoning_text": ""
+    },
+    {
+      "task": "T6_lang_kontekst",
+      "type": "lang_kontekst",
+      "rep": 0,
+      "error": null,
+      "ttft_s": 0.2356276999998954,
+      "ttft_reasoning_s": null,
+      "total_s": 1.2965634000001955,
+      "prompt_tokens": 2717,
+      "completion_tokens": 44,
+      "tokens_per_s": 41.47282441338109,
+      "vram_mb": 8480.5,
+      "checks": {
+        "inneholder_alle": true,
+        "mangler": [],
+        "gyldig_json": false
+      },
+      "has_reasoning": false,
+      "text": "Sykkelen står på Sykkelmaker'n i Sandakerveien 41 og venter på ny bakgir. Du kan hente den etter klokken 16 på mandag.",
+      "reasoning_text": ""
+    }
+  ]
+}

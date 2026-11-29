@@ -1,0 +1,7 @@
+﻿modell;vram_mb;gpu_util_maks;ttft_kald_s;prefill_kald_toks;ttft_varm_s;dekode_toks;prompt_tokens
+gemma3-4b;3081;231;1.77;1541;0.12;104.2;2722
+qwen35-9b;5733;476;3.52;774;0.14;68.0;2722
+mistral-nemo-12b;8588;754;4.88;541;0.07;48.7;2641
+gemma3-12b;8480;141;5.7;477;0.28;41.6;2723
+gemma4-12b;7851;547;5.84;467;0.66;45.6;2729
+gpt-oss-20b;11096;583;3.02;818;0.64;47.7;2467

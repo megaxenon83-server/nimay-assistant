@@ -17,9 +17,69 @@ import java.util.concurrent.TimeUnit
  * emulatoren, fordi 127.0.0.1 der peker på emulatoren selv.
  */
 class HttpNimayRepository(
-    private val baseUrl: String,
+    initialBaseUrl: String,
     private val client: OkHttpClient = defaultClient(),
 ) : NimayRepository {
+
+    @Volatile
+    private var root: String = initialBaseUrl.trimEnd('/')
+
+    private val baseUrl: String get() = root
+
+    override fun setBaseUrl(baseUrl: String) {
+        root = baseUrl.trimEnd('/')
+    }
+
+    override suspend fun ping(baseUrl: String): Boolean = withContext(Dispatchers.IO) {
+        try {
+            val request = Request.Builder().url("$baseUrl/api/health").get().build()
+            client.newCall(request).execute().use { it.isSuccessful }
+        } catch (t: Throwable) {
+            false
+        }
+    }
+
+    override suspend fun pair(code: String, deviceName: String): PairResult =
+        withContext(Dispatchers.IO) {
+            try {
+                val payload = JSONObject()
+                    .put("code", code.trim().uppercase())
+                    .put("enhet", deviceName)
+                    .toString()
+                val request = Request.Builder()
+                    .url("$baseUrl/api/pair/claim")
+                    .post(payload.toRequestBody("application/json".toMediaType()))
+                    .build()
+                client.newCall(request).execute().use { response ->
+                    val body = response.body?.string().orEmpty()
+                    if (!response.isSuccessful) {
+                        PairResult.Failure(
+                            when (response.code) {
+                                400 -> "Koden er brukt eller utløpt. Lag en ny i Voice Studio."
+                                403 -> "Tjeneren avviste paringen."
+                                else -> "Paringsfeil (HTTP ${response.code})."
+                            }
+                        )
+                    } else {
+                        val json = JSONObject(body)
+                        val newToken = json.optString("token")
+                        if (newToken.isBlank()) {
+                            PairResult.Failure("Svaret manglet token.")
+                        } else {
+                            token = newToken
+                            PairResult.Success(
+                                token = newToken,
+                                name = json.optString("navn", deviceName),
+                                role = json.optString("rolle", "member"),
+                                baseUrl = baseUrl,
+                            )
+                        }
+                    }
+                }
+            } catch (t: Throwable) {
+                PairResult.Failure(t.message ?: t::class.java.simpleName)
+            }
+        }
 
     companion object {
         fun defaultClient(): OkHttpClient = OkHttpClient.Builder()

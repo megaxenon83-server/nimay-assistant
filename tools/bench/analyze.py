@@ -34,7 +34,7 @@ for mid in ORDER:
     warm = [t["ttft_s"] for t in d["tasks"] if t["task"] in
             ("T1_minne", "T2_verktoy", "T3_json", "T4_resonnement", "T5_norsk", "T6_lang_kontekst")
             and t["ttft_s"]]
-    dec = [t["tokens_per_s"] for t in d["tasks"] if t["task"].startswith("T") and not t["task"].startswith("T0")
+    dec = [t["tokens_per_s"] for t in d["tasks"] if t["task"] in ("T1_minne","T2_verktoy","T3_json","T4_resonnement","T5_norsk","T6_lang_kontekst")
            and t["tokens_per_s"]]
     cold = d.get("cold") or {}
     util = d.get("util") or {}
