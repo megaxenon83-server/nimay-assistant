@@ -41,3 +41,23 @@ Python 3.11, NVIDIA-driver ≥ 621 (4080-maskinen), Intel Arc-driver ≥ 32.0.10
 ## Ikke gjort
 
 Ingen eksisterende installasjon (OMP Bridge, PolyStrata, Desktop, Android-prosjekter, Docker-tjenester) er endret. Backend, hukommelse, kø, tillatelser og Android-app er **ikke bygget** – bare planlagt.
+
+## Release-regler (prosjektregel)
+
+- **Hver patch gir en ny release.** Ingen endring merges til `main` uten at det kommer en ny tag og release.
+- **Alle apper legges ved i hver release**, også de som ikke er endret, slik at brukeren alltid kan laste ned en komplett, fungerende versjon fra én side.
+- **Arc B580-maskinen oppdaterer seg selv** etter publisering: en planlagt oppgave sjekker GitHub hvert 30. minutt og installerer ny versjon hvis den finnes.
+
+Publiser en ny versjon:
+
+```powershell
+tools\release.ps1 -Versjon 0.1.1 -Notat "Rettet QR-paring for Android 13"
+```
+
+eller push en tag, så bygger GitHub Actions APK og Windows-pakken og lager releasen:
+
+```powershell
+git tag v0.1.1 && git push origin v0.1.1
+```
+
+Sjekksummer (`SHA256SUMS.txt`) legges ved hver release.
